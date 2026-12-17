@@ -1,4 +1,5 @@
 import { C, T, R, L, table, rng } from '../engine.js';
+import { tag, arrow } from './kit.js';
 
 const H = (id, x, y, extra = {}) => ({ id, type: 'host', x, y, ...extra });
 const Rt = (id, x, y, extra = {}) => ({ id, type: 'router', x, y, ...extra });
@@ -21,6 +22,62 @@ const hops = {
       s(['AP', 'R1'], 'Ethernet', C.blue, 'AP 之後是有線：拆掉 802.11 外殼，換裝 <b>Ethernet frame</b>（換搭飛機）。'),
       s(['R1', 'R2'], 'PPP / 光纖', C.teal, '路由器間鏈路用別的鏈結協定。各協定提供的服務不同（例如有沒有可靠傳輸）。'),
       s(['R2', '伺服器'], 'Ethernet', C.blue, '最後一段。<b>鏈結層的責任：把 datagram 從一個節點送到實體相鄰的下一個節點</b>。'),
+    ] };
+  },
+};
+
+/* 各層的傳輸範圍 */
+const layers = {
+  h: 250,
+  build() {
+    const xs = [80, 290, 470, 680];
+    const nodes = [H('來源主機', xs[0], 50), Rt('R1', xs[1], 50), Rt('R2', xs[2], 50), H('目的主機', xs[3], 50)];
+    const span = (x1, x2, y, color) => arrow((x1 + x2) / 2, y, x1 + 3, y, { color, width: 2.4 }) + arrow((x1 + x2) / 2, y, x2 - 3, y, { color, width: 2.4 });
+    const extra = xs.map((x) => L(x, 90, x, 232, { dash: true })).join('')
+      + xs.slice(1).map((x, k) => span(xs[k], x, 130, C.amber) + T((xs[k] + x) / 2, 120, `link ${k + 1}`, { color: C.amber, bold: true })).join('')
+      + T(380, 150, 'Link Layer：相鄰兩個節點', { bold: true })
+      + span(xs[0], xs[3], 180, C.blue) + T(380, 173, 'Network Layer：Host ↔ Host', { bold: true, color: C.blue })
+      + span(xs[0], xs[3], 225, C.green) + T(380, 218, 'Transport Layer：Process ↔ Process', { bold: true, color: C.green });
+    return { nodes, links: chain(nodes.map((n) => n.id)), steps: [{ note: '同一趟傳輸中，<b>Link Layer 一次只負責一段</b>（這裡有 3 段）；Network 與 Transport 看的是頭尾兩端。', extra }] };
+  },
+};
+
+/* Datagram → frame */
+const framing = {
+  h: 170,
+  build() {
+    const extra = T(380, 20, '網路層交下來的 datagram', { bold: true }) + fields(230, 30, [['IP datagram', 300, C.gray]])
+      + arrow(380, 66, 380, 96, { color: C.amber, width: 2.4 }) + T(470, 86, '加上 header 與 trailer')
+      + fields(130, 104, [['header', 100, C.blue], ['IP datagram', 300, C.gray], ['trailer', 100, C.blue]])
+      + L(130, 140, 130, 148) + L(130, 148, 630, 148) + L(630, 148, 630, 140) + T(380, 164, 'frame', { bold: true });
+    return { nodes: [], links: [], steps: [{ note: '<b>Datagram + header + trailer ⇒ frame</b>。header 放 MAC 位址等資訊，trailer 放錯誤偵測位元（如 CRC）。', extra }] };
+  },
+};
+
+/* Ethernet 匯流排拓樸 */
+const bus = {
+  h: 200,
+  build() {
+    const xs = [110, 290, 470, 650];
+    const nodes = ['A', 'B', 'C', 'D'].map((n, k) => H(n, xs[k], 40));
+    const extra = L(40, 150, 720, 150, { width: 5, color: 'var(--ink2)' }) + xs.map((x) => L(x, 80, x, 150)).join('')
+      + R(30, 142, 10, 16, '', { fill: C.gray }) + R(720, 142, 10, 16, '', { fill: C.gray }) + T(380, 180, '共用的一條線 (bus)', { cls: 'sub' });
+    const run = (from, to) => [[xs[from], 80], [xs[from], 150], [xs[to], 150], [xs[to], 80]];
+    return { nodes, links: [], steps: [
+      { note: 'A 送出的訊號沿著匯流排傳開，<b>所有節點都收得到</b>。', extra, move: [1, 2, 3].map((k) => ({ path: run(0, k), label: 'A' })) },
+      { note: 'A 和 D 同時傳送 → 訊號在線上相撞 (<b>collision</b>)。', extra: extra + tag(380, 115, '✕ collision', { color: C.red }), move: [{ path: [[xs[0], 80], [xs[0], 150], [355, 150]], label: 'A' }, { path: [[xs[3], 80], [xs[3], 150], [405, 150]], label: 'D', color: C.red }] },
+    ] };
+  },
+};
+
+/* Ethernet 交換式拓樸 */
+const star = {
+  h: 290,
+  build() {
+    const nodes = [H('A', 140, 50), H('B', 620, 50), H('C', 140, 210), H('D', 620, 210), Sw('S', 380, 130, { label: '交換器' })];
+    return { nodes, links: links([['S', 'A'], ['S', 'B'], ['S', 'C'], ['S', 'D']]), steps: [
+      { note: '每台主機有一條<b>專用鏈路</b>接到交換器。' },
+      { note: 'A→B 與 C→D <b>同時傳送</b>，互不干擾，沒有 collision。', move: [{ path: ['A', 'S', 'B'], label: 'A→B' }, { path: ['C', 'S', 'D'], label: 'C→D', color: C.green }] },
     ] };
   },
 };
@@ -274,8 +331,8 @@ const arp = {
     const tbl = (on) => table("A 的 ARP 表", ['IP', 'MAC', 'TTL'], on ? [[ip, mac, '20 分']] : [['（沒有）', '', '']], on ? [0] : []);
     const frame = (dst, src, body) => table('Ethernet frame 內容', ['欄位', '值'], [['目的 MAC', dst], ['來源 MAC', src], ['ARP 內容', body]]);
     return { nodes, links: links([['A', 'sw'], ['B', 'sw'], ['C', 'sw'], ['D', 'sw']]), steps: [
-      { note: `A 知道 ${t} 的 <b>IP</b>，但 ARP 表裡沒有它的 <b>MAC</b>。`, tables: [tbl(false)] },
-      { note: '① A <b>廣播</b> ARP query（目的 MAC = FF-FF-FF-FF-FF-FF），LAN 上所有節點都收到。', move: ['B', 'C', 'D'].map((n) => ({ path: ['A', 'sw', n], label: 'ARP?', color: C.amber })), tables: [frame('FF-FF-FF-FF-FF-FF', NODES_ARP.A[1], `誰是 ${ip}？`), tbl(false)] },
+      { note: `A 知道 ${t} 的 <b>IP</b>，但 ARP 表裡<b>找不到</b>它的 <b>MAC</b>。`, extra: tag(220, 105, `ARP 表找不到 ${t}`), tables: [tbl(false)] },
+      { note: '① A <b>廣播</b> ARP query（目的 MAC = <b>FF-FF-FF-FF-FF-FF</b>），LAN 上所有節點都收到。', extra: tag(220, 105, '找不到 → 廣播\n目的 MAC = FF-FF-FF-FF-FF-FF'), move: ['B', 'C', 'D'].map((n) => ({ path: ['A', 'sw', n], label: 'FF-FF…', color: C.amber })), tables: [frame('FF-FF-FF-FF-FF-FF', NODES_ARP.A[1], `誰是 ${ip}？`), tbl(false)] },
       { note: `② 只有 ${t} 的 IP 相符 → <b>單播</b> ARP reply 回給 A。其他人忽略。`, hl: [t], move: [{ path: [t, 'sw', 'A'], label: 'reply', color: C.green }], tables: [frame(NODES_ARP.A[1], mac, `${ip} 在 ${mac}`), tbl(false)] },
       { note: '③ A 把對應存進 ARP 表（有 TTL，通常 20 分鐘）。全自動、<b>plug-and-play</b>。', tables: [tbl(true)] },
       { note: '④ 之後直接用對方的 MAC 單播 datagram。', move: [{ path: ['A', 'sw', t], label: 'IP datagram' }], tables: [tbl(true)] },
@@ -284,13 +341,30 @@ const arp = {
 };
 
 /* 13 跨子網路 */
+/* 介面卡片：[中心 x, 名稱, MAC, IP, 所屬裝置 x] */
+const IFS = {
+  a: [90, 'A 的介面', '74-29-9C-E8-FF-55', '111.111.111.111', 80],
+  rl: [280, 'R 左介面', 'E6-E9-00-17-BB-4B', '111.111.111.110', 380],
+  rr: [480, 'R 右介面', '1A-23-F9-CD-06-9B', '222.222.222.220', 380],
+  b: [670, 'B 的介面', '49-BD-D2-C7-56-2A', '222.222.222.222', 680],
+};
 const cross = {
-  h: 300,
+  h: 340,
   build() {
-    const nodes = [H('A', 80, 80, { sub: 'IP 111.111.111.111\nMAC 74-29-9C-E8-FF-55' }), Rt('R', 380, 80, { sub: '左 111.111.111.110\nE6-E9-00-17-BB-4B\n右 222.222.222.220\n1A-23-F9-CD-06-9B' }), H('B', 680, 80, { sub: 'IP 222.222.222.222\nMAC 49-BD-D2-C7-56-2A' })];
-    const frame = (ms, md) => T(380, 195, 'frame', { bold: true }) + fields(40, 205, [[`MAC src ${ms}`, 180, C.blue], [`MAC dst ${md}`, 180, C.blue], ['IP src 111.111.111.111', 160, C.green], ['IP dst 222.222.222.222', 160, C.green]]) + T(220, 252, '藍：每一跳都換', { color: C.blue }) + T(540, 252, '綠：全程不變', { color: C.green });
-    const f1 = frame('74-29-9C-E8-FF-55', 'E6-E9-00-17-BB-4B'), f2 = frame('1A-23-F9-CD-06-9B', '49-BD-D2-C7-56-2A');
-    const dg = T(380, 195, '只剩 datagram（沒有 frame 外殼）', { bold: true }) + fields(220, 205, [['IP src 111.111.111.111', 160, C.green], ['IP dst 222.222.222.222', 160, C.green]]);
+    const nodes = [H('A', 80, 50), Rt('R', 380, 50), H('B', 680, 50)];
+    const cards = (src, dst) => Object.entries(IFS).map(([k, [x, name, mac, ip, dx]]) => {
+      const color = k === src ? C.blue : k === dst ? C.purple : undefined;
+      return L(dx, 88, x, 112) + R(x - 82, 112, 164, 62, '', { stroke: color, sw: color ? 3 : 1.2 })
+        + T(x, 128, name, { cls: 'sub' }) + T(x, 146, mac, { bold: true, color }) + T(x, 164, ip, { cls: 'sub' });
+    }).join('');
+    const ips = [['IP src 111.111.111.111', 160, C.green], ['IP dst 222.222.222.222', 160, C.green]];
+    /* 虛線：frame 上的 MAC 欄位 → 圖上對應的介面 */
+    const lead = (from, k, color) => arrow(from, 250, IFS[k][0], 177, { color, width: 2, dash: true });
+    const frame = (src, dst) => cards(src, dst) + lead(130, src, C.blue) + lead(310, dst, C.purple)
+      + fields(40, 252, [[`src ${IFS[src][2]}`, 180, C.blue], [`dst ${IFS[dst][2]}`, 180, C.purple], ...ips])
+      + T(130, 302, '來源 MAC（每一跳換）', { color: C.blue }) + T(310, 302, '目的 MAC（每一跳換）', { color: C.purple }) + T(560, 302, 'IP（全程不變）', { color: C.green });
+    const f1 = frame('a', 'rl'), f2 = frame('rr', 'b');
+    const dg = cards() + T(380, 242, '只剩 datagram（沒有 frame 外殼）', { bold: true }) + fields(220, 252, ips);
     return { nodes, links: chain(['A', 'R', 'B']), steps: [
       { note: 'A 要送給<b>另一個子網路</b>的 B。A 已知 B 的 IP、第一跳路由器 R 的 IP（DHCP 給的）與 MAC（ARP 查的）。', extra: dg },
       { note: '① A 做 datagram (A→B)，封進 frame，<b>目的 MAC = R 的左介面</b>（不是 B！）。', extra: f1, hl: ['A'] },
@@ -455,4 +529,4 @@ const day = {
   },
 };
 
-export default { 'ch6-hops': hops, 'ch6-parity': parity, 'ch6-checksum': checksum, 'ch6-crc': crc, 'ch6-partition': partition, 'ch6-aloha': aloha, 'ch6-pure': pure, 'ch6-csma': csma, 'ch6-backoff': backoff, 'ch6-turns': turns, 'ch6-cable': cable, 'ch6-arp': arp, 'ch6-cross': cross, 'ch6-ether': ether, 'ch6-switch': switching, 'ch6-multisw': multisw, 'ch6-vlan': vlan, 'ch6-dc': dc, 'ch6-day': day };
+export default { 'ch6-layers': layers, 'ch6-framing': framing, 'ch6-bus': bus, 'ch6-star': star, 'ch6-hops': hops, 'ch6-parity': parity, 'ch6-checksum': checksum, 'ch6-crc': crc, 'ch6-partition': partition, 'ch6-aloha': aloha, 'ch6-pure': pure, 'ch6-csma': csma, 'ch6-backoff': backoff, 'ch6-turns': turns, 'ch6-cable': cable, 'ch6-arp': arp, 'ch6-cross': cross, 'ch6-ether': ether, 'ch6-switch': switching, 'ch6-multisw': multisw, 'ch6-vlan': vlan, 'ch6-dc': dc, 'ch6-day': day };

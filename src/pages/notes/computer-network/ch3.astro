@@ -6,163 +6,422 @@ import Layout from '../../../notes/computer-network/layouts/Layout.astro';
 <h1>Ch3　傳輸層 (Transport Layer)</h1>
 <p><span class="star">★</span> = 建議優先準備（依內容判斷，不是老師公布的考試範圍）。講義上標示 Briefly 的部分只做重點帶過。</p>
 
-<section class="topic" id="services">
-<h2>1. 傳輸層的服務<small>投影片 4–8</small></h2>
+<section class="topic" id="g-intro">
+<h2>1. 傳輸層服務與多工 <span class="star">★</span></h2>
+<p><b>要解決的核心問題</b></p>
+<ul>
+<li>網路層只送到主機，資料要怎麼交給正確的<b>行程</b>？</li>
+</ul>
+
+<h3 id="services">1.1 傳輸層的服務<small>投影片 4–8</small></h3>
+<blockquote><b>傳輸層的核心就是提供「行程到行程」的邏輯通訊。</b></blockquote>
 <div class="sim" data-sim="ch3-logical"></div>
 <div class="scroll"><table><tr><th></th><th>TCP</th><th>UDP</th></tr><tr><td>特性</td><td>可靠、依序、壅塞控制、流量控制、連線建立</td><td>不可靠、不保序，只是 best-effort IP 的簡單延伸</td></tr><tr><td>兩者都沒有</td><td colspan="2">延遲保證、頻寬保證</td></tr></table></div>
+<h4 id="services-1">1.1.1 Network 與 Transport 的區別</h4>
+<ul>
+<li><b>Network Layer</b>：Host 與 Host</li>
+<li><b>Transport Layer</b>：Process 與 Process</li>
+<li>比喻：郵差把信送到<b>房子</b>，家裡的人再分給<b>收件人</b></li>
+</ul>
 <div class="exam"><ul><li>傳輸層（行程間）vs 網路層（主機間）。</li></ul></div>
-</section>
 
-<section class="topic" id="demux">
-<h2>2. 多工與分用 <span class="star">★</span><small>投影片 10–21</small></h2>
+<h3 id="demux">1.2 多工與分用 <span class="star">★</span><small>投影片 10–21</small></h3>
+<blockquote><b>多工與分用的核心就是靠 port 把資料交給正確的 socket。</b></blockquote>
 <p>每個 IP datagram 帶來源/目的 IP；每個 segment 帶來源/目的 port。</p>
 <div class="sim" data-sim="ch3-demux"></div>
+<h4 id="demux-1">1.2.1 多工與分用的差別</h4>
+<ul>
+<li><b>Multiplexing（送端）</b>：從多個 socket 收資料，加上標頭後交給網路層</li>
+<li><b>Demultiplexing（收端）</b>：依標頭把 segment 交給正確的 socket</li>
+</ul>
 <div class="exam"><ul><li><b>UDP 只用目的 port；TCP 用 4-tuple</b>。給幾個 segment 判斷進哪個 socket。</li><li>多工/分用在每一層都會發生。</li></ul></div>
+
+<h3 id="sum-intro">1.3 Summary</h3>
+<ul>
+<li><b>傳輸層</b>：Process ↔ Process；<b>網路層</b>：Host ↔ Host</li>
+<li><b>多工 / 分用</b>靠 port；UDP 看目的 port，TCP 看 4-tuple</li>
+</ul>
 </section>
 
-<section class="topic" id="udp">
-<h2>3. UDP <span class="star">★</span><small>投影片 23–28</small></h2>
-<p>「沒有裝飾」的協定：segment 可能遺失或亂序；<b>無連線</b>（不握手、每個 segment 獨立處理）。</p>
+<section class="topic" id="g-udp">
+<h2>2. UDP：無連線傳輸 <span class="star">★</span></h2>
+<p><b>要解決的核心問題</b></p>
+<ul>
+<li>只想快速送出資料，最少需要做什麼？</li>
+<li>怎麼知道資料有沒有壞掉？</li>
+</ul>
+
+<h3 id="udp">2.1 UDP <span class="star">★</span><small>投影片 23–28</small></h3>
+<blockquote><b>UDP 的核心就是只做最少的事：分用加上錯誤偵測。</b></blockquote>
+<ul>
+<li>「沒有裝飾」的協定</li>
+<li>segment 可能遺失或亂序</li>
+<li><b>無連線</b>：不握手、每個 segment 獨立處理</li>
+</ul>
 <div class="sim" data-sim="ch3-udp"></div>
+<h4 id="udp-1">2.1.1 優點與缺點</h4>
+<ul>
+<li>優點
+<ul>
+<li>不用建立連線，少一個 RTT</li>
+<li>不保存連線狀態</li>
+<li>標頭小</li>
+<li>沒有壅塞控制，想送多快就多快</li>
+</ul></li>
+<li>缺點
+<ul>
+<li>可能遺失、亂序</li>
+<li>需要可靠性時得由應用層自己做</li>
+</ul></li>
+</ul>
 <div class="exam"><ul><li>四個標頭欄位（共 8 bytes）；length 含標頭。</li><li>UDP 的優點與應用。</li></ul></div>
-</section>
 
-<section class="topic" id="checksum">
-<h2>4. Internet Checksum <span class="star">★</span><small>投影片 29–32</small></h2>
+<h3 id="checksum">2.2 Internet Checksum <span class="star">★</span><small>投影片 29–32</small></h3>
+<blockquote><b>Checksum 的核心是讓收端發現資料在路上被改過。</b></blockquote>
 <div class="sim" data-sim="ch3-checksum"></div>
 <details><summary>自我檢測：為什麼收端「沒偵測到錯誤」不代表沒錯誤？</summary>多個位元的變化可能互相抵消，使總和不變（例如兩個數字最低位 01 與 10 交換）。</details>
 <div class="exam"><ul><li><b>必算題</b>：兩個 16-bit 數相加、進位加回、取反。</li></ul></div>
+
+<h3 id="sum-udp">2.3 Summary</h3>
+<ul>
+<li><b>UDP</b>：無連線、盡力傳送、標頭 8 bytes</li>
+<li><b>Checksum</b>：偵測錯誤，但不保證抓得到全部</li>
+</ul>
 </section>
 
-<section class="topic" id="rdt">
-<h2>5. 可靠資料傳輸原理：rdt1.0 → 2.2 <span class="star">★</span><small>投影片 35–53</small></h2>
-<p>在<b>不可靠通道</b>上做出<b>可靠服務</b>的抽象。通道越糟，協定越複雜。兩端不知道對方狀態，除非用訊息告知。介面：<code>rdt_send</code>、<code>udt_send</code>、<code>rdt_rcv</code>、<code>deliver_data</code>。只考慮單向資料（但控制訊息雙向）。</p>
+<section class="topic" id="g-rdt">
+<h2>3. 可靠資料傳輸原理 <span class="star">★</span></h2>
+<p><b>要解決的核心問題</b></p>
+<ul>
+<li>通道會<b>弄錯</b>、<b>弄丟</b>封包，怎麼做出可靠傳輸？</li>
+<li>一次等一個 ACK 太慢，怎麼提高效能？</li>
+</ul>
+
+<h3 id="rdt">3.1 可靠資料傳輸原理：rdt1.0 → 2.2 <span class="star">★</span><small>投影片 35–53</small></h3>
+<blockquote><b>可靠傳輸的核心：在不可靠的通道上，讓上層以為通道是可靠的。</b></blockquote>
+<ul>
+<li>目標：在<b>不可靠通道</b>上做出<b>可靠服務</b>的抽象</li>
+<li>通道越糟，協定越複雜</li>
+<li>兩端不知道對方狀態，除非用訊息告知</li>
+<li>介面：<code>rdt_send</code>、<code>udt_send</code>、<code>rdt_rcv</code>、<code>deliver_data</code></li>
+<li>只考慮單向資料（但控制訊息雙向）</li>
+</ul>
 <div class="sim" data-sim="ch3-rdt"></div>
-<h3>用有限狀態機 (FSM) 描述</h3>
+<h4 id="rdt-1">3.1.1 用有限狀態機 (FSM) 描述</h4>
 <div class="sim" data-sim="ch3-fsm"></div>
 <div class="scroll"><table><tr><th>版本</th><th>通道假設</th><th>新機制</th></tr><tr><td>rdt1.0</td><td>完全可靠</td><td>無</td></tr><tr><td>rdt2.0</td><td>位元錯誤</td><td>checksum、ACK/NAK、重傳（stop-and-wait）</td></tr><tr><td>rdt2.1</td><td>ACK/NAK 也會壞</td><td>序號 0/1</td></tr><tr><td>rdt2.2</td><td>同上</td><td>不用 NAK：帶序號的 ACK、重複 ACK</td></tr><tr><td>rdt3.0</td><td>還會遺失</td><td>倒數計時器</td></tr></table></div>
+<h4 id="rdt-2">3.1.2 ACK 與 NAK 的差別</h4>
+<ul>
+<li><b>ACK</b>：我收到了</li>
+<li><b>NAK</b>：收到的是壞的，請重傳</li>
+</ul>
 <div class="exam"><ul><li>每一版解決了什麼問題（上表背熟）。</li></ul></div>
-</section>
 
-<section class="topic" id="rdt3">
-<h2>6. rdt3.0：加上計時器 <span class="star">★</span><small>投影片 54–58</small></h2>
-<p>送端等一段「合理時間」沒收到 ACK 就重傳。若只是延遲而非遺失，重傳造成重複——序號已能處理。</p>
+<h3 id="rdt3">3.2 rdt3.0：加上計時器 <span class="star">★</span><small>投影片 54–58</small></h3>
+<blockquote><b>計時器解決的是「遺失」：等不到回應就重送。</b></blockquote>
+<ul>
+<li>送端等一段「合理時間」沒收到 ACK 就重傳</li>
+<li>若只是延遲而非遺失，重傳會造成重複</li>
+<li>重複的問題序號已能處理</li>
+</ul>
 <div class="sim" data-sim="ch3-rdt3"></div>
 <div class="exam"><ul><li>畫出四種情境的時序圖。</li></ul></div>
-</section>
 
-<section class="topic" id="pipeline">
-<h2>7. Stop-and-Wait 的效能與管線化 <span class="star">★</span><small>投影片 59–63</small></h2>
+<h3 id="pipeline">3.3 Stop-and-Wait 的效能與管線化 <span class="star">★</span><small>投影片 59–63</small></h3>
+<blockquote><b>管線化的核心：不用等 ACK 回來，就先送下一個。</b></blockquote>
 <div class="sim" data-sim="ch3-util"></div>
+<h4 id="pipeline-1">3.3.1 Stop-and-Wait 的缺點</h4>
+<ul>
+<li>大部分時間都在等 ACK，鏈路 idle</li>
+<li>RTT 越長、速率越高，使用率越差</li>
+</ul>
 <div class="exam"><ul><li><b>必算題</b>：U = (L/R) / (RTT + L/R)；1 Gbps、15 ms 傳播、8000 bit → <b>0.00027</b>。</li><li>3 個封包管線化 → 0.00081。</li></ul></div>
-</section>
 
-<section class="topic" id="gbn">
-<h2>8. Go-Back-N <span class="star">★</span><small>投影片 64–66</small></h2>
-<ul><li><b>送端</b>：窗口最多 N 個連續未確認封包；<b>累積 ACK</b>（ACK n = 到 n 全收到）；只對<b>最老</b>的在途封包計時；逾時重傳 n 及之後<b>所有</b>。</li><li><b>收端</b>：只回「目前依序正確收到的最大序號」；亂序<b>丟棄不緩衝</b>，只需記 rcv_base。</li></ul>
+<h3 id="gbn">3.4 Go-Back-N <span class="star">★</span><small>投影片 64–66</small></h3>
+<blockquote><b>Go-Back-N 的核心：一個掉了，從那一個開始全部重送。</b></blockquote>
+<ul>
+<li><b>送端</b>
+<ul>
+<li>窗口最多 N 個連續未確認封包</li>
+<li><b>累積 ACK</b>（ACK n = 到 n 全收到）</li>
+<li>只對<b>最老</b>的在途封包計時</li>
+<li>逾時重傳 n 及之後<b>所有</b></li>
+</ul></li>
+<li><b>收端</b>
+<ul>
+<li>只回「目前依序正確收到的最大序號」</li>
+<li>亂序<b>丟棄不緩衝</b>，只需記 rcv_base</li>
+</ul></li>
+</ul>
 <div class="sim" data-sim="ch3-gbn"></div>
+<h4 id="gbn-1">3.4.1 優點與缺點</h4>
+<ul>
+<li>優點：收端簡單，不用緩衝</li>
+<li>缺點：窗口大時，重傳很多其實已經收到的封包</li>
+</ul>
 <div class="exam"><ul><li>指定某封包遺失，寫出後續所有傳送與 ACK。</li></ul></div>
-</section>
 
-<section class="topic" id="sr">
-<h2>9. Selective Repeat <span class="star">★</span><small>投影片 67–70</small></h2>
-<ul><li><b>收端個別確認</b>每個正確封包，亂序先緩衝，湊齊再依序交付。</li><li><b>送端</b>每個未確認封包各有計時器，只重傳那一個；最小未確認者被 ACK 時窗口才前進。</li></ul>
+<h3 id="sr">3.5 Selective Repeat <span class="star">★</span><small>投影片 67–70</small></h3>
+<blockquote><b>Selective Repeat 的核心：只重送真的掉了的那一個。</b></blockquote>
+<ul>
+<li><b>收端</b>
+<ul>
+<li><b>個別確認</b>每個正確封包</li>
+<li>亂序先緩衝，湊齊再依序交付</li>
+</ul></li>
+<li><b>送端</b>
+<ul>
+<li>每個未確認封包各有計時器，只重傳那一個</li>
+<li>最小未確認者被 ACK 時窗口才前進</li>
+</ul></li>
+</ul>
 <div class="sim" data-sim="ch3-sr"></div>
 <div class="scroll"><table><tr><th></th><th>Go-Back-N</th><th>Selective Repeat</th></tr><tr><td>ACK</td><td>累積</td><td>個別</td></tr><tr><td>收端緩衝亂序</td><td>否</td><td>是</td></tr><tr><td>計時器</td><td>一個（最老）</td><td>每封包一個</td></tr><tr><td>重傳</td><td>整個窗口</td><td>只有遺失的</td></tr></table></div>
+<h4 id="sr-1">3.5.1 優點與缺點</h4>
+<ul>
+<li>優點：不浪費重傳</li>
+<li>缺點：收端要緩衝、送端要管很多計時器</li>
+</ul>
 <div class="exam"><ul><li>GBN 與 SR 的比較。</li></ul></div>
-</section>
 
-<section class="topic" id="dilemma">
-<h2>10. Selective Repeat 的兩難 <span class="star">★</span><small>投影片 71–72</small></h2>
+<h3 id="dilemma">3.6 Selective Repeat 的兩難 <span class="star">★</span><small>投影片 71–72</small></h3>
+<blockquote><b>問題核心：收端分不出「重傳的舊封包」和「序號繞回的新封包」。</b></blockquote>
 <div class="sim" data-sim="ch3-dilemma"></div>
 <div class="exam"><ul><li>序號空間與窗口大小的關係：<b>窗口 ≤ 序號空間的一半</b>。</li></ul></div>
+
+<h3 id="sum-rdt">3.7 Summary</h3>
+<ul>
+<li>錯誤 → checksum + ACK；ACK 壞掉 → 序號；遺失 → 計時器</li>
+<li>效能 → 管線化：<b>Go-Back-N</b>、<b>Selective Repeat</b></li>
+<li>SR 的窗口 ≤ 序號空間的一半</li>
+</ul>
 </section>
 
-<section class="topic" id="segment">
-<h2>11. TCP 概觀、segment、序號與 ACK <span class="star">★</span><small>投影片 74–77</small></h2>
-<p>TCP：<b>點對點</b>、可靠依序的<b>位元組串流</b>（沒有訊息邊界）、<b>全雙工</b>、<b>MSS</b> 限制每段資料量、累積 ACK、管線化（窗口由壅塞與流量控制決定）、連線導向、有流量控制。</p>
+<section class="topic" id="g-tcp">
+<h2>4. TCP：連線導向傳輸 <span class="star">★</span></h2>
+<p><b>要解決的核心問題</b></p>
+<ul>
+<li>TCP 怎麼保證資料可靠、依序抵達？</li>
+<li>收端處理不過來怎麼辦？</li>
+<li>雙方怎麼開始與結束連線？</li>
+</ul>
+
+<h3 id="segment">4.1 TCP 概觀、segment、序號與 ACK <span class="star">★</span><small>投影片 74–77</small></h3>
+<blockquote><b>TCP 把資料看成一串 byte，序號與 ACK 都是在數 byte。</b></blockquote>
+<ul>
+<li><b>點對點</b></li>
+<li>可靠依序的<b>位元組串流</b>（沒有訊息邊界）</li>
+<li><b>全雙工</b></li>
+<li><b>MSS</b> 限制每段資料量</li>
+<li>累積 ACK</li>
+<li>管線化（窗口由壅塞與流量控制決定）</li>
+<li>連線導向</li>
+<li>有流量控制</li>
+</ul>
 <div class="sim" data-sim="ch3-segment"></div>
 <div class="sim" data-sim="ch3-seqack"></div>
+<h4 id="segment-1">4.1.1 Seq 與 ACK 的定義</h4>
+<ul>
+<li><b>Seq</b>：這段資料第一個 byte 的編號</li>
+<li><b>ACK</b>：期望收到的下一個 byte 編號</li>
+<li><b>MSS</b>：一個 segment 最多帶的應用資料量</li>
+<li>例子：Seq = 92、帶 8 bytes → 回 ACK = 100</li>
+</ul>
 <div class="exam"><ul><li>序號數 byte；ACK = 下一個期望的 byte。會填時序圖上的 Seq/ACK。</li></ul></div>
-</section>
 
-<section class="topic" id="rtt">
-<h2>12. RTT 估計與逾時設定 <span class="star">★</span><small>投影片 78–80</small></h2>
-<p>逾時太短 → 不必要重傳；太長 → 反應慢。SampleRTT（不採計重傳段）會跳動，用<b>指數加權移動平均 (EWMA)</b> 平滑。</p>
+<h3 id="rtt">4.2 RTT 估計與逾時設定 <span class="star">★</span><small>投影片 78–80</small></h3>
+<blockquote><b>逾時時間要比 RTT 稍長，而 RTT 一直在變，所以要估計。</b></blockquote>
+<ul>
+<li>逾時太短 → 不必要重傳</li>
+<li>逾時太長 → 反應慢</li>
+<li>SampleRTT（不採計重傳段）會跳動</li>
+<li>用<b>指數加權移動平均 (EWMA)</b> 平滑</li>
+</ul>
 <div class="sim" data-sim="ch3-rtt"></div>
+<h4 id="rtt-1">4.2.1 兩個估計值的差別</h4>
+<ul>
+<li><b>EstimatedRTT</b>：RTT 的平滑平均</li>
+<li><b>DevRTT</b>：RTT 抖動的幅度，用來決定安全邊界</li>
+</ul>
 <div class="exam"><ul><li>EstimatedRTT = (1−α)·EstimatedRTT + α·SampleRTT（α = 0.125）</li><li>DevRTT = (1−β)·DevRTT + β·|SampleRTT − EstimatedRTT|（β = 0.25）</li><li><b>TimeoutInterval = EstimatedRTT + 4·DevRTT</b></li></ul></div>
-</section>
 
-<section class="topic" id="tcprdt">
-<h2>13. TCP 可靠傳輸與快速重傳 <span class="star">★</span><small>投影片 81–84</small></h2>
-<p>送端三個事件：<b>收到應用資料</b>（建 segment、計時器沒開就開）、<b>逾時</b>（重傳造成逾時的那段、重啟計時器）、<b>收到 ACK</b>（更新已確認位置；還有未確認就重啟計時器）。</p>
+<h3 id="tcprdt">4.3 TCP 可靠傳輸與快速重傳 <span class="star">★</span><small>投影片 81–84</small></h3>
+<blockquote><b>TCP 靠兩件事發現遺失：逾時，和重複的 ACK。</b></blockquote>
+<p>送端三個事件：</p>
+<ul>
+<li><b>收到應用資料</b>：建 segment、計時器沒開就開</li>
+<li><b>逾時</b>：重傳造成逾時的那段、重啟計時器</li>
+<li><b>收到 ACK</b>：更新已確認位置；還有未確認就重啟計時器</li>
+</ul>
 <div class="sim" data-sim="ch3-retx"></div>
+<h4 id="tcprdt-1">4.3.1 逾時與快速重傳的差別</h4>
+<ul>
+<li><b>Timeout</b>：等到計時器到期，反應慢</li>
+<li><b>Fast retransmit</b>：收到 3 個重複 ACK 就先重傳，不等逾時</li>
+</ul>
 <div class="exam"><ul><li>四個重傳情境。</li><li>fast retransmit 的觸發條件：<b>3 個重複 ACK</b>。</li></ul></div>
-</section>
 
-<section class="topic" id="flow">
-<h2>14. TCP 流量控制 <span class="star">★</span><small>投影片 86–90</small></h2>
-<p>收端控制送端，避免接收緩衝區溢位。RcvBuffer 由 socket 選項設定（典型預設 4096 bytes，許多 OS 自動調整）。送端把在途資料限制在 <b>rwnd</b> 內。</p>
+<h3 id="flow">4.4 TCP 流量控制 <span class="star">★</span><small>投影片 86–90</small></h3>
+<blockquote><b>流量控制的核心：不要把收端的緩衝區塞爆。</b></blockquote>
+<ul>
+<li>收端控制送端，避免接收緩衝區溢位</li>
+<li>RcvBuffer 由 socket 選項設定（典型預設 4096 bytes，許多 OS 自動調整）</li>
+<li>送端把在途資料限制在 <b>rwnd</b> 內</li>
+</ul>
 <div class="sim" data-sim="ch3-flow"></div>
+<h4 id="flow-1">4.4.1 rwnd 是什麼？</h4>
+<ul>
+<li>收端緩衝區目前的<b>剩餘空間</b></li>
+<li>寫在 TCP 標頭裡告訴送端</li>
+</ul>
 <div class="exam"><ul><li>流量控制（一個送端對一個收端）≠ 壅塞控制（太多送端塞爆網路）。</li></ul></div>
-</section>
 
-<section class="topic" id="handshake">
-<h2>15. 連線管理：三向交握與關閉 <span class="star">★</span><small>投影片 91–94</small></h2>
+<h3 id="handshake">4.5 連線管理：三向交握與關閉 <span class="star">★</span><small>投影片 91–94</small></h3>
+<blockquote><b>連線管理的核心：雙方先取得共識，才開始傳資料。</b></blockquote>
 <p>傳資料前要握手：確認彼此願意連線，並協議參數（起始序號、緩衝區大小）。</p>
 <div class="sim" data-sim="ch3-handshake"></div>
-<h3>關閉連線</h3>
+<h4 id="handshake-1">4.5.1 關閉連線</h4>
 <div class="sim" data-sim="ch3-close"></div>
+<h4 id="handshake-2">4.5.2 為什麼兩次交握不夠？</h4>
+<ul>
+<li>延遲或重傳的舊請求，可能讓伺服器建立「半開」的連線</li>
+<li>舊資料可能被當成新資料收下</li>
+</ul>
 <div class="exam"><ul><li>三向交握每一步的旗標、序號、狀態。</li><li>FIN/ACK 流程與 TIMED_WAIT。</li></ul></div>
+
+<h3 id="sum-tcp">4.6 Summary</h3>
+<ul>
+<li><b>序號 / ACK</b>：以 byte 為單位</li>
+<li><b>重傳</b>：逾時，或 3 個重複 ACK</li>
+<li><b>流量控制</b>：rwnd</li>
+<li><b>連線</b>：三向交握建立、FIN/ACK 關閉</li>
+</ul>
 </section>
 
-<section class="topic" id="congestion">
-<h2>16. 壅塞的成因與代價 <span class="star">★</span><small>投影片 96–106</small></h2>
-<p><b>壅塞</b>：太多來源送太多太快，網路處理不了 → <b>長延遲</b>（排隊）與<b>掉包</b>（緩衝溢位）。</p>
+<section class="topic" id="g-cc">
+<h2>5. 壅塞控制 <span class="star">★</span></h2>
+<p><b>要解決的核心問題</b></p>
+<ul>
+<li>太多人送太快，網路會怎樣？</li>
+<li>送端怎麼知道該送多快？</li>
+<li>大家能不能公平分享？</li>
+</ul>
+
+<h3 id="congestion">5.1 壅塞的成因與代價 <span class="star">★</span><small>投影片 96–106</small></h3>
+<blockquote><b>壅塞就是網路裡的資料多到處理不完。</b></blockquote>
+<ul>
+<li><b>壅塞</b>：太多來源送太多太快，網路處理不了</li>
+<li>結果
+<ul>
+<li><b>長延遲</b>（排隊）</li>
+<li><b>掉包</b>（緩衝溢位）</li>
+</ul></li>
+</ul>
 <div class="sim" data-sim="ch3-congestion"></div>
 <p class="note">圖中曲線是示意形狀，重點是趨勢而非精確數值。</p>
+<h4 id="congestion-1">5.1.1 壅塞控制與流量控制的差別</h4>
+<ul>
+<li><b>流量控制</b>：保護<b>收端</b></li>
+<li><b>壅塞控制</b>：保護<b>網路</b></li>
+</ul>
 <div class="exam"><ul><li>吞吐量永遠超不過容量。</li><li>接近容量時延遲暴增。</li><li>重傳降低有效吞吐量；多餘副本降得更多。</li><li>下游掉包浪費上游的容量與緩衝。</li></ul></div>
-</section>
 
-<section class="topic" id="approaches">
-<h2>17. 壅塞控制的兩種做法與 ECN<small>投影片 107–108、122</small></h2>
+<h3 id="approaches">5.2 壅塞控制的兩種做法與 ECN<small>投影片 107–108、122</small></h3>
+<blockquote><b>差別在於壅塞的消息由誰告訴送端。</b></blockquote>
 <div class="sim" data-sim="ch3-ecn"></div>
+<h4 id="approaches-1">5.2.1 兩種做法的差別</h4>
+<ul>
+<li><b>End-end</b>：網路不說，送端從掉包與延遲自己推測</li>
+<li><b>Network-assisted</b>：路由器直接回報，例如 ECN 標記</li>
+</ul>
 <div class="exam"><ul><li>end-end 與 network-assisted 的差別。</li></ul></div>
-</section>
 
-<section class="topic" id="congctl">
-<h2>18. TCP 壅塞控制：AIMD、Slow Start、Congestion Avoidance <span class="star">★</span><small>投影片 110–115</small></h2>
-<p><b>AIMD</b>：沒掉包時每 RTT <b>加 1 MSS</b>（加法遞增）；掉包時<b>砍半</b>（乘法遞減），形成鋸齒狀「探測頻寬」。它是分散、非同步的演算法，卻能讓全網流量接近最佳並保持穩定。</p>
-<p>送端限制 <code>LastByteSent − LastByteAcked ≤ cwnd</code>，<b>速率 ≈ cwnd / RTT</b> bytes/sec。</p>
+<h3 id="congctl">5.3 TCP 壅塞控制：AIMD、Slow Start、Congestion Avoidance <span class="star">★</span><small>投影片 110–115</small></h3>
+<blockquote><b>TCP 壅塞控制的核心：用 cwnd 限制在途資料量，一邊探測、一邊退讓。</b></blockquote>
+<h4 id="congctl-1">5.3.1 AIMD 與傳送速率</h4>
+<ul>
+<li><b>AIMD</b>，形成鋸齒狀「探測頻寬」
+<ul>
+<li>沒掉包時每 RTT <b>加 1 MSS</b>（加法遞增）</li>
+<li>掉包時<b>砍半</b>（乘法遞減）</li>
+</ul></li>
+<li>它是分散、非同步的演算法，卻能讓全網流量接近最佳並保持穩定</li>
+</ul>
+<ul>
+<li>送端限制 <code>LastByteSent − LastByteAcked ≤ cwnd</code></li>
+<li><b>速率 ≈ cwnd / RTT</b> bytes/sec</li>
+</ul>
+<h4 id="congctl-2">5.3.2 Slow Start</h4>
 <div class="sim" data-sim="ch3-slowstart"></div>
-<h3>cwnd 隨時間變化（必考圖）</h3>
+<h4 id="congctl-3">5.3.3 cwnd 隨時間變化（必考圖）</h4>
 <div class="sim" data-sim="ch3-cwnd"></div>
-<h3>狀態機</h3>
+<h4 id="congctl-4">5.3.4 狀態機</h4>
 <div class="sim" data-sim="ch3-tcpfsm"></div>
 <div class="scroll"><table><tr><th>事件</th><th>ssthresh</th><th>cwnd (Reno)</th><th>cwnd (Tahoe)</th></tr><tr><td>Timeout</td><td>cwnd/2</td><td>1 MSS</td><td>1 MSS</td></tr><tr><td>3 重複 ACK</td><td>cwnd/2</td><td>減半（+3）</td><td>1 MSS</td></tr></table></div>
+<h4 id="congctl-5">5.3.5 兩個階段的差別</h4>
+<div class="scroll"><table><tr><th>階段</th><th>cwnd 成長</th><th>何時</th></tr><tr><td>Slow start</td><td>每 RTT 加倍（指數）</td><td>cwnd &lt; ssthresh</td></tr><tr><td>Congestion avoidance</td><td>每 RTT 加 1 MSS（線性）</td><td>cwnd ≥ ssthresh</td></tr></table></div>
+<h4 id="congctl-6">5.3.6 Tahoe 與 Reno 的差別</h4>
+<ul>
+<li><b>Tahoe</b>：任何掉包都回到 cwnd = 1 MSS</li>
+<li><b>Reno</b>：3 個重複 ACK 只減半；逾時才回到 1</li>
+</ul>
 <div class="exam"><ul><li>給事件序列畫 cwnd / ssthresh。</li><li>slow start 何時換成線性：cwnd ≥ ssthresh（= 上次掉包時 cwnd 的一半）。</li></ul></div>
-</section>
 
-<section class="topic" id="cubic">
-<h2>19. CUBIC、瓶頸鏈路與延遲型控制（簡略）<small>投影片 116–121</small></h2>
+<h3 id="cubic">5.4 CUBIC、瓶頸鏈路與延遲型控制（簡略）<small>投影片 116–121</small></h3>
+<blockquote><b>CUBIC 的想法：離上次掉包的點還遠時衝快一點，接近時放慢。</b></blockquote>
 <div class="sim" data-sim="ch3-cubic"></div>
 <div class="sim" data-sim="ch3-bottleneck"></div>
 <div class="exam"><ul><li>CUBIC 比傳統 AIMD 好在哪。</li></ul></div>
-</section>
 
-<section class="topic" id="fairness">
-<h2>20. TCP 公平性 <span class="star">★</span><small>投影片 123–125</small></h2>
+<h3 id="fairness">5.5 TCP 公平性 <span class="star">★</span><small>投影片 123–125</small></h3>
+<blockquote><b>公平的核心：共享同一瓶頸的連線，應該分到差不多的頻寬。</b></blockquote>
 <p>公平目標：K 條 TCP 共享容量 R 的瓶頸，每條平均 <b>R/K</b>。</p>
 <div class="sim" data-sim="ch3-fair"></div>
 <div class="sim" data-sim="ch3-parallel"></div>
+<h4 id="fairness-1">5.5.1 公平性的漏洞</h4>
+<ul>
+<li>UDP 沒有壅塞控制，可能擠壓 TCP</li>
+<li>一個應用開很多條平行連線，就能多分頻寬</li>
+</ul>
 <div class="exam"><ul><li>為什麼 AIMD 會收斂到公平，以及成立的假設。</li><li>平行連線例：已有 9 條，開 1 條得 R/10，開 11 條得約 R/2。</li></ul></div>
+
+<h3 id="sum-cc">5.6 Summary</h3>
+<ul>
+<li><b>代價</b>：延遲、掉包、重傳浪費</li>
+<li><b>TCP</b>：slow start → congestion avoidance，AIMD</li>
+<li><b>偵測方式</b>：掉包、ECN、延遲</li>
+<li>AIMD 使多條連線趨向公平</li>
+</ul>
 </section>
 
-<section class="topic" id="quic">
-<h2>21. 傳輸層的演進與 QUIC（簡略）<small>投影片 127–131</small></h2>
-<p>TCP 在特殊場景有挑戰：長胖管線（掉包讓管線停擺）、無線網路（雜訊掉包被誤認壅塞）、超長延遲鏈路、資料中心（延遲敏感）、背景流量。趨勢是把傳輸功能搬到<b>應用層、跑在 UDP 上</b>：<b>QUIC</b>（HTTP/3 的基礎，Google 廣泛部署）。</p>
+<section class="topic" id="g-evolve">
+<h2>6. 傳輸層的演進</h2>
+<p><b>要解決的核心問題</b></p>
+<ul>
+<li>TCP 很難修改，新的需求怎麼辦？</li>
+</ul>
+
+<h3 id="quic">6.1 傳輸層的演進與 QUIC（簡略）<small>投影片 127–131</small></h3>
+<blockquote><b>QUIC 的核心：把傳輸層的功能搬到應用層，方便更新。</b></blockquote>
+<ul>
+<li>TCP 在特殊場景有挑戰
+<ul>
+<li>長胖管線（掉包讓管線停擺）</li>
+<li>無線網路（雜訊掉包被誤認壅塞）</li>
+<li>超長延遲鏈路</li>
+<li>資料中心（延遲敏感）</li>
+<li>背景流量</li>
+</ul></li>
+<li>趨勢：把傳輸功能搬到<b>應用層、跑在 UDP 上</b></li>
+<li><b>QUIC</b>：HTTP/3 的基礎，Google 廣泛部署</li>
+</ul>
 <div class="sim" data-sim="ch3-quic"></div>
 <div class="exam"><ul><li>QUIC 相對 TCP+TLS 的兩個好處：一次握手、串流間無 HOL blocking。</li></ul></div>
+
+<h3 id="sum-evolve">6.2 Summary</h3>
+<ul>
+<li><b>QUIC</b>：在 UDP 上、於應用層實作可靠傳輸與壅塞控制</li>
+</ul>
 </section>
 
 <script>

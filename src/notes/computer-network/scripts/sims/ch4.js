@@ -1,4 +1,5 @@
 import { C, T, R, L, table, rng } from '../engine.js';
+import { arrow } from './kit.js';
 
 const H = (id, x, y, extra = {}) => ({ id, type: 'host', x, y, ...extra });
 const Rt = (id, x, y, extra = {}) => ({ id, type: 'router', x, y, ...extra });
@@ -374,7 +375,7 @@ const aggregate = {
 
 /* 13 NAT */
 const nat = {
-  h: 300,
+  h: 370,
   controls: [{ key: 'who', label: '哪台內部主機上網', type: 'select', options: [['1', '10.0.0.1'], ['2', '10.0.0.2'], ['3', '10.0.0.3']] }],
   build({ who }) {
     const h = `h${who}`;
@@ -382,12 +383,17 @@ const nat = {
     const lan = `10.0.0.${who}, 3345`, wan = `138.76.29.7, ${5000 + +who}`, srv = '128.119.40.186, 80';
     const t = (on) => table('NAT 轉換表', ['WAN 端', 'LAN 端'], on ? [[wan, lan]] : [['（空）', '']], on ? [0] : []);
     const pkt = (s, d) => table('封包標頭', ['欄位', '值'], [['來源 S', s], ['目的 D', d]]);
+    /* 虛線：封包上的 (IP, port) 指的是圖上哪一台 */
+    const hy = 40 + (+who - 1) * 100;
+    const AT_DEV = { [lan]: [632, hy + 12], [wan]: [370, 215], [srv]: [70, 212] };
+    const head = (sv, dv) => [['來源', sv, 260, C.blue], ['目的', dv, 500, C.purple]].map(([k, v, x, color]) =>
+      arrow(x, 325, AT_DEV[v][0], AT_DEV[v][1], { color, dash: true }) + R(x - 108, 325, 216, 32, `${k} ${v}`, { fill: color, color: '#fff' })).join('');
     return { nodes, links: links([['S', 'N'], ['N', 'h1'], ['N', 'h2'], ['N', 'h3']]), steps: [
-      { note: `① 主機 10.0.0.${who} 用<b>私有位址</b>送出封包。`, move: [{ path: [h, 'N'], label: lan }], tables: [pkt(lan, srv), t(false)] },
-      { note: '② NAT 把<b>來源 (IP, port)</b> 換成 (138.76.29.7, 新 port)，並<b>記在轉換表</b>。', hl: ['N'], tables: [pkt(`<s>${lan}</s> → <b>${wan}</b>`, srv), t(true)] },
-      { note: '對外看起來整個家用網路只有<b>一個 IP</b>。', move: [{ path: ['N', 'S'], label: wan, color: C.green }], tables: [pkt(wan, srv), t(true)] },
-      { note: '③ 伺服器回覆到它看到的位址 138.76.29.7。', move: [{ path: ['S', 'N'], label: '→' + wan, color: C.green }], tables: [pkt(srv, wan), t(true)] },
-      { note: '④ NAT 查表，把<b>目的 (IP, port)</b> 換回內部位址再轉給主機。', move: [{ path: ['N', h], label: '→' + lan }], tables: [pkt(srv, `<s>${wan}</s> → <b>${lan}</b>`), t(true)] },
+      { note: `① 主機 10.0.0.${who} 用<b>私有位址</b>送出封包。`, move: [{ path: [h, 'N'], label: lan }], extra: head(lan, srv), tables: [pkt(lan, srv), t(false)] },
+      { note: '② NAT 把<b>來源 (IP, port)</b> 換成 (138.76.29.7, 新 port)，並<b>記在轉換表</b>。', hl: ['N'], tables: [pkt(`<s>${lan}</s> → <b>${wan}</b>`, srv), t(true)], extra: head(wan, srv) },
+      { note: '對外看起來整個家用網路只有<b>一個 IP</b>。', move: [{ path: ['N', 'S'], label: wan, color: C.green }], extra: head(wan, srv), tables: [pkt(wan, srv), t(true)] },
+      { note: '③ 伺服器回覆到它看到的位址 138.76.29.7。', move: [{ path: ['S', 'N'], label: '→' + wan, color: C.green }], extra: head(srv, wan), tables: [pkt(srv, wan), t(true)] },
+      { note: '④ NAT 查表，把<b>目的 (IP, port)</b> 換回內部位址再轉給主機。', move: [{ path: ['N', h], label: '→' + lan }], tables: [pkt(srv, `<s>${wan}</s> → <b>${lan}</b>`), t(true)], extra: head(srv, lan) },
       { note: '外部主機<b>主動</b>連進來呢？表裡沒有對應 → 不知道給誰 → 丟棄。這就是 <b>NAT traversal</b> 問題（也順帶有一點安全性）。', move: [{ path: ['S', 'N'], label: '陌生連線', color: C.red, drop: true }], tables: [t(true)] },
     ] };
   },

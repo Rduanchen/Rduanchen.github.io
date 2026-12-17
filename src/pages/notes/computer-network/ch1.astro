@@ -6,139 +6,351 @@ import Layout from '../../../notes/computer-network/layouts/Layout.astro';
 <h1>Ch1　網路概論 (Introduction)</h1>
 <p><span class="star">★</span> = 建議優先準備（依內容判斷，不是老師公布的考試範圍）。</p>
 
-<section class="topic" id="internet">
-<h2>1. 網際網路是什麼？<small>投影片 3–6</small></h2>
+<section class="topic" id="g-overview">
+<h2>1. 網際網路與協定 <span class="star">★</span></h2>
+<p><b>要解決的核心問題</b></p>
+<ul>
+<li>Internet 由哪些東西組成、又提供什麼服務？</li>
+<li>來自不同廠商的裝置要怎麼聽懂彼此？</li>
+</ul>
+
+<h3 id="internet">1.1 網際網路是什麼？<small>投影片 3–6</small></h3>
+<blockquote><b>Internet 是一個「網路的網路」</b>：把數十億台主機連起來，讓它們上面的應用程式可以交換資料。</blockquote>
 <p>兩種看法：</p>
 <div class="scroll"><table><tr><th></th><th>「零件」觀點 (nuts and bolts)</th><th>「服務」觀點 (service)</th></tr><tr><td>Internet 是…</td><td>數十億台<b>主機</b>、<b>封包交換器</b>（路由器、交換器）、<b>通訊鏈路</b>組成的「網路的網路」</td><td>提供應用程式服務的<b>基礎設施</b>（Web、視訊、遊戲、email…）</td></tr><tr><td>關鍵</td><td>ISP 互相連接；協定控制訊息收送；標準 = RFC（IETF 制定）</td><td>提供<b>程式介面</b>（像郵政服務，有不同寄送選項）</td></tr></table></div>
 <div class="sim" data-sim="ch1-internet"></div>
+<h4 id="internet-1">1.1.1 重要名詞</h4>
+<ul>
+<li><b>Host / end system</b>：跑應用程式的裝置</li>
+<li><b>Packet switch</b>：轉送封包的設備（路由器、交換器）</li>
+<li><b>Communication link</b>：傳 bit 的鏈路，速率稱為頻寬 (bandwidth)</li>
+<li><b>ISP</b>：提供上網服務的網路業者</li>
+</ul>
 <div class="exam"><ul><li>host = end system；packet switch 有哪兩種。</li><li>鏈路的傳輸速率就叫 bandwidth（頻寬）。</li></ul></div>
-</section>
 
-<section class="topic" id="protocol">
-<h2>2. 什麼是協定 Protocol <span class="star">★</span><small>投影片 7–8</small></h2>
-<p>協定定義網路實體之間<b>訊息的格式</b>、<b>收送順序</b>，以及<b>傳送或收到訊息時要採取的動作</b>。Internet 上所有通訊都受協定管理。</p>
+<h3 id="protocol">1.2 什麼是協定 Protocol <span class="star">★</span><small>投影片 7–8</small></h3>
+<blockquote><b>協定的核心就是規定「說什麼、什麼順序、收到後做什麼」。</b></blockquote>
+<p>協定定義網路實體之間的三件事：</p>
+<ul>
+<li><b>訊息的格式</b></li>
+<li><b>收送順序</b></li>
+<li><b>傳送或收到訊息時要採取的動作</b></li>
+<li>Internet 上所有通訊都受協定管理</li>
+</ul>
 <div class="sim" data-sim="ch1-protocol"></div>
+<h4 id="protocol-1">1.2.1 例子</h4>
+<ul>
+<li>人：「你好」→「你好」→「現在幾點？」→ 回答時間</li>
+<li>網路：TCP 連線請求 → 連線回應 → GET 網頁 → 回傳檔案</li>
+</ul>
 <div class="exam"><ul><li>默寫協定的定義：format、order、actions。</li></ul></div>
+
+<h3 id="sum-overview">1.3 Summary</h3>
+<ul>
+<li><b>Internet</b>：零件觀點是「網路的網路」，服務觀點是應用程式的基礎設施</li>
+<li><b>Protocol</b>：格式、順序、動作</li>
+</ul>
 </section>
 
-<section class="topic" id="access">
-<h2>3. 網路邊緣與接取網路 <span class="star">★</span><small>投影片 10–19</small></h2>
-<p>網路分三部分：<b>邊緣</b>（主機：客戶端、伺服器）、<b>接取網路</b>（把主機接到邊緣路由器）、<b>核心</b>（互連的路由器）。看接取網路要問兩件事：<b>速率多少？</b>、<b>使用者之間是共享還是專用？</b></p>
+<section class="topic" id="g-edge">
+<h2>2. 網路邊緣 <span class="star">★</span></h2>
+<p><b>要解決的核心問題</b></p>
+<ul>
+<li>主機要怎麼接上網路？</li>
+<li>訊號要走什麼實體介質？</li>
+</ul>
+
+<h3 id="access">2.1 網路邊緣與接取網路 <span class="star">★</span><small>投影片 10–19</small></h3>
+<blockquote><b>接取網路的核心就是把主機接到第一台路由器（邊緣路由器）。</b></blockquote>
+<p>網路分三部分：</p>
+<ul>
+<li><b>邊緣</b>：主機（客戶端、伺服器）</li>
+<li><b>接取網路</b>：把主機接到邊緣路由器</li>
+<li><b>核心</b>：互連的路由器</li>
+</ul>
+<p>看接取網路要問兩件事：</p>
+<ul>
+<li><b>速率多少？</b></li>
+<li><b>使用者之間是共享還是專用？</b></li>
+</ul>
 <div class="sim" data-sim="ch1-access"></div>
 <div class="scroll"><table><tr><th>方式</th><th>速率</th><th>共享 / 專用</th></tr><tr><td>Cable (HFC)</td><td>下行 40 Mbps–1.2 Gbps、上行 30–100 Mbps</td><td><b>共享</b>纜線到頭端</td></tr><tr><td>DSL</td><td>下行 24–52、上行 3.5–16 Mbps</td><td><b>專用</b>電話線到機房</td></tr><tr><td>WiFi (WLAN)</td><td>11 / 54 / 450 Mbps</td><td>共享</td></tr><tr><td>行動 4G/5G</td><td>數十 Mbps</td><td>共享</td></tr><tr><td>企業 Ethernet</td><td>100 Mbps / 1 / 10 Gbps</td><td>交換器</td></tr></table></div>
+<h4 id="access-1">2.1.1 Cable 與 DSL 的差別</h4>
+<div class="scroll"><table><tr><th></th><th>Cable (HFC)</th><th>DSL</th></tr><tr><td>線路</td><td>電視纜線（光纖 + 同軸）</td><td>既有電話線</td></tr><tr><td>使用者之間</td><td><b>共享</b></td><td><b>專用</b></td></tr><tr><td>分頻</td><td>資料與電視用不同頻率 (FDM)</td><td>語音、上行、下行用不同頻率 (FDM)</td></tr><tr><td>速率</td><td>非對稱，下行快</td><td>非對稱，下行快</td></tr></table></div>
 <div class="exam"><ul><li>Cable 與 DSL 的差別（共享 vs 專用、FDM、非對稱速率）。</li></ul></div>
-</section>
 
-<section class="topic" id="media">
-<h2>4. 實體媒介 Physical Media<small>投影片 20–22</small></h2>
-<p><b>Guided</b>（訊號在固體介質：雙絞線、同軸、光纖）與 <b>Unguided</b>（自由傳播：無線電）。</p>
+<h3 id="media">2.2 實體媒介 Physical Media<small>投影片 20–22</small></h3>
+<blockquote><b>實體媒介就是 bit 從傳送端到接收端實際經過的東西。</b></blockquote>
+<ul>
+<li><b>Guided</b>：訊號在固體介質（雙絞線、同軸、光纖）</li>
+<li><b>Unguided</b>：自由傳播（無線電）</li>
+</ul>
 <div class="sim" data-sim="ch1-media"></div>
+<h4 id="media-1">2.2.1 常見媒介比較</h4>
+<div class="scroll"><table><tr><th>媒介</th><th>類型</th><th>特性</th></tr><tr><td>雙絞線 (TP)</td><td>Guided</td><td>兩條絞在一起的銅線，Ethernet 常用</td></tr><tr><td>同軸電纜</td><td>Guided</td><td>同心的兩導體，可分多頻道</td></tr><tr><td>光纖</td><td>Guided</td><td>速率高、錯誤率低、不受電磁干擾</td></tr><tr><td>無線電</td><td>Unguided</td><td>受反射、遮蔽、干擾影響</td></tr></table></div>
 <div class="exam"><ul><li>guided / unguided 的分類；光纖的優點。</li></ul></div>
+
+<h3 id="sum-edge">2.3 Summary</h3>
+<ul>
+<li><b>接取網路</b>：Cable、DSL、WiFi、行動網路、企業 Ethernet</li>
+<li>比較重點：<b>速率</b>，以及<b>共享或專用</b></li>
+<li><b>媒介</b>：Guided（有線）與 Unguided（無線）</li>
+</ul>
 </section>
 
-<section class="topic" id="packet">
-<h2>5. 封包交換與 Store-and-Forward <span class="star">★</span><small>投影片 24–26</small></h2>
-<p>主機把應用訊息切成長度 <b>L</b> bits 的<b>封包</b>，以鏈路速率 <b>R</b> 送出。<b>傳輸延遲 = L / R</b>。路由器要<b>整個封包收完</b>才能轉送，所以 2 段鏈路的端到端延遲是 2L/R。</p>
+<section class="topic" id="g-core">
+<h2>3. 網路核心 <span class="star">★</span></h2>
+<p><b>要解決的核心問題</b></p>
+<ul>
+<li>大量主機要怎麼<b>共用</b>網路核心的資源？</li>
+<li>資料要走哪條路到目的地？</li>
+<li>全世界的 ISP 要怎麼互連？</li>
+</ul>
+
+<h3 id="packet">3.1 封包交換與 Store-and-Forward <span class="star">★</span><small>投影片 24–26</small></h3>
+<blockquote><b>Store-and-forward 的核心：整個封包收完，才開始往下一段送。</b></blockquote>
+<ul>
+<li>主機把應用訊息切成長度 <b>L</b> bits 的<b>封包</b>，以鏈路速率 <b>R</b> 送出</li>
+<li><b>傳輸延遲 = L / R</b></li>
+<li>路由器要<b>整個封包收完</b>才能轉送（store-and-forward）</li>
+<li>所以 2 段鏈路的端到端延遲是 2L/R</li>
+</ul>
 <div class="sim" data-sim="ch1-store"></div>
 <details><summary>自我檢測：L = 10 kbit、R = 100 Mbps，一段的傳輸延遲？</summary>10×10³ / 100×10⁶ = 10⁻⁴ s = <b>0.1 ms</b>。兩段（一台路由器）= 0.2 ms。</details>
+<h4 id="packet-1">3.1.1 符號整理</h4>
+<ul>
+<li><b>L</b>：封包長度 (bits)</li>
+<li><b>R</b>：鏈路傳輸速率 (bps)</li>
+<li><b>L / R</b>：把整個封包推上鏈路需要的時間</li>
+</ul>
 <div class="exam"><ul><li>L/R 計算（注意單位）。</li><li>N 段鏈路、P 個封包：(N + P − 1)·L/R。</li></ul></div>
-</section>
 
-<section class="topic" id="queue">
-<h2>6. 排隊延遲與掉包 <span class="star">★</span><small>投影片 27、44、52</small></h2>
-<p>只要一段時間內<b>到達速率 &gt; 輸出鏈路速率</b>：封包在緩衝區排隊；緩衝區（記憶體）滿了，新來的封包被丟棄。遺失的封包可能由前一節點、來源端重傳，或完全不重傳。</p>
+<h3 id="queue">3.2 排隊延遲與掉包 <span class="star">★</span><small>投影片 27、44、52</small></h3>
+<blockquote><b>排隊與掉包的根本原因：來得比送得快。</b></blockquote>
+<ul>
+<li>只要一段時間內<b>到達速率 &gt; 輸出鏈路速率</b>，封包就在緩衝區排隊</li>
+<li>緩衝區（記憶體）滿了，新來的封包被丟棄</li>
+<li>遺失的封包可能由前一節點、來源端重傳，或完全不重傳</li>
+</ul>
 <div class="sim" data-sim="ch1-queue"></div>
+<h4 id="queue-1">3.2.1 排隊與掉包的差別</h4>
+<ul>
+<li><b>排隊</b>：緩衝區還有空間，封包等一下再送 → 延遲</li>
+<li><b>掉包</b>：緩衝區滿了，封包直接丟掉 → 遺失</li>
+</ul>
 <div class="exam"><ul><li>解釋掉包為什麼發生。</li></ul></div>
-</section>
 
-<section class="topic" id="functions">
-<h2>7. 核心兩大功能：Forwarding 與 Routing <span class="star">★</span><small>投影片 28</small></h2>
+<h3 id="functions">3.3 核心兩大功能：Forwarding 與 Routing <span class="star">★</span><small>投影片 28</small></h3>
+<blockquote><b>Routing 決定「整趟怎麼走」，Forwarding 執行「這一站往哪送」。</b></blockquote>
 <div class="scroll"><table><tr><th></th><th>Forwarding 轉送</th><th>Routing 路由</th></tr><tr><td>範圍</td><td>區域 (local)</td><td>全域 (global)</td></tr><tr><td>內容</td><td>輸入鏈路 → 適當的輸出鏈路（查本地轉送表）</td><td>決定來源到目的的路徑（路由演算法）</td></tr></table></div>
 <div class="sim" data-sim="ch1-fwdroute"></div>
+<h4 id="functions-1">3.3.1 兩者的關係</h4>
+<ul>
+<li>路由演算法算出結果，寫進每台路由器的<b>轉送表</b></li>
+<li>封包到達時只查表，不重新計算路徑</li>
+</ul>
 <div class="exam"><ul><li>兩者的差別（local vs global）。</li></ul></div>
-</section>
 
-<section class="topic" id="circuit">
-<h2>8. 電路交換與 FDM / TDM <span class="star">★</span><small>投影片 29–30</small></h2>
-<p><b>Circuit switching</b>：通話前先在端到端路徑上<b>保留資源</b>。專用不共享 → 效能有保證；沒在用就閒置；鏈路容量滿了就拒絕新通話。交換器內沒有排隊延遲。</p>
+<h3 id="circuit">3.4 電路交換與 FDM / TDM <span class="star">★</span><small>投影片 29–30</small></h3>
+<blockquote><b>電路交換的核心就是「先預約、再通話」。</b></blockquote>
+<ul>
+<li><b>Circuit switching</b>：通話前先在端到端路徑上<b>保留資源</b></li>
+<li>專用不共享 → 效能有保證</li>
+<li>沒在用就閒置</li>
+<li>鏈路容量滿了就拒絕新通話</li>
+<li>交換器內沒有排隊延遲</li>
+</ul>
 <div class="sim" data-sim="ch1-circuit"></div>
-<h3>怎麼把一條鏈路切成多個電路？</h3>
+<h4 id="circuit-1">3.4.1 怎麼把一條鏈路切成多個電路？</h4>
 <div class="sim" data-sim="ch1-mux"></div>
+<h4 id="circuit-2">3.4.2 FDM 與 TDM 的差別</h4>
+<ul>
+<li><b>FDM</b>：切<b>頻率</b>，每個電路一直擁有一小段頻寬</li>
+<li><b>TDM</b>：切<b>時間</b>，每個電路在自己的時槽用整個頻寬</li>
+<li>共同缺點：分到的資源沒在用時就 idle</li>
+</ul>
 <div class="exam"><ul><li>FDM 與 TDM 的差別；給鏈路速率與時槽數，算每個電路速率。</li></ul></div>
-</section>
 
-<section class="topic" id="versus">
-<h2>9. 封包交換 vs 電路交換 <span class="star">★</span><small>投影片 31–32</small></h2>
-<p><b>封包交換能讓更多使用者共用網路</b>，特別適合<b>突發 (bursty)</b> 資料，也不需呼叫建立。代價：可能壅塞 → 延遲與掉包，所以需要可靠傳輸與壅塞控制協定。</p>
+<h3 id="versus">3.5 封包交換 vs 電路交換 <span class="star">★</span><small>投影片 31–32</small></h3>
+<blockquote><b>封包交換的核心是「需要時才用」(on demand)，不事先保留。</b></blockquote>
+<ul>
+<li><b>封包交換能讓更多使用者共用網路</b></li>
+<li>特別適合<b>突發 (bursty)</b> 資料</li>
+<li>不需呼叫建立</li>
+<li>代價：可能壅塞 → 延遲與掉包</li>
+<li>所以需要可靠傳輸與壅塞控制協定</li>
+</ul>
 <div class="sim" data-sim="ch1-statmux"></div>
+<h4 id="versus-1">3.5.1 比較</h4>
+<div class="scroll"><table><tr><th></th><th>封包交換</th><th>電路交換</th></tr><tr><td>資源</td><td>共用，用多少算多少</td><td>通話前保留、專用</td></tr><tr><td>使用者數</td><td>可容納較多</td><td>受電路數限制</td></tr><tr><td>效能保證</td><td>無</td><td>有</td></tr><tr><td>缺點</td><td>壅塞時延遲與掉包</td><td>閒置浪費、要先建立呼叫</td></tr></table></div>
 <div class="exam"><ul><li>講義例題：1 Gbps、每人 100 Mbps、10% 活躍 → 電路交換 10 人；封包交換 35 人時超過 10 人同時活躍的機率 &lt; 0.0004。</li></ul></div>
-</section>
 
-<section class="topic" id="isp">
-<h2>10. 網路的網路：ISP 結構 <span class="star">★</span><small>投影片 33–42</small></h2>
-<p>主機透過<b>接取 ISP</b> 上網，接取 ISP 之間又要互連。演進由<b>經濟與國家政策</b>驅動。</p>
+<h3 id="isp">3.6 網路的網路：ISP 結構 <span class="star">★</span><small>投影片 33–42</small></h3>
+<blockquote><b>ISP 互連的核心：不必兩兩直連，也能讓所有人互通。</b></blockquote>
+<ul>
+<li>主機透過<b>接取 ISP</b> 上網</li>
+<li>接取 ISP 之間又要互連</li>
+<li>演進由<b>經濟與國家政策</b>驅動</li>
+</ul>
 <div class="sim" data-sim="ch1-isp"></div>
-<p>中心是少數連接良好的大網路：<b>Tier-1 ISP</b>（Level 3、Sprint、AT&amp;T、NTT）與<b>內容供應商網路</b>（Google、Facebook）。ISP 在各地的接入點叫 <b>POP</b> (point of presence)。</p>
+<ul>
+<li>中心是少數連接良好的大網路</li>
+<li>包含
+<ul>
+<li><b>Tier-1 ISP</b>：Level 3、Sprint、AT&amp;T、NTT</li>
+<li><b>內容供應商網路</b>：Google、Facebook</li>
+</ul></li>
+<li>ISP 在各地的接入點叫 <b>POP</b> (point of presence)</li>
+</ul>
+<h4 id="isp-1">3.6.1 重要名詞</h4>
+<ul>
+<li><b>Customer / provider</b>：客戶付錢給上游換取連通</li>
+<li><b>Peering</b>：同等級網路直接互連，通常互不收費</li>
+<li><b>IXP</b>：讓多個 ISP 在同一地點互連的交換中心</li>
+<li><b>POP</b>：ISP 讓客戶接入的地點</li>
+</ul>
 <div class="exam"><ul><li>IXP、peering、customer/provider 的意義。</li><li>為什麼不兩兩直連：O(N²)。</li></ul></div>
+
+<h3 id="sum-core">3.7 Summary</h3>
+<ul>
+<li><b>Packet switching</b>：切封包、store-and-forward、大家共用；會排隊掉包</li>
+<li><b>Circuit switching</b>：先保留資源（FDM / TDM）；有保證但會閒置</li>
+<li><b>Forwarding</b>（區域）與 <b>Routing</b>（全域）</li>
+<li><b>ISP</b>：接取 → 區域 → Tier-1，搭配 IXP、peering、內容供應商網路</li>
+</ul>
 </section>
 
-<section class="topic" id="delay">
-<h2>11. 四種節點延遲 <span class="star">★</span><small>投影片 45–46</small></h2>
+<section class="topic" id="g-perf">
+<h2>4. 效能：延遲、掉包、吞吐量 <span class="star">★</span></h2>
+<p><b>要解決的核心問題</b></p>
+<ul>
+<li>封包為什麼會<b>延遲</b>、<b>掉包</b>？</li>
+<li>端到端實際能傳多快？</li>
+</ul>
+
+<h3 id="delay">4.1 四種節點延遲 <span class="star">★</span><small>投影片 45–46</small></h3>
+<blockquote><b>一個封包在每個節點花的時間 = 處理 + 排隊 + 傳輸 + 傳播。</b></blockquote>
 <p><b>d<sub>nodal</sub> = d<sub>proc</sub> + d<sub>queue</sub> + d<sub>trans</sub> + d<sub>prop</sub></b></p>
 <div class="sim" data-sim="ch1-delay"></div>
 <div class="scroll"><table><tr><th></th><th>傳輸延遲 d_trans</th><th>傳播延遲 d_prop</th></tr><tr><td>公式</td><td>L / R</td><td>d / s（s ≈ 2×10⁸ m/s）</td></tr><tr><td>取決於</td><td>封包長度、鏈路速率</td><td>鏈路長度、介質</td></tr></table></div>
+<h4 id="delay-1">4.1.1 各項意義</h4>
+<ul>
+<li><b>d<sub>proc</sub></b>：檢查錯誤、決定輸出鏈路</li>
+<li><b>d<sub>queue</sub></b>：在緩衝區等待，隨壅塞程度變化</li>
+<li><b>d<sub>trans</sub></b> = L/R：把封包推上鏈路</li>
+<li><b>d<sub>prop</sub></b> = d/s：訊號在線上跑的時間</li>
+</ul>
 <div class="exam"><ul><li>四種延遲的定義與計算。</li><li><b>傳輸延遲和傳播延遲非常不同</b>，不要混淆。</li></ul></div>
-</section>
 
-<section class="topic" id="caravan">
-<h2>12. 車隊比喻<small>投影片 47–48</small></h2>
+<h3 id="caravan">4.2 車隊比喻<small>投影片 47–48</small></h3>
+<blockquote><b>用車隊分清楚「傳輸」（過收費站）和「傳播」（在路上開）。</b></blockquote>
 <div class="sim" data-sim="ch1-caravan"></div>
+<h4 id="caravan-1">4.2.1 對應關係</h4>
+<div class="scroll"><table><tr><th>比喻</th><th>網路</th></tr><tr><td>一台車</td><td>一個 bit</td></tr><tr><td>整個車隊</td><td>一個封包</td></tr><tr><td>收費站放行</td><td>傳輸延遲 L/R</td></tr><tr><td>開到下一站</td><td>傳播延遲 d/s</td></tr></table></div>
 <div class="exam"><ul><li>改數字重算車隊到齊時間；判斷頭車到第二站時，第一站是否還有車。</li></ul></div>
-</section>
 
-<section class="topic" id="intensity">
-<h2>13. 流量強度與 traceroute <span class="star">★</span><small>投影片 49–51</small></h2>
+<h3 id="intensity">4.3 流量強度與 traceroute <span class="star">★</span><small>投影片 49–51</small></h3>
+<blockquote><b>流量強度 La/R 代表「工作進來的速度」相對於「處理速度」。</b></blockquote>
 <p><b>流量強度 = La/R</b>（L：封包長度、a：平均到達率、R：頻寬）。</p>
 <div class="sim" data-sim="ch1-intensity"></div>
-<h3>用 traceroute 量真實延遲</h3>
+<h4 id="intensity-1">4.3.1 用 traceroute 量真實延遲</h4>
 <p>對路徑上第 i 台路由器送 3 個 TTL = i 的封包，量回覆時間。</p>
 <div class="sim" data-sim="ch1-traceroute"></div>
+<h4 id="intensity-2">4.3.2 三種情況</h4>
+<ul>
+<li>La/R ≈ 0：幾乎不用排隊</li>
+<li>La/R → 1：排隊延遲急速變大</li>
+<li>La/R &gt; 1：來的比能送的多，佇列越排越長（實際上會掉包）</li>
+</ul>
 <div class="exam"><ul><li>La/R 接近 0、接近 1、大於 1 各會怎樣。</li><li>traceroute 如何利用 TTL。</li></ul></div>
-</section>
 
-<section class="topic" id="throughput">
-<h2>14. 吞吐量 Throughput <span class="star">★</span><small>投影片 53–55</small></h2>
+<h3 id="throughput">4.4 吞吐量 Throughput <span class="star">★</span><small>投影片 53–55</small></h3>
+<blockquote><b>整條路的吞吐量，取決於最細的那一段水管。</b></blockquote>
 <p>吞吐量 = 送端到收端實際傳 bit 的速率。端到端吞吐量被路徑上最慢的<b>瓶頸鏈路 (bottleneck link)</b> 限制。</p>
 <div class="sim" data-sim="ch1-throughput"></div>
+<h4 id="throughput-1">4.4.1 Throughput 與 Bandwidth 的差別</h4>
+<ul>
+<li><b>Bandwidth</b>：鏈路最多能傳多快</li>
+<li><b>Throughput</b>：實際上端到端傳多快（分瞬時與平均）</li>
+</ul>
 <div class="exam"><ul><li>min(Rs, Rc)，以及共享骨幹時的 min(Rc, Rs, R/N)。</li></ul></div>
+
+<h3 id="sum-perf">4.5 Summary</h3>
+<ul>
+<li><b>四種延遲</b>：處理、排隊、傳輸、傳播</li>
+<li><b>流量強度</b> La/R：越接近 1，排隊延遲暴增</li>
+<li><b>Throughput</b>：由瓶頸鏈路決定</li>
+</ul>
 </section>
 
-<section class="topic" id="security">
-<h2>15. 網路安全威脅<small>投影片 57–61</small></h2>
-<p>Internet 原始設計假設「一群彼此信任的使用者接在透明網路上」，安全是後來追趕補上的，<b>每一層都要考慮安全</b>。</p>
+<section class="topic" id="g-security">
+<h2>5. 網路安全</h2>
+<p><b>要解決的核心問題</b></p>
+<ul>
+<li>原本假設大家互相信任的網路，要怎麼面對惡意使用者？</li>
+</ul>
+
+<h3 id="security">5.1 網路安全威脅<small>投影片 57–61</small></h3>
+<blockquote><b>網路安全要問三件事：壞人怎麼攻擊、我們怎麼防、架構怎麼設計才不怕攻擊。</b></blockquote>
+<ul>
+<li>Internet 原始設計假設「一群彼此信任的使用者接在透明網路上」</li>
+<li>安全是後來追趕補上的</li>
+<li><b>每一層都要考慮安全</b></li>
+</ul>
 <div class="sim" data-sim="ch1-attack"></div>
+<h4 id="security-1">5.1.1 攻擊類型</h4>
+<ul>
+<li><b>惡意軟體</b>
+<ul>
+<li><b>Virus</b>：需要使用者執行才會感染</li>
+<li><b>Worm</b>：被動收到就能自行執行與散播</li>
+</ul></li>
+<li><b>DoS</b>：用大量假流量耗盡伺服器或頻寬</li>
+<li><b>Sniffing</b>：在共享媒介上偷聽封包</li>
+<li><b>Spoofing</b>：假造來源 IP</li>
+</ul>
 <div class="exam"><ul><li>virus 與 worm 的差別；DoS 三步驟；sniffing 與 spoofing 的定義。</li></ul></div>
+
+<h3 id="sum-security">5.2 Summary</h3>
+<ul>
+<li>惡意軟體、DoS、封包監聽、IP 偽造</li>
+<li>安全要在<b>每一層</b>考慮</li>
+</ul>
 </section>
 
-<section class="topic" id="layers">
-<h2>16. 分層與協定堆疊 <span class="star">★</span><small>投影片 63–68</small></h2>
+<section class="topic" id="g-layering">
+<h2>6. 分層、封裝與歷史 <span class="star">★</span></h2>
+<p><b>要解決的核心問題</b></p>
+<ul>
+<li>系統這麼複雜，要怎麼拆解才好設計、好維護？</li>
+</ul>
+
+<h3 id="layers">6.1 分層與協定堆疊 <span class="star">★</span><small>投影片 63–68</small></h3>
+<blockquote><b>分層的核心：每一層用下層的服務，再提供服務給上層。</b></blockquote>
 <div class="sim" data-sim="ch1-airline"></div>
-<h3>Internet 5 層 vs OSI 7 層</h3>
+<h4 id="layers-1">6.1.1 Internet 5 層 vs OSI 7 層</h4>
 <div class="sim" data-sim="ch1-osi"></div>
+<h4 id="layers-2">6.1.2 五層一覽</h4>
+<div class="scroll"><table><tr><th>層</th><th>負責</th><th>資料單位</th><th>例子</th></tr><tr><td>應用</td><td>網路應用</td><td>message</td><td>HTTP、SMTP、DNS</td></tr><tr><td>傳輸</td><td>行程到行程</td><td>segment</td><td>TCP、UDP</td></tr><tr><td>網路</td><td>主機到主機</td><td>datagram</td><td>IP、路由協定</td></tr><tr><td>鏈結</td><td>相鄰節點</td><td>frame</td><td>Ethernet、WiFi</td></tr><tr><td>實體</td><td>線上的 bit</td><td>bit</td><td>銅線、光纖、無線</td></tr></table></div>
 <div class="exam"><ul><li>五層的名稱、功能、代表協定（依序背熟）。</li><li>OSI 多了哪兩層、各做什麼。</li><li>分層的好處。</li></ul></div>
-</section>
 
-<section class="topic" id="encap">
-<h2>17. 封裝與解封裝 <span class="star">★</span><small>投影片 69</small></h2>
+<h3 id="encap">6.2 封裝與解封裝 <span class="star">★</span><small>投影片 69</small></h3>
+<blockquote><b>封裝的核心：往下傳時每層加一個自己的標頭，往上傳時一層層拆掉。</b></blockquote>
 <p>message → segment（+H<sub>t</sub>）→ datagram（+H<sub>n</sub>）→ frame（+H<sub>l</sub>）。</p>
 <div class="sim" data-sim="ch1-encap"></div>
 <div class="exam"><ul><li>各層資料單位名稱。</li><li>交換器處理到第 2 層、路由器到第 3 層、主機 5 層都有。</li></ul></div>
-</section>
 
-<section class="topic" id="history">
-<h2>18. Internet 簡史<small>投影片 71–75</small></h2>
+<h3 id="history">6.3 Internet 簡史<small>投影片 71–75</small></h3>
+<blockquote><b>Internet 是從小型研究網路，一路演進成全球「網路的網路」。</b></blockquote>
 <div class="sim" data-sim="ch1-history"></div>
 <div class="exam"><ul><li>Cerf &amp; Kahn 的互連原則：minimalism、autonomy、best-effort、stateless routing、decentralized control。</li></ul></div>
+
+<h3 id="sum-layering">6.4 Summary</h3>
+<ul>
+<li><b>5 層</b>：應用、傳輸、網路、鏈結、實體</li>
+<li><b>封裝</b>：message → segment → datagram → frame</li>
+<li>分層讓某一層的實作可以替換而不影響其他層</li>
+</ul>
 </section>
 
 <script>

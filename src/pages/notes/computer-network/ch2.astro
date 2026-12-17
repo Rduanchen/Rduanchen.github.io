@@ -6,149 +6,474 @@ import Layout from '../../../notes/computer-network/layouts/Layout.astro';
 <h1>Ch2　應用層 (Application Layer)</h1>
 <p><span class="star">★</span> = 建議優先準備（依內容判斷，不是老師公布的考試範圍）。講義上標示 Omission / Briefly 的部分，這裡也只做重點帶過。</p>
 
-<section class="topic" id="arch">
-<h2>1. 兩種應用架構 <span class="star">★</span><small>投影片 5–7</small></h2>
-<p>寫網路應用只需寫<b>端系統</b>上的程式，網路核心設備不跑使用者應用，所以新應用能快速開發與散布。</p>
+<section class="topic" id="g-principles">
+<h2>1. 應用層原理 <span class="star">★</span></h2>
+<p><b>要解決的核心問題</b></p>
+<ul>
+<li>應用程式要採用什麼架構？</li>
+<li>兩台主機上的程式怎麼找到彼此？</li>
+<li>應用需要傳輸層提供什麼服務？</li>
+</ul>
+
+<h3 id="arch">1.1 兩種應用架構 <span class="star">★</span><small>投影片 5–7</small></h3>
+<blockquote><b>應用架構的核心問題：資料由誰提供？</b></blockquote>
+<ul>
+<li>寫網路應用只需寫<b>端系統</b>上的程式</li>
+<li>網路核心設備不跑使用者應用</li>
+<li>所以新應用能快速開發與散布</li>
+</ul>
 <div class="sim" data-sim="ch2-arch"></div>
+<h4 id="arch-1">1.1.1 兩種架構的差別</h4>
+<div class="scroll"><table><tr><th></th><th>Client-Server</th><th>P2P</th></tr><tr><td>伺服器</td><td>永遠開機、固定 IP</td><td>幾乎不需要</td></tr><tr><td>節點之間</td><td>客戶端不直接互通</td><td>peer 直接互傳</td></tr><tr><td>擴充性</td><td>靠擴充資料中心</td><td><b>自我擴展</b>：新 peer 帶來需求也帶來能力</td></tr><tr><td>缺點</td><td>伺服器是瓶頸與成本</td><td>peer 時上時下、IP 會變，管理複雜</td></tr></table></div>
 <div class="exam"><ul><li>Client-server 與 P2P 的特性比較；self-scalability 的意思。</li></ul></div>
-</section>
 
-<section class="topic" id="socket">
-<h2>2. 行程、Socket 與定址 <span class="star">★</span><small>投影片 8–11</small></h2>
-<p><b>行程 (process)</b>：主機上執行中的程式。同主機用 IPC（由 OS 定義），不同主機靠<b>交換訊息</b>。主動發起的是<b>客戶端行程</b>，等人聯絡的是<b>伺服器行程</b>（P2P 兩種都有）。</p>
+<h3 id="socket">1.2 行程、Socket 與定址 <span class="star">★</span><small>投影片 8–11</small></h3>
+<blockquote><b>Socket 就是行程對外收送訊息的「門」。</b></blockquote>
+<ul>
+<li><b>行程 (process)</b>：主機上執行中的程式</li>
+<li>行程之間的溝通
+<ul>
+<li>同主機：用 IPC（由 OS 定義）</li>
+<li>不同主機：靠<b>交換訊息</b></li>
+</ul></li>
+<li>角色（P2P 兩種都有）
+<ul>
+<li>主動發起的是<b>客戶端行程</b></li>
+<li>等人聯絡的是<b>伺服器行程</b></li>
+</ul></li>
+</ul>
 <div class="sim" data-sim="ch2-socket"></div>
-<h3>應用層協定定義什麼？</h3>
-<ul><li><b>訊息類型</b>（request、response）、<b>語法</b>（有哪些欄位、怎麼分隔）、<b>語意</b>（欄位的意義）、<b>規則</b>（何時送、怎麼回應）。</li><li>開放協定：定義在 RFC（HTTP、SMTP），可互通；專屬協定：如 Skype。</li></ul>
+<h4 id="socket-1">1.2.1 應用層協定定義什麼？</h4>
+<ul>
+<li>定義的內容
+<ul>
+<li><b>訊息類型</b>（request、response）</li>
+<li><b>語法</b>（有哪些欄位、怎麼分隔）</li>
+<li><b>語意</b>（欄位的意義）</li>
+<li><b>規則</b>（何時送、怎麼回應）</li>
+</ul></li>
+<li>開放協定：定義在 RFC（HTTP、SMTP），可互通</li>
+<li>專屬協定：如 Skype</li>
+</ul>
+<h4 id="socket-2">1.2.2 Port number 是什麼？</h4>
+<ul>
+<li>長度 <b>16 bits</b>（0–65535）</li>
+<li>用來分辨同一台主機上的不同行程</li>
+<li>常見：HTTP = 80、SMTP = 25</li>
+<li>例子：<code>128.119.245.12:80</code></li>
+</ul>
 <div class="exam"><ul><li>識別行程需要 IP + port；HTTP = 80、SMTP = 25。</li></ul></div>
-</section>
 
-<section class="topic" id="services">
-<h2>3. 傳輸層服務：TCP vs UDP <span class="star">★</span><small>投影片 12–16</small></h2>
+<h3 id="services">1.3 傳輸層服務：TCP vs UDP <span class="star">★</span><small>投影片 12–16</small></h3>
+<blockquote><b>傳輸層決定應用能得到什麼服務：要可靠，還是要快。</b></blockquote>
 <p>應用的需求看四件事：<b>資料完整性、吞吐量、時間、安全</b>。</p>
 <div class="scroll"><table><tr><th>應用</th><th>容許遺失</th><th>吞吐量</th><th>時間敏感</th><th>應用協定 / 傳輸</th></tr><tr><td>檔案傳輸</td><td>否</td><td>彈性</td><td>否</td><td>FTP / TCP</td></tr><tr><td>電子郵件</td><td>否</td><td>彈性</td><td>否</td><td>SMTP / TCP</td></tr><tr><td>網頁</td><td>否</td><td>彈性</td><td>否</td><td>HTTP / TCP</td></tr><tr><td>即時語音/視訊</td><td>可</td><td>音訊 5k–1M、視訊 10k–5M</td><td>是，數十 ms</td><td>SIP、RTP / TCP 或 UDP</td></tr><tr><td>串流影音</td><td>可</td><td>同上</td><td>是，數秒</td><td>HTTP、DASH / TCP</td></tr><tr><td>互動遊戲</td><td>可</td><td>數 kbps 以上</td><td>是，數十 ms</td><td>專屬 / UDP 或 TCP</td></tr><tr><td>簡訊</td><td>否</td><td>彈性</td><td>看情況</td><td></td></tr></table></div>
 <div class="sim" data-sim="ch2-transport"></div>
-<h3>TLS：讓 TCP 安全</h3>
+<h4 id="services-1">1.3.1 TLS：讓 TCP 安全</h4>
 <div class="sim" data-sim="ch2-tls"></div>
+<h4 id="services-2">1.3.2 TCP 與 UDP 的差別</h4>
+<div class="scroll"><table><tr><th></th><th>TCP</th><th>UDP</th></tr><tr><td>連線</td><td>要先建立</td><td>不用</td></tr><tr><td>可靠、依序</td><td>有</td><td>沒有</td></tr><tr><td>流量 / 壅塞控制</td><td>有</td><td>沒有</td></tr><tr><td>時間、頻寬、安全保證</td><td>沒有</td><td>沒有</td></tr></table></div>
 <div class="exam"><ul><li>TCP 有 / 沒有提供什麼；UDP 不提供什麼。</li><li>TLS 在哪一層實作、提供哪三件事。</li></ul></div>
+
+<h3 id="sum-principles">1.4 Summary</h3>
+<ul>
+<li><b>架構</b>：Client-Server、P2P</li>
+<li><b>定址</b>：IP + port，透過 socket 收送</li>
+<li><b>傳輸服務</b>：TCP（可靠）、UDP（簡單快速）</li>
+</ul>
 </section>
 
-<section class="topic" id="http">
-<h2>4. HTTP：非持續 vs 持續連線 <span class="star">★</span><small>投影片 18–25</small></h2>
-<p>網頁 = 一個基本 HTML 檔 + 多個引用物件，每個物件由 URL（主機名 + 路徑）定位。HTTP 是客戶端/伺服器模型，<b>用 TCP (port 80)</b>，而且<b>無狀態 (stateless)</b>：伺服器不記得過去的請求（維護狀態很複雜，當機時兩邊還可能不一致）。</p>
+<section class="topic" id="g-web">
+<h2>2. Web 與 HTTP <span class="star">★</span></h2>
+<p><b>要解決的核心問題</b></p>
+<ul>
+<li>網頁怎麼傳？</li>
+<li>怎麼讓網頁<b>更快</b>？</li>
+<li>HTTP 不記得使用者，怎麼辨認身分？</li>
+</ul>
+
+<h3 id="http">2.1 HTTP：非持續 vs 持續連線 <span class="star">★</span><small>投影片 18–25</small></h3>
+<blockquote><b>HTTP 的核心就是客戶端發請求、伺服器回物件。</b></blockquote>
+<ul>
+<li>網頁 = 一個基本 HTML 檔 + 多個引用物件</li>
+<li>每個物件由 URL（主機名 + 路徑）定位</li>
+<li>HTTP 是客戶端/伺服器模型，<b>用 TCP (port 80)</b></li>
+<li><b>無狀態 (stateless)</b>：伺服器不記得過去的請求
+<ul>
+<li>維護狀態很複雜</li>
+<li>當機時兩邊還可能不一致</li>
+</ul></li>
+</ul>
 <div class="sim" data-sim="ch2-http"></div>
+<h4 id="http-1">2.1.1 非持續與持續連線的差別</h4>
+<ul>
+<li><b>非持續 (HTTP/1.0)</b>：一條 TCP 連線只傳一個物件；每個物件要 2RTT + 傳輸時間</li>
+<li><b>持續 (HTTP/1.1)</b>：同一條連線傳多個物件；之後每個物件約 1 RTT</li>
+<li>非持續的缺點：RTT 多、每條連線都耗 OS 資源</li>
+</ul>
 <div class="exam"><ul><li><b>Non-persistent 回應時間 = 2RTT + 檔案傳輸時間</b>（每個物件）。</li><li>給物件數，算各模式總 RTT。</li></ul></div>
-</section>
 
-<section class="topic" id="message">
-<h2>5. HTTP 訊息與狀態碼 <span class="star">★</span><small>投影片 26–30</small></h2>
+<h3 id="message">2.2 HTTP 訊息與狀態碼 <span class="star">★</span><small>投影片 26–30</small></h3>
+<blockquote><b>HTTP 訊息是人看得懂的文字：第一行、標頭列、空行、內容。</b></blockquote>
 <div class="sim" data-sim="ch2-message"></div>
 <div class="scroll"><table><tr><th>方法</th><th>用途</th></tr><tr><td>GET</td><td>取物件；資料可放在 URL 的 <code>?</code> 後面</td></tr><tr><td>POST</td><td>表單輸入放在 entity body 送出</td></tr><tr><td>HEAD</td><td>只要標頭，不要物件</td></tr><tr><td>PUT</td><td>上傳並完全取代指定 URL 的檔案</td></tr></table></div>
 <div class="scroll"><table><tr><th>狀態碼</th><th>意義</th></tr><tr><td>200 OK</td><td>成功</td></tr><tr><td>301 Moved Permanently</td><td>物件搬家，新位置在 Location:</td></tr><tr><td>400 Bad Request</td><td>伺服器看不懂請求</td></tr><tr><td>404 Not Found</td><td>找不到文件</td></tr><tr><td>505 HTTP Version Not Supported</td><td>版本不支援</td></tr></table></div>
+<h4 id="message-1">2.2.1 兩種訊息的差別</h4>
+<ul>
+<li><b>Request</b>：第一行是「方法 URL 版本」</li>
+<li><b>Response</b>：第一行是「版本 狀態碼 狀態文字」</li>
+</ul>
 <div class="exam"><ul><li>認得請求列、狀態列、標頭與空行。</li><li>背熟五個狀態碼。</li></ul></div>
-</section>
 
-<section class="topic" id="cookie">
-<h2>6. Cookie：在無狀態上維持狀態 <span class="star">★</span><small>投影片 31–34</small></h2>
-<p><b>四個元件</b>：① 回應訊息的 cookie 標頭行　② 下次請求的 cookie 標頭行　③ 使用者端由瀏覽器管理的 cookie 檔　④ 網站的後端資料庫。</p>
+<h3 id="cookie">2.3 Cookie：在無狀態上維持狀態 <span class="star">★</span><small>投影片 31–34</small></h3>
+<blockquote><b>Cookie 的核心就是讓無狀態的 HTTP 認得「同一個使用者」。</b></blockquote>
+<p><b>四個元件</b>：</p>
+<ol><li>回應訊息的 cookie 標頭行</li><li>下次請求的 cookie 標頭行</li><li>使用者端由瀏覽器管理的 cookie 檔</li><li>網站的後端資料庫</li></ol>
 <div class="sim" data-sim="ch2-cookie"></div>
+<h4 id="cookie-1">2.3.1 用途與隱私</h4>
+<ul>
+<li>用途：登入狀態、購物車、推薦</li>
+<li>隱私問題：網站（尤其第三方）可以追蹤瀏覽行為</li>
+</ul>
 <div class="exam"><ul><li>寫出四個元件與流程。</li></ul></div>
-</section>
 
-<section class="topic" id="cache">
-<h2>7. Web Cache（代理伺服器） <span class="star">★</span><small>投影片 35–40</small></h2>
-<p>目標：不必麻煩源伺服器就滿足請求。好處：<b>降低回應時間</b>、<b>減少接取鏈路流量</b>、讓小型內容供應者也能有效傳送內容。通常由 ISP（大學、公司、住宅 ISP）架設。</p>
+<h3 id="cache">2.4 Web Cache（代理伺服器） <span class="star">★</span><small>投影片 35–40</small></h3>
+<blockquote><b>Web cache 的核心就是把常用物件放近一點。</b></blockquote>
+<ul>
+<li>目標：不必麻煩源伺服器就滿足請求</li>
+<li>好處
+<ul>
+<li><b>降低回應時間</b></li>
+<li><b>減少接取鏈路流量</b></li>
+<li>讓小型內容供應者也能有效傳送內容</li>
+</ul></li>
+<li>通常由 ISP（大學、公司、住宅 ISP）架設</li>
+</ul>
 <div class="sim" data-sim="ch2-cache"></div>
+<h4 id="cache-1">2.4.1 運作方式</h4>
+<ul>
+<li>瀏覽器把請求送給 cache</li>
+<li><b>Hit</b>：cache 直接回應</li>
+<li><b>Miss</b>：cache 向源伺服器取回，存一份再回給客戶端</li>
+<li>cache 同時是伺服器（對客戶端）和客戶端（對源伺服器）</li>
+</ul>
 <div class="exam"><ul><li><b>必算題</b>：接取鏈路使用率、平均端到端延遲（含命中率）。</li></ul></div>
-</section>
 
-<section class="topic" id="condget">
-<h2>8. Conditional GET <span class="star">★</span><small>投影片 41</small></h2>
+<h3 id="condget">2.5 Conditional GET <span class="star">★</span><small>投影片 41</small></h3>
+<blockquote><b>Conditional GET 的核心：快取的副本沒過期，就不要重傳內容。</b></blockquote>
 <div class="sim" data-sim="ch2-condget"></div>
+<h4 id="condget-1">2.5.1 兩種回應的差別</h4>
+<ul>
+<li>沒修改 → <b>304 Not Modified</b>，不帶物件</li>
+<li>有修改 → <b>200 OK</b> + 新的物件</li>
+</ul>
 <div class="exam"><ul><li><code>If-modified-since</code> 與 <b>304 Not Modified</b>。</li></ul></div>
-</section>
 
-<section class="topic" id="http2">
-<h2>9. HTTP/2 與 HTTP/3 <span class="star">★</span><small>投影片 42–46</small></h2>
-<p>目標：降低多物件請求的延遲。HTTP/2（RFC 7540）：方法、狀態碼、大部分標頭不變；可依<b>客戶端指定的優先權</b>決定順序、可<b>主動推送 (push)</b> 物件、把物件切成 <b>frame</b> 排程。HTTP/3：在 <b>UDP</b> 上加上安全性與每物件的錯誤控制。</p>
+<h3 id="http2">2.6 HTTP/2 與 HTTP/3 <span class="star">★</span><small>投影片 42–46</small></h3>
+<blockquote><b>HTTP/2 要解決的是：大物件卡住後面的小物件 (HOL blocking)。</b></blockquote>
+<ul>
+<li>目標：降低多物件請求的延遲</li>
+<li><b>HTTP/2</b>（RFC 7540）
+<ul>
+<li>方法、狀態碼、大部分標頭不變</li>
+<li>可依<b>客戶端指定的優先權</b>決定順序</li>
+<li>可<b>主動推送 (push)</b> 物件</li>
+<li>把物件切成 <b>frame</b> 排程</li>
+</ul></li>
+<li><b>HTTP/3</b>
+<ul>
+<li>在 <b>UDP</b> 上加上安全性與每物件的錯誤控制</li>
+</ul></li>
+</ul>
 <div class="sim" data-sim="ch2-h2"></div>
+<h4 id="http2-1">2.6.1 各版本的差別</h4>
+<div class="scroll"><table><tr><th>版本</th><th>底層</th><th>重點</th></tr><tr><td>HTTP/1.1</td><td>TCP</td><td>依序回應，容易 HOL blocking</td></tr><tr><td>HTTP/2</td><td>TCP</td><td>切 frame 交錯傳；TCP 掉包時仍會全部卡住</td></tr><tr><td>HTTP/3</td><td>UDP (QUIC)</td><td>每個串流各自復原，加上加密</td></tr></table></div>
 <div class="exam"><ul><li>什麼是 HOL blocking，HTTP/2 怎麼緩解、哪種情況仍會卡住。</li></ul></div>
+
+<h3 id="sum-web">2.7 Summary</h3>
+<ul>
+<li><b>連線方式</b>：非持續、持續</li>
+<li><b>狀態</b>：靠 cookie</li>
+<li><b>加速</b>：Web cache、conditional GET、HTTP/2、HTTP/3</li>
+</ul>
 </section>
 
-<section class="topic" id="email">
-<h2>10. 電子郵件：SMTP 與 IMAP <span class="star">★</span><small>投影片 48–54</small></h2>
+<section class="topic" id="g-mail">
+<h2>3. 電子郵件 <span class="star">★</span></h2>
+<p><b>要解決的核心問題</b></p>
+<ul>
+<li>寄件人和收件人不會同時在線上，信怎麼送到？</li>
+</ul>
+
+<h3 id="email">3.1 電子郵件：SMTP 與 IMAP <span class="star">★</span><small>投影片 48–54</small></h3>
+<blockquote><b>SMTP 的核心就是把信從一台 mail server 推到另一台。</b></blockquote>
 <p>三大元件：<b>user agent</b>、<b>mail server</b>（信箱 + 寄件佇列）、<b>SMTP</b>。</p>
+<h4 id="email-1">3.1.1 架構與傳送流程</h4>
 <div class="sim" data-sim="ch2-mail"></div>
-<h3>SMTP 對話（握手 → 傳送 → 結束）</h3>
+<h4 id="email-2">3.1.2 SMTP 對話（握手 → 傳送 → 結束）</h4>
 <div class="sim" data-sim="ch2-smtp"></div>
 <div class="scroll"><table><tr><th></th><th>HTTP</th><th>SMTP</th></tr><tr><td>方向</td><td><b>pull</b> 拉</td><td><b>push</b> 推</td></tr><tr><td>物件</td><td>每個物件各自一個回應訊息</td><td>多個物件放在一封 multipart 訊息</td></tr><tr><td>共同</td><td colspan="2">ASCII 指令/回應、狀態碼；SMTP 用持續連線，且訊息須為 7-bit ASCII</td></tr></table></div>
-<p>郵件格式（RFC 822）：標頭列（To、From、Subject）＋空行＋本文。這些標頭與 SMTP 指令 <code>MAIL FROM</code> / <code>RCPT TO</code> 是<b>不同</b>的東西。</p>
+<p><b>郵件格式（RFC 822）</b></p>
+<ul>
+<li>標頭列（To、From、Subject）＋空行＋本文</li>
+<li>這些標頭與 SMTP 指令 <code>MAIL FROM</code> / <code>RCPT TO</code> 是<b>不同</b>的東西</li>
+</ul>
+<h4 id="email-3">3.1.3 SMTP 與 IMAP 的差別</h4>
+<ul>
+<li><b>SMTP</b>：寄信、伺服器之間傳信</li>
+<li><b>IMAP</b>：收件人讀取、管理伺服器上的信</li>
+<li>網頁信箱（如 Gmail）則是用 HTTP 包在外面</li>
+</ul>
 <div class="exam"><ul><li>Alice 寄信給 Bob 的六步驟。</li><li>SMTP、IMAP、HTTP 各用在哪一段。</li></ul></div>
+
+<h3 id="sum-mail">3.2 Summary</h3>
+<ul>
+<li><b>SMTP</b>：負責「推」信到對方的 mail server</li>
+<li><b>IMAP / HTTP</b>：收件人把信「拉」回來看</li>
+</ul>
 </section>
 
-<section class="topic" id="dns">
-<h2>11. DNS：服務與階層 <span class="star">★</span><small>投影片 56–61</small></h2>
-<p>DNS 是<b>分散式資料庫</b>＋<b>應用層協定</b>。核心功能卻放在網路邊緣實作。服務：主機名→IP、<b>主機別名</b>、<b>郵件伺服器別名</b>、<b>負載分配</b>（一個名稱對多個 IP）。</p>
+<section class="topic" id="g-dns">
+<h2>4. DNS <span class="star">★</span></h2>
+<p><b>要解決的核心問題</b></p>
+<ul>
+<li>人記名字、機器用 IP，怎麼轉換？</li>
+<li>全球這麼多名稱，怎麼查得快又不會單點故障？</li>
+</ul>
+
+<h3 id="dns">4.1 DNS：服務與階層 <span class="star">★</span><small>投影片 56–61</small></h3>
+<blockquote><b>DNS 的核心就是把主機名稱轉換成 IP 位址。</b></blockquote>
+<ul>
+<li>DNS 是<b>分散式資料庫</b>＋<b>應用層協定</b></li>
+<li>核心功能卻放在網路邊緣實作</li>
+<li>服務
+<ul>
+<li>主機名→IP</li>
+<li><b>主機別名</b></li>
+<li><b>郵件伺服器別名</b></li>
+<li><b>負載分配</b>（一個名稱對多個 IP）</li>
+</ul></li>
+</ul>
 <div class="sim" data-sim="ch2-dnstree"></div>
-<ul><li><b>Root</b>：local DNS 解不出來時聯絡；由 ICANN 管理；13 個邏輯伺服器、各有大量複本；DNSSEC 提供認證與完整性。</li><li><b>TLD</b>：負責 .com .org .net .edu 及國碼（.tw、.jp…）。</li><li><b>Authoritative</b>：組織自己的或委託服務商的，提供最終對應。</li><li><b>Local DNS</b>：不屬於階層；每個 ISP 一台（default name server），有快取，代理查詢。</li></ul>
+<ul>
+<li><b>Root</b>
+<ul>
+<li>local DNS 解不出來時聯絡</li>
+<li>由 ICANN 管理</li>
+<li>13 個邏輯伺服器、各有大量複本</li>
+<li>DNSSEC 提供認證與完整性</li>
+</ul></li>
+<li><b>TLD</b>
+<ul>
+<li>負責 .com .org .net .edu 及國碼（.tw、.jp…）</li>
+</ul></li>
+<li><b>Authoritative</b>
+<ul>
+<li>組織自己的或委託服務商的</li>
+<li>提供最終對應</li>
+</ul></li>
+<li><b>Local DNS</b>
+<ul>
+<li>不屬於階層</li>
+<li>每個 ISP 一台（default name server）</li>
+<li>有快取，代理查詢</li>
+</ul></li>
+</ul>
+<h4 id="dns-1">4.1.1 為什麼不集中式？</h4>
+<ul>
+<li>單點故障</li>
+<li>流量全部擠在一處</li>
+<li>距離遠的使用者延遲高</li>
+<li>維護困難，無法擴充</li>
+</ul>
 <div class="exam"><ul><li>DNS 四種服務；為什麼不集中式；三層伺服器 + local DNS 的角色。</li></ul></div>
-</section>
 
-<section class="topic" id="resolve">
-<h2>12. DNS 解析：疊代 vs 遞迴、快取 <span class="star">★</span><small>投影片 62–64</small></h2>
+<h3 id="resolve">4.2 DNS 解析：疊代 vs 遞迴、快取 <span class="star">★</span><small>投影片 62–64</small></h3>
+<blockquote><b>解析的核心：由上往下一層層問到答案，問過的就記起來。</b></blockquote>
 <div class="sim" data-sim="ch2-resolve"></div>
-<p><b>快取</b>：任何名稱伺服器學到對應就存起來，<b>TTL</b> 到期才刪。local DNS 通常快取 TLD，所以根伺服器很少被打擾。代價是資料可能<b>過期</b>（best-effort）：主機換 IP 後，要等所有 TTL 過期全網才知道（RFC 2136 提出更新通知機制）。</p>
+<ul>
+<li><b>快取</b>：任何名稱伺服器學到對應就存起來，<b>TTL</b> 到期才刪</li>
+<li>local DNS 通常快取 TLD，所以根伺服器很少被打擾</li>
+<li>代價：資料可能<b>過期</b>（best-effort）
+<ul>
+<li>主機換 IP 後，要等所有 TTL 過期全網才知道</li>
+<li>RFC 2136 提出更新通知機制</li>
+</ul></li>
+</ul>
+<h4 id="resolve-1">4.2.1 疊代與遞迴的差別</h4>
+<ul>
+<li><b>Iterated</b>：被問的伺服器回「我不知道，去問它」，由 local DNS 自己再問</li>
+<li><b>Recursive</b>：被問的伺服器幫你問到底，負擔壓在上層伺服器</li>
+</ul>
 <div class="exam"><ul><li>畫出 8 個訊息的順序（兩種查詢）。</li></ul></div>
-</section>
 
-<section class="topic" id="records">
-<h2>13. DNS 紀錄、訊息格式與註冊 <span class="star">★</span><small>投影片 65–68</small></h2>
+<h3 id="records">4.3 DNS 紀錄、訊息格式與註冊 <span class="star">★</span><small>投影片 65–68</small></h3>
+<blockquote><b>DNS 資料庫裡存的每一筆就是一個 RR (name, value, type, ttl)。</b></blockquote>
 <p>資源紀錄 RR = <code>(name, value, type, ttl)</code></p>
 <div class="scroll"><table><tr><th>type</th><th>name</th><th>value</th></tr><tr><td>A</td><td>主機名</td><td>IP 位址</td></tr><tr><td>NS</td><td>網域 (foo.com)</td><td>該網域權威伺服器的主機名</td></tr><tr><td>CNAME</td><td>別名</td><td>正式名稱 (canonical name)</td></tr><tr><td>MX</td><td>名稱</td><td>郵件伺服器名稱</td></tr></table></div>
 <div class="sim" data-sim="ch2-records"></div>
 <div class="sim" data-sim="ch2-dnsmsg"></div>
 <p>DNS 安全（DDoS、中間人、DNS poisoning；投影片 69）講義標示<b>省略</b>。</p>
 <div class="exam"><ul><li>四種 RR 的 name / value。</li><li>新網域要在 TLD 放哪些紀錄。</li></ul></div>
+
+<h3 id="sum-dns">4.4 Summary</h3>
+<ul>
+<li><b>階層</b>：Root → TLD → Authoritative</li>
+<li><b>查詢</b>：疊代、遞迴，搭配快取</li>
+<li><b>紀錄</b>：A、NS、CNAME、MX</li>
+</ul>
 </section>
 
-<section class="topic" id="p2p">
-<h2>14. 檔案分發時間：Client-Server vs P2P <span class="star">★</span><small>投影片 72–75</small></h2>
-<p>F：檔案大小、u<sub>s</sub>：伺服器上傳、u<sub>i</sub> / d<sub>i</sub>：peer i 的上傳 / 下載、d<sub>min</sub>：最慢的下載速率。</p>
+<section class="topic" id="g-p2p">
+<h2>5. P2P 檔案分發 <span class="star">★</span></h2>
+<p><b>要解決的核心問題</b></p>
+<ul>
+<li>使用者越多，伺服器越吃力，怎麼分發大檔案？</li>
+</ul>
+
+<h3 id="p2p">5.1 檔案分發時間：Client-Server vs P2P <span class="star">★</span><small>投影片 72–75</small></h3>
+<blockquote><b>比較的核心：誰在上傳？</b></blockquote>
+<ul>
+<li>F：檔案大小</li>
+<li>u<sub>s</sub>：伺服器上傳</li>
+<li>u<sub>i</sub> / d<sub>i</sub>：peer i 的上傳 / 下載</li>
+<li>d<sub>min</sub>：最慢的下載速率</li>
+</ul>
 <div class="sim" data-sim="ch2-p2p"></div>
+<h4 id="p2p-1">5.1.1 兩者的差別</h4>
+<ul>
+<li><b>Client-Server</b>：只有伺服器上傳 N 份 → 時間隨 N 線性增加</li>
+<li><b>P2P</b>：每個 peer 也上傳 → 總上傳能力隨 N 增加</li>
+</ul>
 <div class="exam"><ul><li><b>D<sub>cs</sub> ≥ max&#123; NF/u<sub>s</sub>, F/d<sub>min</sub> &#125;</b></li><li><b>D<sub>P2P</sub> ≥ max&#123; F/u<sub>s</sub>, F/d<sub>min</sub>, NF/(u<sub>s</sub> + Σu<sub>i</sub>) &#125;</b></li></ul></div>
-</section>
 
-<section class="topic" id="bittorrent">
-<h2>15. BitTorrent <span class="star">★</span><small>投影片 76–79</small></h2>
+<h3 id="bittorrent">5.2 BitTorrent <span class="star">★</span><small>投影片 76–79</small></h3>
+<blockquote><b>BitTorrent 的核心是「一邊下載、一邊上傳」的分塊交換。</b></blockquote>
 <div class="sim" data-sim="ch2-torrent"></div>
+<h4 id="bittorrent-1">5.2.1 重要名詞</h4>
+<ul>
+<li><b>Torrent</b>：一群交換同一檔案的 peers</li>
+<li><b>Tracker</b>：記錄有哪些 peers</li>
+<li><b>Chunk</b>：檔案切成的小塊（256 KB）</li>
+<li><b>Churn</b>：peer 隨時加入與離開</li>
+</ul>
 <div class="exam"><ul><li>rarest first、tit-for-tat（top 4、10 秒、30 秒 optimistic unchoke）。</li></ul></div>
+
+<h3 id="sum-p2p">5.3 Summary</h3>
+<ul>
+<li><b>Client-Server</b>：分發時間隨 N 線性成長</li>
+<li><b>P2P</b>：peer 也貢獻上傳，可自我擴展</li>
+<li><b>BitTorrent</b>：rarest first、tit-for-tat</li>
+</ul>
 </section>
 
-<section class="topic" id="streaming">
-<h2>16. 影音串流與 DASH <span class="star">★</span><small>投影片 81–89</small></h2>
-<p>影片是固定速率播放的影像序列。壓縮利用兩種重複：<b>空間</b>（同一畫面內：只送「顏色 + 重複次數」）與<b>時間</b>（相鄰畫面：只送差異）。<b>CBR</b> 固定位元率；<b>VBR</b> 隨內容變動。例：MPEG1 1.5 Mbps、MPEG2 3–6 Mbps、MPEG4 64 kbps–12 Mbps。</p>
-<p>串流挑戰：頻寬隨壅塞變動、延遲與掉包、使用者暫停快轉。</p>
-<h3>客戶端播放緩衝：吸收抖動</h3>
+<section class="topic" id="g-video">
+<h2>6. 影音串流與 CDN <span class="star">★</span></h2>
+<p><b>要解決的核心問題</b></p>
+<ul>
+<li>頻寬一直變動，影片怎麼播得順？</li>
+<li>全球這麼多觀眾，影片要放在哪裡？</li>
+</ul>
+
+<h3 id="streaming">6.1 影音串流與 DASH <span class="star">★</span><small>投影片 81–89</small></h3>
+<blockquote><b>串流的核心：邊收邊播，而且不能讓緩衝區空掉。</b></blockquote>
+<ul>
+<li>影片是固定速率播放的影像序列</li>
+<li>壓縮利用兩種重複
+<ul>
+<li><b>空間</b>（同一畫面內）：只送「顏色 + 重複次數」</li>
+<li><b>時間</b>（相鄰畫面）：只送差異</li>
+</ul></li>
+<li>位元率
+<ul>
+<li><b>CBR</b>：固定位元率</li>
+<li><b>VBR</b>：隨內容變動</li>
+<li>例：MPEG1 1.5 Mbps、MPEG2 3–6 Mbps、MPEG4 64 kbps–12 Mbps</li>
+</ul></li>
+</ul>
+<p><b>串流挑戰</b></p>
+<ul>
+<li>頻寬隨壅塞變動</li>
+<li>延遲與掉包</li>
+<li>使用者暫停快轉</li>
+</ul>
+<h4 id="streaming-1">6.1.1 客戶端播放緩衝：吸收抖動</h4>
 <div class="sim" data-sim="ch2-playout"></div>
-<h3>DASH：Dynamic, Adaptive Streaming over HTTP</h3>
+<h4 id="streaming-2">6.1.2 DASH：Dynamic, Adaptive Streaming over HTTP</h4>
 <div class="sim" data-sim="ch2-dash"></div>
-<p>智慧在客戶端：決定<b>何時</b>要（避免緩衝餓死或溢位）、要<b>哪種位元率</b>、向<b>哪裡</b>要。<br><b>串流影片 = 編碼 + DASH + 播放緩衝</b></p>
+<p><b>智慧在客戶端</b>，由它決定：</p>
+<ul>
+<li><b>何時</b>要（避免緩衝餓死或溢位）</li>
+<li>要<b>哪種位元率</b></li>
+<li>向<b>哪裡</b>要</li>
+</ul>
+<p><b>串流影片 = 編碼 + DASH + 播放緩衝</b></p>
+<h4 id="streaming-3">6.1.3 CBR 與 VBR 的差別</h4>
+<ul>
+<li><b>CBR</b>：位元率固定，好預估</li>
+<li><b>VBR</b>：畫面複雜時用多一點，品質較穩定</li>
+</ul>
 <div class="exam"><ul><li>為什麼需要 client-side buffer 與 playout delay。</li><li>DASH 中伺服器與客戶端各做什麼。</li></ul></div>
-</section>
 
-<section class="topic" id="cdn">
-<h2>17. CDN 內容分發網路 <span class="star">★</span><small>投影片 90–95</small></h2>
+<h3 id="cdn">6.2 CDN 內容分發網路 <span class="star">★</span><small>投影片 90–95</small></h3>
+<blockquote><b>CDN 的核心就是把內容複本放到各地，讓使用者就近拿。</b></blockquote>
 <div class="sim" data-sim="ch2-cdnwhy"></div>
-<h3>存取流程：靠 DNS 導向最近的副本</h3>
+<h4 id="cdn-1">6.2.1 存取流程：靠 DNS 導向最近的副本</h4>
 <div class="sim" data-sim="ch2-cdn"></div>
-<p>Netflix（簡略）：影片多版本由 Amazon 雲端上傳到 CDN；使用者瀏覽後拿到 manifest，再向選定的 CDN 伺服器做 DASH 串流。</p>
+<p><b>Netflix（簡略）</b></p>
+<ul>
+<li>影片多版本由 Amazon 雲端上傳到 CDN</li>
+<li>使用者瀏覽後拿到 manifest</li>
+<li>再向選定的 CDN 伺服器做 DASH 串流</li>
+</ul>
+<h4 id="cdn-2">6.2.2 單一大伺服器的缺點</h4>
+<ul>
+<li>單點故障</li>
+<li>壅塞</li>
+<li>離遠方使用者路徑長</li>
+<li>同一份影片重複傳很多次</li>
+</ul>
 <div class="exam"><ul><li>enter deep vs bring home。</li><li>CNAME 如何把請求導到 CDN。</li></ul></div>
+
+<h3 id="sum-video">6.3 Summary</h3>
+<ul>
+<li><b>播放緩衝</b>吸收抖動</li>
+<li><b>DASH</b>：客戶端依頻寬挑位元率</li>
+<li><b>CDN</b>：把副本放到靠近使用者的地方</li>
+</ul>
 </section>
 
-<section class="topic" id="sockets">
-<h2>18. Socket 程式設計（簡略）<small>投影片 97–106</small></h2>
-<p>兩種 socket：<b>UDP</b>（不可靠的 datagram）、<b>TCP</b>（可靠的位元組串流）。範例：客戶端送一行文字，伺服器轉大寫送回。講義的 Python 程式碼頁標示省略。</p>
+<section class="topic" id="g-sockets">
+<h2>7. Socket 程式設計</h2>
+<p><b>要解決的核心問題</b></p>
+<ul>
+<li>程式要怎麼實際使用網路？</li>
+</ul>
+
+<h3 id="sockets">7.1 Socket 程式設計（簡略）<small>投影片 97–106</small></h3>
+<blockquote><b>Socket API 是應用層呼叫傳輸層服務的介面。</b></blockquote>
+<ul>
+<li>兩種 socket
+<ul>
+<li><b>UDP</b>：不可靠的 datagram</li>
+<li><b>TCP</b>：可靠的位元組串流</li>
+</ul></li>
+<li>範例：客戶端送一行文字，伺服器轉大寫送回</li>
+<li>講義的 Python 程式碼頁標示省略</li>
+</ul>
 <div class="sim" data-sim="ch2-sockprog"></div>
+<h4 id="sockets-1">7.1.1 UDP 與 TCP socket 的差別</h4>
+<ul>
+<li><b>UDP</b>：沒有連線；<code>sendto</code> 要帶目的位址</li>
+<li><b>TCP</b>：客戶端先 <code>connect</code>；伺服器 <code>accept</code> 後得到專屬的連線 socket</li>
+</ul>
 <div class="exam"><ul><li>UDP 每次送都要指定目的位址；TCP 伺服器有歡迎 socket 與連線 socket 兩種。</li></ul></div>
+
+<h3 id="sum-sockets">7.2 Summary</h3>
+<ul>
+<li><b>UDP socket</b>：每次送都指定目的地</li>
+<li><b>TCP socket</b>：先建立連線，再讀寫位元組串流</li>
+</ul>
 </section>
 
 <script>

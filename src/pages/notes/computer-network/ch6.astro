@@ -7,31 +7,68 @@ import Layout from '../../../notes/computer-network/layouts/Layout.astro';
 <p><span class="star">★</span> = 建議優先準備（依內容判斷，不是老師公布的考試範圍）。</p>
 
 <section class="topic" id="intro">
-<h2>1. 鏈結層做什麼 <span class="star">★</span><small>投影片 4–9</small></h2>
-<p>主機與路由器叫<b>節點</b>，連接相鄰節點的通道叫<b>鏈路</b>（有線、無線、LAN）。第 2 層封包叫 <b>frame</b>，裡面裝 datagram。</p>
+<h2>1. Overview：鏈結層做什麼 <span class="star">★</span><small>投影片 4–9</small></h2>
+
+<h3 id="link">1.1 Link（鏈路）</h3>
+<ul>
+<li>主機與路由器稱為<b>節點 (node)</b></li>
+<li>連接<b>相鄰節點</b>的通道稱為<b>鏈路 (link)</b>：有線、無線、LAN</li>
+<li>第 2 層的封包稱為 <b>frame</b>，裡面裝著 datagram</li>
+</ul>
+
+<h3 id="layer-diff">1.2 Link / Network / Transport Layer 的區別</h3>
+<ul>
+<li><b>Link Layer</b>：<b>相鄰兩個節點</b>之間的傳輸</li>
+<li><b>Network Layer</b>：<b>Host 與 Host</b> 之間的傳輸</li>
+<li><b>Transport Layer</b>：<b>Process 與 Process</b>（兩台主機上的應用程式）之間的傳輸</li>
+</ul>
+<div class="sim" data-sim="ch6-layers"></div>
+
+<h3 id="protocol">1.3 Link Layer Protocol</h3>
+<ul>
+<li><b>封裝</b>：Datagram + header + trailer ⇒ <b>frame</b></li>
+<li><b>傳遞</b>：把 frame 送到下一個相鄰節點</li>
+</ul>
+<div class="sim" data-sim="ch6-framing"></div>
+<p>逐段傳遞時，datagram 不變，外層的 frame 每一跳換新：</p>
 <div class="sim" data-sim="ch6-hops"></div>
+
+<h4 id="features">1.3.1 Features</h4>
 <div class="scroll"><table><tr><th>服務</th><th>內容</th></tr><tr><td>Framing、link access</td><td>加標頭/尾端；共享介質時決定誰能傳；用 MAC 位址</td></tr><tr><td>可靠傳輸（相鄰節點）</td><td>低錯誤率鏈路很少用；無線錯誤率高才需要</td></tr><tr><td>流量控制</td><td>協調相鄰收送端的速度</td></tr><tr><td>錯誤偵測 / 更正</td><td>偵測後重傳或丟棄 / 不用重傳直接修好</td></tr><tr><td>Half / full duplex</td><td>半雙工：兩端都能傳但不能同時</td></tr></table></div>
-<p><b>實作位置</b>：每台主機的<b>網路介面卡 (NIC)</b> 或晶片（同時實作鏈結層與實體層），接在系統匯流排上，是硬體、軟體、韌體的組合。</p>
-<details><summary>為什麼有了端對端可靠傳輸，鏈結層還要做？</summary>在錯誤率高的鏈路（無線）就地重傳，比讓封包走完整條路才發現錯誤有效率得多；但端對端檢查仍然不可少。</details>
+
+<h4 id="why-reliable">1.3.2 為什麼鏈結層還要做可靠傳輸？</h4>
+<ul>
+<li>無線鏈路的<b>錯誤率高</b></li>
+<li>在出錯的那一段<b>就地重傳</b>，比讓封包走完整條路才發現錯誤有效率得多</li>
+<li>端對端的檢查仍然不可少</li>
+</ul>
+
+<h3 id="implement">1.4 Implement 的位置</h3>
+<ul>
+<li>在每台主機的<b>網路介面卡 (NIC)</b> 或晶片上（同時實作鏈結層與實體層）</li>
+<li>接在系統匯流排上</li>
+<li>是硬體、軟體、韌體的組合</li>
+</ul>
 </section>
 
-<section class="topic" id="parity">
-<h2>2. 錯誤偵測：同位元 <span class="star">★</span><small>投影片 11–12</small></h2>
+<section class="topic" id="errors">
+<h2>2. Error Detection and Correction <span class="star">★</span></h2>
+
+<h3 id="parity">2.1 同位元 (Parity) <span class="star">★</span><small>投影片 11–12</small></h3>
+
 <p>送出資料 D 加上偵測位元 EDC，收端檢查 D'、EDC'。<b>偵測不是 100% 可靠</b>；EDC 越長，偵測/更正能力越好。</p>
 <p>單一同位元只能<b>偵測</b>單一 bit 錯誤；二維同位可<b>偵測並更正</b>單一 bit 錯誤。</p>
 <div class="sim" data-sim="ch6-parity"></div>
 <p>試試：翻 1 個、翻同一列 2 個、翻矩形四個角。</p>
 <div class="exam"><ul><li>算偶同位元；二維同位找出錯誤位置。</li></ul></div>
-</section>
 
-<section class="topic" id="checksum">
-<h2>3. Internet Checksum<small>投影片 13</small></h2>
+<h3 id="checksum">2.2 Internet Checksum<small>投影片 13</small></h3>
+
 <div class="sim" data-sim="ch6-checksum"></div>
 <div class="exam"><ul><li>1 補數加法（進位繞回）與取反。</li></ul></div>
-</section>
 
-<section class="topic" id="crc">
-<h2>4. CRC 循環冗餘檢查 <span class="star">★</span><small>投影片 14–15</small></h2>
+<h3 id="crc">2.3 CRC 循環冗餘檢查 <span class="star">★</span><small>投影片 14–15</small></h3>
+
 <p>D = 資料、G = 雙方約定的 r+1 位產生器。求 r 位 R 使 <code>D·2<sup>r</sup> XOR R = nG</code>，即 <code>R = remainder( D·2<sup>r</sup> / G )</code>。可偵測所有長度 &lt; r+1 的<b>連續 (burst) 錯誤</b>；Ethernet、WiFi 都用。</p>
 <div class="sim" data-sim="ch6-crc"></div>
 <details><summary>練習：D=101110、G=1001 的 R？</summary>R = 011，傳送 101110011。</details>
@@ -39,95 +76,274 @@ import Layout from '../../../notes/computer-network/layouts/Layout.astro';
 </section>
 
 <section class="topic" id="mac">
-<h2>5. 多重存取協定與 TDMA / FDMA <span class="star">★</span><small>投影片 17–22</small></h2>
-<p>鏈路分<b>點對點</b>（PPP、交換器與主機間）與<b>廣播</b>（傳統 Ethernet、纜線上行、WiFi、4G、衛星）。廣播通道上兩個以上同時傳 → <b>碰撞</b>。多重存取協定是分散式演算法，且協調訊息只能走同一條通道。</p>
-<p><b>理想協定</b>（速率 R）：① 只有一人時可用 R ② M 人時平均 R/M ③ 完全分散（無主控、不需同步）④ 簡單。</p>
-<p>三大類：<b>通道分割</b>、<b>隨機存取</b>、<b>輪流</b>。</p>
+<h2>3. Multiple Access Protocol <span class="star">★</span></h2>
+
+<h3 id="core">3.1 要解決的核心問題</h3>
+<h4 id="link-types">3.1.1 兩種鏈路</h4>
+<ul>
+<li><b>點對點</b>：PPP、交換器與主機之間</li>
+<li><b>廣播（共享）</b>：傳統 Ethernet、纜線上行、WiFi、4G、衛星</li>
+</ul>
+
+<h4 id="collision">3.1.2 什麼是 Collision（碰撞）？</h4>
+<ul>
+<li>共享通道上，<b>兩個以上的節點同時傳送</b></li>
+<li>訊號互相疊加干擾，接收端<b>無法解讀</b></li>
+<li>撞到的 frame 全部作廢，只能重傳</li>
+</ul>
+
+<h4 id="goals">3.1.3 三個目標與理想協定</h4>
+<ul>
+<li><b>解決 Collision</b></li>
+<li><b>減少資料重傳</b></li>
+<li><b>有效率地使用 link 的傳輸速率</b></li>
+</ul>
+<p>理想協定（鏈路速率 R）：</p>
+<ul>
+<li>只有一個節點要傳時，可以用滿 R</li>
+<li>M 個節點要傳時，平均各拿 R/M</li>
+<li>完全分散：沒有主控、不需同步</li>
+<li>簡單</li>
+</ul>
+<p>三大類做法：<b>Channel Partitioning</b>、<b>Random Access</b>、<b>Taking Turns</b>。</p>
+
+<h3 id="partition">3.2 Channel Partitioning</h3>
+<blockquote>將 Channel 以<b>時間</b>或<b>頻率</b>做分割</blockquote>
+<h4 id="tdma">3.2.1 TDMA（分時）</h4>
+<ul>
+<li>時間切成一輪一輪，每站每輪有固定的時槽</li>
+<li>輪到自己時，可使用<b>整個頻寬</b></li>
+</ul>
+
+<h4 id="fdma">3.2.2 FDMA（分頻）</h4>
+<ul>
+<li>頻譜切成多個頻帶，每站固定分到一段</li>
+<li>可以一直傳，但只能用<b>自己那一段頻寬</b></li>
+</ul>
+
+<h4 id="idle">3.2.3 缺點：idle 太多</h4>
+<ul>
+<li>沒資料要傳的站，時槽 / 頻帶就空著，別人不能用</li>
+<li>只有 1 站在傳時，也只拿得到 1/N 的頻寬</li>
+</ul>
 <div class="sim" data-sim="ch6-partition"></div>
 <div class="exam"><ul><li>三類 MAC 協定的代表與優缺點。</li></ul></div>
-</section>
 
-<section class="topic" id="aloha">
-<h2>6. Slotted ALOHA 與 Pure ALOHA <span class="star">★</span><small>投影片 23–27</small></h2>
-<p>隨機存取：有封包就用全速 R 傳，事先不協調；協定要規定<b>如何偵測碰撞、如何復原</b>。</p>
-<p>Slotted ALOHA 假設：frame 等長、時間分槽、只在槽頭開始、節點同步、碰撞大家都能偵測。碰撞後每槽以機率 p 重傳（<b>隨機化</b>是為了不要每次都再撞在一起）。</p>
+<h3 id="aloha">3.3 Random Access <span class="star">★</span><small>投影片 23–27</small></h3>
+<ul>
+<li><b>不分割 Channel</b>，有封包就用全速 R 傳，事先不協調</li>
+<li><b>允許 Collision</b></li>
+<li>優點：<b>idle 時間少</b></li>
+<li>重點：<b>Collision 發生後該怎麼做</b>（如何偵測、如何復原）</li>
+<li>代表協定：Slotted ALOHA、Pure ALOHA、CSMA、CSMA/CD</li>
+</ul>
+
+<h4 id="slotted">3.3.1 Slotted ALOHA（有分時槽）</h4>
+<ul>
+<li>假設：frame 等長、時間分槽、節點<b>時脈同步</b>、碰撞大家都偵測得到</li>
+<li>只能在<b>時槽開頭</b>開始傳</li>
+<li>碰撞後，之後每個時槽以機率 p 重傳</li>
+<li>用<b>隨機</b>是為了避免每次都再撞在一起</li>
+</ul>
 <div class="sim" data-sim="ch6-aloha"></div>
 <div class="scroll"><table><tr><th>優點</th><th>缺點</th></tr><tr><td>單一節點可用全速；高度分散（只需槽同步）；簡單</td><td>碰撞與閒置浪費時槽；偵測到碰撞前仍占滿整槽；需時脈同步</td></tr></table></div>
-<p><b>效率</b>：某節點成功機率 p(1−p)<sup>N−1</sup>；任一節點成功 Np(1−p)<sup>N−1</sup>；N → ∞ 取最佳 p，最大 = <b>1/e ≈ 37%</b>。</p>
-<div class="sim" data-sim="ch6-pure"></div>
-<div class="exam"><ul><li>37% vs 18%，以及為什麼（脆弱期 1 vs 2 個 frame 時間）。</li><li>Np(1−p)<sup>N−1</sup> 的推導。</li></ul></div>
-</section>
+<p><b>效率</b></p>
+<ul>
+<li>某一節點成功的機率：p(1−p)<sup>N−1</sup></li>
+<li>任一節點成功的機率：Np(1−p)<sup>N−1</sup></li>
+<li>N → ∞ 並取最佳的 p，最大效率 = <b>1/e ≈ 37%</b></li>
+</ul>
 
-<section class="topic" id="csma">
-<h2>7. CSMA 與 CSMA/CD <span class="star">★</span><small>投影片 28–32</small></h2>
-<p>CSMA：先聽再說。CSMA/CD：邊傳邊聽，碰撞就中止（有線容易、無線困難，WiFi 用 CSMA/CA）。</p>
+<h4 id="pure">3.3.2 Pure ALOHA（不分時槽）</h4>
+<ul>
+<li><b>不需要時脈同步</b></li>
+<li>有資料就<b>立刻傳</b></li>
+<li>前後各一個 frame 時間內開始傳的人都會撞到</li>
+</ul>
+<div class="sim" data-sim="ch6-pure"></div>
+
+<h4 id="aloha-diff">3.3.3 Slotted 與 Pure 的差別</h4>
+<div class="scroll"><table><tr><th></th><th>Slotted ALOHA</th><th>Pure ALOHA</th></tr><tr><td>時脈</td><td><b>有</b>分時槽，需要同步</td><td><b>沒有</b>分時槽，不用同步</td></tr><tr><td>何時開始傳</td><td>只能在時槽開頭</td><td>有資料就傳</td></tr><tr><td>脆弱期</td><td>1 個 frame 時間</td><td>2 個 frame 時間</td></tr><tr><td>最大效率</td><td><b>≈ 37%</b></td><td><b>≈ 18%</b></td></tr></table></div>
+<ul>
+<li>差在<b>有沒有分時脈</b></li>
+<li>Pure ALOHA 的脆弱期是兩倍，更容易撞，所以效率只有一半</li>
+</ul>
+<div class="exam"><ul><li>37% vs 18%，以及為什麼（脆弱期 1 vs 2 個 frame 時間）。</li><li>Np(1−p)<sup>N−1</sup> 的推導。</li></ul></div>
+
+<h4 id="csma">3.3.4 CSMA 與 CSMA/CD <span class="star">★</span><small>投影片 28–32</small></h4>
+
+<h5>兩者的區別</h5>
+<ul>
+<li><b>CSMA</b>：<b>先聽再傳</b>
+<ul><li>通道閒置才傳，忙就等</li><li>一旦開始傳，就算撞了也會把整個 frame 傳完</li></ul></li>
+<li><b>CSMA/CD</b>：<b>邊傳邊聽</b>
+<ul><li>偵測到 collision (CD) 就立刻停止</li><li>減少被浪費的傳輸時間</li></ul></li>
+<li>有 CSMA 還是會撞：訊號傳播需要時間，聽起來閒置不代表別人沒在傳</li>
+</ul>
 <div class="sim" data-sim="ch6-csma"></div>
-<h3>Ethernet CSMA/CD 步驟</h3>
+
+<h5>為什麼 CSMA/CD 不適用於無線傳輸？</h5>
+<ul>
+<li><b>自己的訊號蓋過別人的</b>：收到的訊號衰減很多，傳送中幾乎聽不到別人</li>
+<li><b>硬體限制</b>：無線電通常是半雙工，很難邊傳邊收</li>
+<li><b>Hidden terminal</b>：A、C 彼此聽不到，卻同時傳給中間的 B，在 B 那裡撞掉</li>
+<li>所以 WiFi 改用 <b>CSMA/CA</b>（盡量避免碰撞）</li>
+</ul>
+
+<h5>Ethernet CSMA/CD 步驟</h5>
 <ol><li>NIC 從網路層收到 datagram，做成 frame</li><li>偵聽通道：閒置就傳；忙就等到閒置</li><li>整個 frame 傳完沒碰撞 → 完成</li><li>傳送中偵測到別人 → 中止、送 jam 訊號</li><li><b>Binary exponential backoff</b>：第 m 次碰撞後從 &#123;0, 1, …, 2<sup>m</sup>−1&#125; 選 K，等 K × 512 bit times，回步驟 2</li></ol>
 <div class="sim" data-sim="ch6-backoff"></div>
-<p><b>效率</b> = 1 / (1 + 5 t<sub>prop</sub> / t<sub>trans</sub>)。t<sub>prop</sub> → 0 或 t<sub>trans</sub> → ∞ 時效率 → 1。比 ALOHA 好，又簡單便宜分散。</p>
+<p><b>效率</b> = 1 / (1 + 5 t<sub>prop</sub> / t<sub>trans</sub>)</p>
+<ul>
+<li>t<sub>prop</sub> → 0 或 t<sub>trans</sub> → ∞ 時，效率 → 1</li>
+<li>比 ALOHA 好，而且簡單、便宜、分散</li>
+</ul>
 <div class="exam"><ul><li>backoff 的 K 範圍與等待時間。</li><li>效率公式計算；為什麼有 CSMA 還是會碰撞。</li></ul></div>
-</section>
 
-<section class="topic" id="turns">
-<h2>8. 輪流協定與纜線網路 <span class="star">★</span><small>投影片 33–38</small></h2>
-<p>通道分割在高負載好、低負載差；隨機存取低負載好、高負載碰撞多；<b>輪流協定</b>想兼得兩者。</p>
+<h3 id="turns">3.4 Taking Turns <span class="star">★</span><small>投影片 33–38</small></h3>
+<p>本質上就是<b>輪流傳 data</b>，想兼得前兩類的優點：</p>
+<ul>
+<li>Channel Partitioning：高負載好、低負載差</li>
+<li>Random Access：低負載好、高負載碰撞多</li>
+</ul>
+<ul>
+<li><b>Polling</b>：主機 (master) 問到你，你才可以傳</li>
+<li><b>Token Passing</b>：link 上的裝置輪流傳遞發言權 (token)</li>
+</ul>
 <div class="sim" data-sim="ch6-turns"></div>
-<h3>纜線接取網路 (DOCSIS)：FDM + TDM + 隨機存取</h3>
+<div class="scroll"><table><tr><th>方式</th><th>缺點</th></tr><tr><td>Polling</td><td><ul><li>詢問本身有 overhead</li><li>要等被問到，有延遲</li><li>master 是單點故障</li></ul></td></tr><tr><td>Token Passing</td><td><ul><li>傳 token 有 overhead</li><li>要等 token，有延遲</li><li>token 遺失就停擺（單點故障）</li></ul></td></tr></table></div>
+
+<h4 id="docsis">3.4.1 補充：纜線接取網路 (DOCSIS)</h4>
+<p>同時用到 FDM、TDM 與隨機存取：</p>
 <div class="sim" data-sim="ch6-cable"></div>
+
+<h3 id="summary">3.5 Summary</h3>
+<ul>
+<li><b>Channel Partitioning</b>：TDMA、FDMA；不會撞，但 idle 多</li>
+<li><b>Random Access</b>：Slotted ALOHA、Pure ALOHA、CSMA、CSMA/CD（WiFi 用 CSMA/CA）；允許撞，重點在撞了之後怎麼辦</li>
+<li><b>CSMA</b>：先聽再傳</li>
+<li><b>CSMA/CD</b>：邊傳邊聽，撞了就停；用於有線 Ethernet</li>
+<li><b>Taking Turns</b>：Polling、Token Passing；輪流傳，但有 overhead 和單點故障</li>
+</ul>
 <div class="exam"><ul><li>polling 與 token passing 的缺點。</li></ul></div>
 </section>
 
-<section class="topic" id="arp">
-<h2>9. MAC 位址與 ARP <span class="star">★</span><small>投影片 40–46</small></h2>
+<section class="topic" id="lans">
+<h2>4. LANs <span class="star">★</span></h2>
+
+<h3 id="addressing">4.1 位址與定址 (Addressing) <span class="star">★</span></h3>
+<h4 id="macaddr">4.1.1 MAC 位址 <span class="star">★</span><small>投影片 40–46</small></h4>
+<blockquote><b>MAC (Media Access Control) 位址</b>是網路介面卡在鏈結層的位址，用來在同一子網路內把 frame 送到正確的介面。</blockquote>
+<ul>
+<li><b>長度</b>：48 bits（6 bytes），用 16 進位表示</li>
+<li><b>特性</b>
+<ul><li>燒在 NIC 上（有些可用軟體修改）</li><li>全球唯一：IEEE 把區段配給廠商</li><li>可攜：換到別的網路，MAC 不變</li><li><code>FF-FF-FF-FF-FF-FF</code> 是廣播位址</li></ul></li>
+<li><b>例子</b>：<code>1A-2F-BB-76-09-AD</code>
+<ul><li>前 3 bytes <code>1A-2F-BB</code>：廠商分到的區段</li><li>後 3 bytes <code>76-09-AD</code>：廠商自行編號</li></ul></li>
+</ul>
 <div class="scroll"><table><tr><th></th><th>IP 位址</th><th>MAC 位址</th></tr><tr><td>長度</td><td>32 bits（140.124.13.8）</td><td>48 bits（1A-2F-BB-76-09-AD，16 進位）</td></tr><tr><td>層</td><td>網路層轉送</td><td>同一子網路內把 frame 送到下一個介面</td></tr><tr><td>指定</td><td>隨所在子網路而變（不可攜）</td><td>燒在 NIC，IEEE 配給廠商，可攜</td></tr><tr><td>比喻</td><td>郵寄地址</td><td>身分證字號</td></tr></table></div>
+
+<h4 id="arp">4.1.2 Address Resolution Protocol (ARP) <span class="star">★</span></h4>
+<blockquote><b>ARP 的核心就是提供 IP 轉換到 MAC Address 的服務。</b></blockquote>
+<ul>
+<li>每個節點有一張 ARP 表：IP → MAC（含 TTL）</li>
+<li>表裡<b>找不到</b>時，以目的 MAC <code>FF-FF-FF-FF-FF-FF</code> <b>廣播</b>詢問</li>
+<li>只有 IP 相符的節點回覆，而且是<b>單播</b></li>
+</ul>
 <div class="sim" data-sim="ch6-arp"></div>
 <div class="exam"><ul><li>ARP query 是廣播、reply 是單播。</li></ul></div>
-</section>
 
-<section class="topic" id="cross">
-<h2>10. 跨子網路傳送：IP 與 MAC 怎麼變 <span class="star">★</span><small>投影片 47–52</small></h2>
+<h4 id="cross">4.1.3 Routing to another subnet：Addressing <span class="star">★</span><small>投影片 47–52</small></h4>
+
+<ul>
+<li><b>MAC</b> 來源 / 目的：<b>每一跳都換</b></li>
+<li><b>IP</b> 來源 / 目的：<b>全程不變</b></li>
+<li>動畫中的虛線，指出 frame 上的 MAC 是哪一個介面</li>
+</ul>
 <div class="sim" data-sim="ch6-cross"></div>
 <div class="exam"><ul><li>寫出每一段鏈路上的來源/目的 MAC 與 IP（很常考）。</li></ul></div>
-</section>
 
-<section class="topic" id="ethernet">
-<h2>11. Ethernet <span class="star">★</span><small>投影片 54–59</small></h2>
-<p>最主流的有線 LAN：簡單便宜，速度 10 Mbps → 400 Gbps。拓樸：早期<b>匯流排</b>（全部同一碰撞域）→ 現在<b>交換式</b>星狀（每條鏈路各自獨立，不互撞）。</p>
+<h3 id="ethernet">4.2 Ethernet <span class="star">★</span><small>投影片 54–59</small></h3>
+
+<ul>
+<li>是一種 <b>LAN 的 protocol</b>，也是最主流的有線 LAN</li>
+<li>簡單、便宜，速度 10 Mbps → 400 Gbps</li>
+<li>常用線材：<b>雙絞線</b>（接頭為 <b>RJ45</b>），也有光纖</li>
+</ul>
+
+<h4 id="topo-bus">4.2.1 Topology：Bus（匯流排）</h4>
+<ul>
+<li>早期做法：所有節點接在同一條線上</li>
+<li>全部在<b>同一個碰撞域</b></li>
+</ul>
+<div class="sim" data-sim="ch6-bus"></div>
+
+<h4 id="topo-switched">4.2.2 Topology：Switched（交換式）</h4>
+<ul>
+<li>現在的做法：以交換器為中心的星狀</li>
+<li>每條鏈路各自獨立，<b>不會互撞</b></li>
+</ul>
+<div class="sim" data-sim="ch6-star"></div>
+
+<h4 id="frame">4.2.3 Frame 格式</h4>
 <div class="sim" data-sim="ch6-ether"></div>
-<ul><li><b>Connectionless</b>：收送端不握手。</li><li><b>Unreliable</b>：不回 ACK/NAK，丟掉的資料靠上層（TCP）重傳。</li><li>MAC 協定：unslotted CSMA/CD + binary backoff。</li><li>802.3 有很多標準（100BASE-TX、100BASE-FX…）：MAC 協定與 frame 格式相同，速度與實體介質（銅線/光纖）不同。</li></ul>
+<ul>
+<li><b>Connectionless</b>：收送端不握手</li>
+<li><b>Unreliable</b>：不回 ACK/NAK，丟掉的資料靠上層（TCP）重傳</li>
+<li>MAC 協定：unslotted CSMA/CD + binary backoff</li>
+<li>802.3 有很多標準（100BASE-TX、100BASE-FX…）
+<ul><li>相同：MAC 協定與 frame 格式</li><li>不同：速度與實體介質（銅線 / 光纖）</li></ul></li>
+</ul>
 <div class="exam"><ul><li>frame 各欄位與用途；connectionless、unreliable。</li></ul></div>
-</section>
 
-<section class="topic" id="switch">
-<h2>12. 交換器與自我學習 <span class="star">★</span><small>投影片 61–68</small></h2>
-<p>交換器是鏈結層設備：store-and-forward、看 MAC 位址、<b>透明</b>（主機不知道它存在）、<b>plug-and-play</b>。每個埠一條專用鏈路、全雙工、各自是獨立碰撞域，所以 A→A' 與 B→B' 可同時傳（但 A→A' 與 C→A' 不行）。</p>
+<h3 id="switch">4.3 交換器 (Switch) <span class="star">★</span><small>投影片 61–68</small></h3>
+
+<p>交換器是<b>鏈結層</b>設備，看 MAC 位址轉送 frame。</p>
+<h4 id="property">4.3.1 Property</h4>
+<ul>
+<li><b>Store-and-forward</b>：整個 frame 收下後才轉送</li>
+<li><b>Transparent</b>：主機不需要知道它的存在</li>
+<li><b>Plug-and-play</b>：接上就能用，不用設定（靠自我學習）</li>
+<li><b>全雙工</b>：可同時傳輸多筆資料
+<ul><li>同一條鏈路可以同時收和送</li><li>A→A' 與 B→B' 可同時傳（但 A→A' 與 C→A' 不行，目的埠相同）</li></ul></li>
+<li><b>架構上避免了 Collision</b>
+<ul><li>每個埠一條專用鏈路，各自是獨立的碰撞域</li><li>每條 link 仍跑 Ethernet 的 CSMA/CD 協定，但全雙工下實際不會撞</li></ul></li>
+</ul>
+<h4 id="self-learning">4.3.2 自我學習</h4>
 <div class="sim" data-sim="ch6-switch"></div>
-<p>規則：記錄來源 → 查目的：<b>查到且在同一介面就丟棄；查到就單獨轉送；查不到就 flood</b>。</p>
-<h3>多台交換器</h3>
+<p><b>規則</b>：先記錄來源，再查目的：</p>
+<ul>
+<li>查到，且在同一介面 → <b>丟棄</b></li>
+<li>查到，在其他介面 → <b>只轉送到那個介面</b></li>
+<li>查不到 → <b>flood</b></li>
+</ul>
+<h4 id="multi-switch">4.3.3 多台交換器</h4>
 <div class="sim" data-sim="ch6-multisw"></div>
-<h3>交換器 vs 路由器 <span class="star">★</span></h3>
+<h4 id="vs-router">4.3.4 交換器 vs 路由器 <span class="star">★</span></h4>
 <div class="scroll"><table><tr><th></th><th>交換器</th><th>路由器</th></tr><tr><td>層</td><td>鏈結層（看鏈結層標頭）</td><td>網路層（看網路層標頭）</td></tr><tr><td>轉送表怎麼來</td><td>flooding + 自我學習，MAC 位址</td><td>路由演算法，IP 位址</td></tr><tr><td>共同點</td><td colspan="2">都是 store-and-forward、都有轉送表</td></tr></table></div>
 <div class="exam"><ul><li>給一串傳送，填交換表並說明哪些埠收到 frame。</li><li>switch 與 router 的比較。</li></ul></div>
-</section>
 
-<section class="topic" id="vlan">
-<h2>13. VLAN <span class="star">★</span><small>投影片 72–77</small></h2>
+<h3 id="vlan">4.4 VLAN <span class="star">★</span><small>投影片 72–77</small></h3>
+
+<h4 id="vlan-why">4.4.1 為什麼需要 VLAN</h4>
 <p>問題：LAN 變大後單一廣播域 → 效率、安全、隱私；使用者換辦公室但想留在原部門網路。解法：在同一套實體設備上切出多個虛擬 LAN。</p>
 <div class="sim" data-sim="ch6-vlan"></div>
+<h4 id="dot1q">4.4.2 802.1Q frame</h4>
 <p>802.1Q frame 比原本多 <b>4 bytes</b>：2-byte Tag Protocol Identifier (81-00) + Tag Control Information（12-bit VLAN ID、3-bit priority），CRC 要重算。</p>
 <div class="exam"><ul><li>VLAN 的目的、trunk port、802.1Q 多了哪些欄位。</li></ul></div>
 </section>
 
 <section class="topic" id="dc">
-<h2>14. 資料中心網路<small>投影片 79–84</small></h2>
+<h2>5. 資料中心網路<small>投影片 79–84</small></h2>
+
 <p>數萬到數十萬台主機緊密相連。挑戰：大量用戶的多種應用、可靠度、負載平衡與避免瓶頸。</p>
 <div class="sim" data-sim="ch6-dc"></div>
 <p>協定創新：RoCE（Ethernet 上的 RDMA）、ECN 壅塞控制（DCTCP、DCQCN）、逐跳 backpressure 實驗、SDN 廣泛使用、把相關服務放在同一或鄰近機架。</p>
 </section>
 
 <section class="topic" id="day">
-<h2>15. 總整理：打開 google.com 的一天 <span class="star">★</span><small>投影片 86–93</small></h2>
+<h2>6. 總整理：打開 google.com 的一天 <span class="star">★</span><small>投影片 86–93</small></h2>
+
 <p>把四層協定串起來：<b>DHCP → ARP → DNS → TCP → HTTP</b>。</p>
 <div class="sim" data-sim="ch6-day"></div>
 <div class="exam"><ul><li>依序說出用到的協定、各自的目的與封裝（整合題最愛考）。</li></ul></div>

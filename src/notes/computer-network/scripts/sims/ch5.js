@@ -23,6 +23,17 @@ const GRAPHS = {
 /* 邊太擠時，把成本標籤移到不重疊的位置 */
 const AT = { 'x-w': 0.68, 'v-x': 0.42, 'w-y': 0.45, 'u-w': 0.62 };
 
+/* 網路抽象成圖 G = (N, E) */
+const graph = {
+  h: 340,
+  build() {
+    const G = GRAPHS.a;
+    const nodes = Object.entries(G.pos).map(([n, [x, y]]) => D(n, x, y));
+    const ls = G.edges.map(([a, b, c]) => ({ a, b, label: c, at: AT[`${a}-${b}`] }));
+    return { nodes, links: ls, steps: [{ note: '<b>圓圈</b> = 路由器（N），<b>線</b> = 鏈路（E），<b>線上的數字</b> = 鏈路成本 c。路由演算法就是在這張圖上找最小成本路徑。', extra: T(380, 325, 'G = (N, E)　例：c(u,v) = 2、c(u,w) = 5', { bold: true }) }] };
+  },
+};
+
 /* 1 Dijkstra */
 const dijkstra = {
   h: 350,
@@ -378,4 +389,4 @@ const manage = {
   },
 };
 
-export default { 'ch5-dijkstra': dijkstra, 'ch5-osc': oscillation, 'ch5-dv': dvgrid, 'ch5-dvchange': dvchange, 'ch5-ospf': ospf, 'ch5-bgp': bgp, 'ch5-hot': hotpotato, 'ch5-policy': policy, 'ch5-te': te, 'ch5-sdnfail': sdnfail, 'ch5-trace': trace, 'ch5-manage': manage };
+export default { 'ch5-graph': graph, 'ch5-dijkstra': dijkstra, 'ch5-osc': oscillation, 'ch5-dv': dvgrid, 'ch5-dvchange': dvchange, 'ch5-ospf': ospf, 'ch5-bgp': bgp, 'ch5-hot': hotpotato, 'ch5-policy': policy, 'ch5-te': te, 'ch5-sdnfail': sdnfail, 'ch5-trace': trace, 'ch5-manage': manage };

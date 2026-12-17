@@ -88,6 +88,8 @@ h3 { font:700 18px/1.4 var(--display); margin:22px 0 6px; }
 .exam { background:var(--exam); border:1px solid color-mix(in srgb, var(--examline) 40%, transparent); border-radius:10px; padding:10px 16px; margin:14px 0 0; }
 .exam::before { content:"考試重點"; font:700 14px var(--display); color:var(--examline); }
 .exam ul { margin:4px 0; padding-left:20px; }
+.notes blockquote { margin:10px 0; padding:8px 16px; border-left:4px solid var(--accent); border-radius:0 8px 8px 0; background:var(--node); }
+.notes td ul { margin:0; padding-left:18px; }
 .notes details { border:1px solid var(--rule); border-radius:10px; padding:8px 14px; margin:10px 0; }
 .notes summary { cursor:pointer; font-weight:700; }
 .notes table, .tbl table { border-collapse:collapse; font-size:14px; }
@@ -95,6 +97,26 @@ h3 { font:700 18px/1.4 var(--display); margin:22px 0 6px; }
 .notes th, .tbl th { background:var(--node); }
 .scroll { overflow-x:auto; }
 code { font-family:var(--mono); font-size:.9em; background:var(--node); padding:1px 5px; border-radius:4px; }
+
+.notes h5 { margin:18px 0 4px; font-size:15px; }
+
+/* ---------- 分層大綱：h2 > h3 > h4 > h5 ---------- */
+.outline h2 { font-size:28px; margin:0 0 18px; padding-bottom:10px; border-bottom:3px solid var(--accent); }
+.outline h3 { font-size:21px; margin:40px 0 12px; padding:6px 12px; border-left:5px solid var(--accent); border-radius:0 8px 8px 0; background:color-mix(in srgb, var(--accent) 12%, transparent); }
+.outline h2 + h3 { margin-top:0; }
+.outline h4 { font:700 17px/1.4 var(--display); color:var(--accent); margin:28px 0 8px; padding-bottom:4px; border-bottom:1px dashed var(--rule); }
+.outline h5::before { content:"▸ "; color:var(--accent); }
+.outline h3 small { font:500 12px var(--mono); color:var(--ink2); margin-left:10px; }
+.outline h3, .outline h4 { scroll-margin-top:calc(var(--header) + 16px); }
+.side nav.tree a { grid-template-columns:auto 1fr; gap:8px; }
+.side nav.tree a::before { content:none; }
+.side nav.tree i { display:block; width:auto; height:auto; border:0; background:none; color:var(--accent); font:500 11px/1.9 var(--mono); }
+.side nav.tree a.lv2 { margin-top:8px; font-size:14.5px; font-weight:700; color:var(--ink); }
+.side nav.tree a.lv3 { margin-left:14px; border-left:2px solid var(--rule); border-radius:0 8px 8px 0; }
+.side nav.tree a.lv4 { display:none; margin-left:14px; padding-left:32px; border-left:2px solid var(--rule); border-radius:0 8px 8px 0; font-size:12.5px; }
+.side nav.tree .open a.lv4 { display:grid; }
+.side nav.tree a[aria-current] { background:color-mix(in srgb, var(--accent) 18%, transparent); border-left-color:var(--accent); color:var(--ink); }
+.side nav.tree a[aria-current] i { background:none; color:var(--accent); }
 
 /* ---------- 動畫元件 ---------- */
 .sim { border:1px solid var(--rule); border-top:3px solid var(--accent); border-radius:12px; padding:12px; margin:16px 0; min-height:120px; }

@@ -68,7 +68,7 @@ const chapters = [['1', '網路概論'], ['2', '應用層'], ['3', '傳輸層'],
 						<nav id="toc" aria-label="本章主題"></nav>
 					</details>
 				</aside>
-				<main class="notes"><slot /></main>
+				<main class="notes outline"><slot /></main>
 			</div>
 		) : (
 			<slot />
@@ -76,22 +76,31 @@ const chapters = [['1', '網路概論'], ['2', '應用層'], ['3', '傳輸層'],
 
 		<script>
 			const toc = document.getElementById('toc');
-			if (toc) {
-				const topics = [...document.querySelectorAll<HTMLElement>('.topic[id]')];
-				const links = topics.map((s) => {
-					const h2 = s.querySelector('h2')!;
-					const [, num, name] = h2.firstChild!.textContent!.trim().match(/^(\d+)\.\s*(.*)$/) ?? ['', '·', h2.firstChild!.textContent!];
+if (toc) {
+				// 標題分層 (h2 > h3 > h4)，側邊欄顯示樹狀大綱
+				const heads = [...document.querySelectorAll<HTMLElement>('.topic > h2, .topic > h3, .topic > h4')];
+				let group: HTMLElement;
+				const links = heads.map((h) => {
+					const level = Number(h.tagName[1]);
+					const copy = h.cloneNode(true) as HTMLElement;
+					copy.querySelectorAll('small, .star').forEach((e) => e.remove());
+					const [, num, name] = copy.textContent!.trim().match(/^([\d.]+?)\.?\s+(.*)$/)!;
 					const a = document.createElement('a');
-					a.href = '#' + s.id;
-					const dot = document.createElement('i');
-					dot.textContent = num;
+					a.href = '#' + (level === 2 ? h.parentElement!.id : h.id);
+					a.className = 'lv' + level;
+					const no = document.createElement('i');
+					no.textContent = num;
 					const label = document.createElement('span');
 					label.textContent = name;
-					if (h2.querySelector('.star')) label.insertAdjacentHTML('beforeend', '<em title="建議優先準備">★</em>');
-					a.append(dot, label);
-					toc.append(a);
+					a.append(no, label);
+					if (level === 2) {
+						group = document.createElement('div');
+						toc.append(group);
+					}
+					group.append(a);
 					return a;
 				});
+				toc.classList.add('tree');
 
 				const box = toc.closest('details')!;
 				const narrow = matchMedia('(max-width: 960px)');
@@ -103,24 +112,23 @@ const chapters = [['1', '網路概論'], ['2', '應用層'], ['3', '傳輸層'],
 
 				const bar = document.querySelector<HTMLElement>('.progress')!;
 				const pos = document.getElementById('toc-pos')!;
+				const groups = [...toc.children];
 				let current = -1;
 				const spy = () => {
 					const max = document.documentElement.scrollHeight - innerHeight;
 					bar.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
 					let now = 0;
-					topics.forEach((s, i) => s.getBoundingClientRect().top < 140 && (now = i));
-					if (max > 0 && scrollY >= max - 2) now = topics.length - 1;
+					heads.forEach((h, i) => h.getBoundingClientRect().top < 140 && (now = i));
+					if (max > 0 && scrollY >= max - 2) now = heads.length - 1;
 					if (now === current) return;
 					current = now;
-					links.forEach((a, i) => {
-						a.classList.toggle('passed', i <= now);
-						if (i === now) a.setAttribute('aria-current', 'true');
-						else a.removeAttribute('aria-current');
-					});
-					pos.textContent = `${now + 1} / ${topics.length}`;
-					/* 只捲動側邊欄本身，不影響整頁 */
 					const a = links[now];
-					if (!narrow.matches) toc.scrollTop = a.offsetTop - toc.offsetTop - toc.clientHeight / 2;
+					links.forEach((l) => l.removeAttribute('aria-current'));
+					a.setAttribute('aria-current', 'true');
+					/* 只展開目前所在大節的第三層 */
+					groups.forEach((g) => g.classList.toggle('open', g === a.parentElement));
+					pos.textContent = `${groups.indexOf(a.parentElement!) + 1} / ${groups.length}`;
+					if (!narrow.matches) toc.scrollTop += a.getBoundingClientRect().top - toc.getBoundingClientRect().top - toc.clientHeight / 2;
 				};
 				addEventListener('scroll', spy, { passive: true });
 				addEventListener('resize', spy);
