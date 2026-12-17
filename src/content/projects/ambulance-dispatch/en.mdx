@@ -1,0 +1,38 @@
+---
+title: "Ambulance Dispatch System"
+subtitle: "From quotation to dispatch to mission complete"
+description: "Quotation, dispatch and fleet management for private ambulance services, with map-based pricing, QR sign-in and offline viewing."
+pubDate: "2026-08-04"
+tags: ["Vue", "Express", "TypeScript", "MongoDB"]
+---
+
+import ArchFlow from "../../../components/ArchFlow.astro";
+
+A management system for private ambulance operators: staff create a quotation, turn it into a dispatch, assign a vehicle and crew, and the crew reports progress from their phones.
+
+## Features
+
+- **Quotation pricing**: distance and duration from Google Maps, totalled with personnel, equipment, mileage and discounts; manual entry when the map service is unavailable
+- **Dispatch board and calendar**: track each stage from departure to scene, hospital and completion, with search and quick filters
+- **Fleet management**: vehicles follow a state machine, and only standby vehicles can be assigned
+- **QR sign-in**: crew scan the code on a dispatch to sign in to that mission; codes can be revoked at any time
+- **Email and branding**: quotations and dispatch notices are sent by email, with editable templates and company branding
+- **Role-based home pages**: operations statistics for admins, assigned missions for crew
+- **PWA and bilingual**: installable, with cached data on poor networks; Traditional Chinese and English
+
+## System architecture
+
+<ArchFlow layers={[{"name": "Frontend (PWA)", "items": ["Vue 3", "TypeScript", "Pinia", "Tailwind CSS", "vue-i18n", "Service Worker"], "link": "REST API + JWT"}, {"name": "Backend (Route → Schema → Controller → Service → Model)", "items": ["Express 5", "Zod validation", "Role permissions", "Audit log"], "link": "Repository pattern"}, {"name": "Data and external services", "items": ["MongoDB", "Google Maps", "Resend"]}]} />
+
+## Engineering highlights
+
+- **No duplicate dispatches**: a quotation is claimed in a single atomic operation, so it cannot produce two dispatches.
+- **Collision-free numbering**: `QT-` and `DS-` numbers come from an atomic counter that resets daily.
+- **Price snapshots**: quotations keep the unit prices at creation time, so later catalog changes do not alter them.
+- **Traceability**: create, update, delete and login actions go to an audit log that has no update or delete API.
+- **Permissions**: four roles (user, dispatcher, admin, super admin) enforced at the API.
+- **Testing**: more than 40 Vitest test files.
+
+## My role
+
+Sole developer.
