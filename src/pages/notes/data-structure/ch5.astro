@@ -6,59 +6,91 @@ import Layout from '../../../notes/data-structure/layouts/Layout.astro';
 <h1>Ch5　樹</h1>
 <p>樹描述階層關係。從一般樹、二元樹，到可以快速搜尋的二元搜尋樹。</p>
 
-<section class="topic" id="terms">
-<h2>1. 樹的定義與名詞<small>Set 5</small></h2>
-<p>非空的樹有一個沒有父節點的 <b>root</b>，其他每個節點有<b>唯一</b>的父節點。同一父節點的是 <b>siblings</b>；沒有孩子的是 <b>external (leaf)</b>，有孩子的是 <b>internal</b>。<b>edge</b> 是一對父子；<b>path</b> 是相鄰兩兩成邊的節點序列。子節點有固定順序的樹叫 <b>ordered tree</b>。</p>
-<div class="sim" data-sim="ch5-terms"></div><div class="exam"><ul><li>degree of node = 子樹數；degree of tree = 最大的節點 degree。</li></ul></div>
+<section class="topic" id="g-tree">
+<h2>1. 樹的基本概念</h2>
+<p><b>要解決的核心問題</b></p>
+<ul><li>怎麼描述階層關係？</li><li>節點的位置高低怎麼量化？</li><li>要依什麼順序拜訪所有節點？</li></ul>
+
+<h3 id="terms">1.1 定義與名詞<small>Set 5</small></h3>
+<blockquote>非空的樹有一個沒有父節點的 <b>root</b>，其他每個節點有<b>唯一</b>的父節點。</blockquote>
+<div class="scroll"><table><tr><th>名詞</th><th>意思</th></tr><tr><td>siblings</td><td>同一父節點的節點</td></tr><tr><td>external (leaf)</td><td>沒有孩子</td></tr><tr><td>internal</td><td>有孩子</td></tr><tr><td>edge</td><td>一對父子</td></tr><tr><td>path</td><td>相鄰兩兩成邊的節點序列</td></tr><tr><td>ordered tree</td><td>子節點有固定順序的樹</td></tr></table></div>
+<div class="sim" data-sim="ch5-terms"></div>
+<div class="exam"><ul><li>degree of node = 子樹數；degree of tree = 最大的節點 degree。</li></ul></div>
+
+<h3 id="repr">1.2 樹的表示法<small>Set 5</small></h3>
+<blockquote>表示法要解決的是：每個節點的孩子數不固定。</blockquote>
+<div class="sim" data-sim="ch5-repr"></div>
+<div class="exam"><ul><li>固定 k 欄位很浪費；left child–right sibling 只要兩個指標。</li></ul></div>
+
+<h3 id="depth">1.3 深度與高度<small>Set 5</small></h3>
+<blockquote><b>depth</b> 從節點往上量到根，<b>height</b> 從節點往下量到最深的葉。</blockquote>
+<ul><li><b>depth(v)</b>：v 的祖先數（不含自己），根為 0</li><li><b>height(v)</b>：葉節點為 0，否則是 1 + 孩子高度的最大值</li><li>樹高 = 根的高度 = 葉節點的最大深度</li></ul>
+<div class="sim" data-sim="ch5-depth"></div>
+<div class="exam"><ul><li>depth：O(d_v)，最壞 O(n)。</li><li>height1：最壞 O(n²)；height2：O(n)。</li></ul></div>
+
+<h3 id="general">1.4 Preorder 與 Postorder<small>Set 5</small></h3>
+<blockquote><b>走訪</b>是依固定順序拜訪每個節點一次。</blockquote>
+<div class="scroll"><table><tr><th>順序</th><th>做法</th><th>用途</th></tr><tr><td>preorder</td><td>先自己，再子樹</td><td>印出結構化文件</td></tr><tr><td>postorder</td><td>先子樹，再自己</td><td>計算目錄大小</td></tr></table></div>
+<div class="sim" data-sim="ch5-general"></div>
+<div class="exam"><ul><li>preorder 用在印出結構化文件；postorder 用在計算目錄大小。兩者都是 O(n)。</li></ul></div>
+
+<h3 id="g-tree-sum">1.5 Summary</h3>
+<ul><li>每個非根節點恰有一個父節點</li><li>depth 往上、height 往下</li><li>preorder 與 postorder 都是 O(n)</li></ul>
 </section>
 
-<section class="topic" id="repr">
-<h2>2. 樹的表示法<small>Set 5</small></h2>
-<div class="sim" data-sim="ch5-repr"></div><div class="exam"><ul><li>固定 k 欄位很浪費；left child–right sibling 只要兩個指標。</li></ul></div>
-</section>
+<section class="topic" id="g-binary">
+<h2>2. 二元樹</h2>
+<p><b>要解決的核心問題</b></p>
+<ul><li>每個節點最多兩個孩子時，節點數和高度有什麼限制？</li><li>二元樹在記憶體裡怎麼存？</li><li>二元樹多了哪種走訪順序？</li></ul>
 
-<section class="topic" id="depth">
-<h2>3. 深度與高度<small>Set 5</small></h2>
-<p><b>depth(v)</b>：v 的祖先數（不含自己），根為 0。<b>height(v)</b>：葉節點為 0，否則 1 + 孩子高度的最大值。樹高 = 根的高度 = 葉節點的最大深度。</p>
-<div class="sim" data-sim="ch5-depth"></div><div class="exam"><ul><li>depth：O(d_v)，最壞 O(n)。</li><li>height1：最壞 O(n²)；height2：O(n)。</li></ul></div>
-</section>
+<h3 id="binary">2.1 定義與性質<small>Set 5</small></h3>
+<blockquote><b>二元樹</b>的每個節點最多兩個孩子，且分<b>左、右</b>。</blockquote>
+<ul><li><b>proper</b>（full）二元樹：每個節點有 0 或 2 個孩子</li><li>應用：決策樹、算式樹</li><li>ADT 另有 <code>left(v)</code>、<code>right(v)</code>、<code>hasLeft(v)</code>、<code>hasRight(v)</code></li></ul>
+<div class="sim" data-sim="ch5-props"></div>
+<h4 id="binary-1">2.1.1 節點數與高度的範圍</h4>
+<div class="scroll"><table><tr><th></th><th>一般二元樹</th><th>proper 二元樹</th></tr><tr><td>節點數 n</td><td>h+1 ≤ n ≤ 2^(h+1)−1</td><td>2h+1 ≤ n ≤ 2^(h+1)−1</td></tr><tr><td>外部節點 e</td><td>1 ≤ e ≤ 2^h</td><td>h+1 ≤ e ≤ 2^h</td></tr><tr><td>內部節點 i</td><td>h ≤ i ≤ 2^h−1</td><td>h ≤ i ≤ 2^h−1</td></tr><tr><td>高度 h</td><td>log(n+1)−1 ≤ h ≤ n−1</td><td>log(n+1)−1 ≤ h ≤ (n−1)/2</td></tr></table></div>
+<div class="exam"><ul><li>proper 二元樹：e = i + 1。</li></ul></div>
 
-<section class="topic" id="general">
-<h2>4. Preorder 與 Postorder（一般樹）<small>Set 5</small></h2>
-<div class="sim" data-sim="ch5-general"></div><div class="exam"><ul><li>preorder 用在印出結構化文件；postorder 用在計算目錄大小。兩者都是 O(n)。</li></ul></div>
-</section>
+<h3 id="arrayrep">2.2 鏈結與陣列表示法<small>Set 5</small></h3>
+<blockquote>可以用指標把節點串起來，也可以用 level numbering 當陣列索引。</blockquote>
+<div class="scroll"><table><tr><th>表示法</th><th>存什麼</th><th>缺點</th></tr><tr><td>鏈結結構</td><td>element、parent、left、right</td><td>指標佔額外空間</td></tr><tr><td>陣列結構</td><td>依編號放進陣列</td><td>樹不完整時浪費很多格子</td></tr></table></div>
+<div class="sim" data-sim="ch5-array"></div>
+<div class="exam"><ul><li>root = 1；左 = 2p；右 = 2p+1；父 = ⌊p/2⌋。</li></ul></div>
 
-<section class="topic" id="binary">
-<h2>5. 二元樹的定義與性質<small>Set 5</small></h2>
-<p>每個節點最多兩個孩子，且分<b>左、右</b>。<b>proper</b>（full）二元樹：每個節點有 0 或 2 個孩子。應用：決策樹、算式樹。二元樹 ADT 另有 <code>left(v)</code>、<code>right(v)</code>、<code>hasLeft(v)</code>、<code>hasRight(v)</code>。</p>
-<div class="sim" data-sim="ch5-props"></div><div class="scroll"><table><tr><th></th><th>一般二元樹</th><th>proper 二元樹</th></tr><tr><td>節點數 n</td><td>h+1 ≤ n ≤ 2^(h+1)−1</td><td>2h+1 ≤ n ≤ 2^(h+1)−1</td></tr><tr><td>外部節點 e</td><td>1 ≤ e ≤ 2^h</td><td>h+1 ≤ e ≤ 2^h</td></tr><tr><td>內部節點 i</td><td>h ≤ i ≤ 2^h−1</td><td>h ≤ i ≤ 2^h−1</td></tr><tr><td>高度 h</td><td>log(n+1)−1 ≤ h ≤ n−1</td><td>log(n+1)−1 ≤ h ≤ (n−1)/2</td></tr></table></div><div class="exam"><ul><li>proper 二元樹：e = i + 1。</li></ul></div>
-</section>
+<h3 id="traverse">2.3 走訪與 Euler tour<small>Set 5</small></h3>
+<blockquote><b>Euler tour</b> 繞著樹走一圈，每個節點會經過左側、下方、右側三次。</blockquote>
+<div class="scroll"><table><tr><th>走訪</th><th>順序</th></tr><tr><td>preorder</td><td>自己 → 左子樹 → 右子樹</td></tr><tr><td>inorder</td><td>左子樹 → 自己 → 右子樹</td></tr><tr><td>postorder</td><td>左子樹 → 右子樹 → 自己</td></tr></table></div>
+<div class="sim" data-sim="ch5-traverse"></div>
+<div class="exam"><ul><li>inorder：左子樹 → 自己 → 右子樹（二元樹才有）。</li></ul></div>
 
-<section class="topic" id="arrayrep">
-<h2>6. 鏈結與陣列表示法<small>Set 5</small></h2>
-<p><b>鏈結結構</b>：每個節點存 element、parent、left、right。<b>陣列結構</b>：用 level numbering 當索引。</p>
-<div class="sim" data-sim="ch5-array"></div><div class="exam"><ul><li>root = 1；左 = 2p；右 = 2p+1；父 = ⌊p/2⌋。</li></ul></div>
-</section>
-
-<section class="topic" id="traverse">
-<h2>7. 二元樹走訪與 Euler tour<small>Set 5</small></h2>
-<div class="sim" data-sim="ch5-traverse"></div><div class="exam"><ul><li>inorder：左子樹 → 自己 → 右子樹（二元樹才有）。</li></ul></div>
-</section>
-
-<section class="topic" id="expr">
-<h2>8. 算式樹：求值與列印<small>Set 5</small></h2>
+<h3 id="expr">2.4 算式樹：求值與列印<small>Set 5</small></h3>
+<blockquote><b>算式樹</b>的內部節點是運算子，葉節點是運算元。</blockquote>
+<ul><li>求值用 postorder：先算出左右子樹</li><li>加括號列印用 inorder</li></ul>
 <div class="sim" data-sim="ch5-expr"></div>
+
+<h3 id="g-binary-sum">2.5 Summary</h3>
+<ul><li>左 = 2p、右 = 2p+1、父 = ⌊p/2⌋（根是 1）</li><li>inorder 是二元樹才有的走訪</li><li>proper 二元樹的 e = i + 1</li></ul>
 </section>
 
-<section class="topic" id="bst">
-<h2>9. 二元搜尋樹 BST<small>Set 5</small></h2>
-<p>BST 實現<b>有序的字典／映射</b>。搜尋、插入、刪除都是 O(h)。</p>
-<div class="sim" data-sim="ch5-bst"></div><div class="exam"><ul><li>刪除三種情況：葉、一個孩子、兩個孩子（用右子樹最小鍵取代）。</li><li>對 BST 做 inorder 會得到由小到大的鍵。</li></ul></div>
-</section>
+<section class="topic" id="g-bst">
+<h2>3. 二元搜尋樹</h2>
+<p><b>要解決的核心問題</b></p>
+<ul><li>怎麼讓搜尋每走一步就排除一整邊？</li><li>刪除有兩個孩子的節點後怎麼維持順序？</li><li>樹長歪了效能會變怎樣？</li></ul>
 
-<section class="topic" id="shape">
-<h2>10. BST 的高度<small>Set 5</small></h2>
-<div class="sim" data-sim="ch5-shape"></div><div class="exam"><ul><li>最壞 O(n)；隨機插入平均 O(log n)；要保證 O(log n) 用平衡搜尋樹。</li></ul></div>
+<h3 id="bst">3.1 搜尋、插入、刪除<small>Set 5</small></h3>
+<blockquote><b>BST</b> 的左子樹的鍵都比節點小、右子樹的鍵都比節點大，用來實現<b>有序的字典／映射</b>。</blockquote>
+<div class="sim" data-sim="ch5-bst"></div>
+<ul><li>搜尋、插入、刪除都是 O(h)</li></ul>
+<div class="exam"><ul><li>刪除三種情況：葉、一個孩子、兩個孩子（用右子樹最小鍵取代）。</li><li>對 BST 做 inorder 會得到由小到大的鍵。</li></ul></div>
+
+<h3 id="shape">3.2 BST 的高度<small>Set 5</small></h3>
+<blockquote>BST 的效能由高度 h 決定，而高度取決於插入順序。</blockquote>
+<div class="sim" data-sim="ch5-shape"></div>
+<ul><li>缺點：依排序好的順序插入，會退化成一條鏈</li></ul>
+<div class="exam"><ul><li>最壞 O(n)；隨機插入平均 O(log n)；要保證 O(log n) 用平衡搜尋樹。</li></ul></div>
+
+<h3 id="g-bst-sum">3.3 Summary</h3>
+<ul><li>操作時間都是 O(h)</li><li>最壞 h = n−1，隨機插入平均 O(log n)</li><li>要保證 O(log n) 得用平衡搜尋樹</li></ul>
 </section>
 
 </Layout>

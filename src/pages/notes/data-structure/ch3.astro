@@ -6,66 +6,124 @@ import Layout from '../../../notes/data-structure/layouts/Layout.astro';
 <h1>Ch3　陣列、堆疊與佇列</h1>
 <p>陣列是最基本的儲存方式；堆疊和佇列是限制了「從哪裡拿」的容器。</p>
 
-<section class="topic" id="array">
-<h2>1. Array ADT 與高分榜<small>Set 3</small></h2>
-<p>陣列是一組 &lt;index, value&gt; 配對（稱為 entry）。操作：create、retrieve、store、delete。<b>排序</b>陣列容易找、但插入刪除費力；<b>未排序</b>陣列插入刪除容易、但搜尋要線性掃描。</p>
-<div class="sim" data-sim="ch3-highscore"></div><div class="exam"><ul><li>排序陣列插入、移除都要搬移 → O(n)。</li><li>移除時索引超出範圍要丟例外。</li></ul></div>
-</section>
+<section class="topic" id="g-array">
+<h2>1. 陣列</h2>
+<p><b>要解決的核心問題</b></p>
+<ul><li>用連續的位置存資料，哪些操作快、哪些慢？</li><li>陣列大小固定，滿了怎麼辦？</li><li>偶爾很貴的操作要怎麼算平均成本？</li></ul>
 
-<section class="topic" id="grid">
-<h2>2. 二維陣列<small>Set 3</small></h2>
+<h3 id="array">1.1 Array ADT 與高分榜<small>Set 3</small></h3>
+<blockquote><b>陣列</b>是一組 &lt;index, value&gt; 配對（稱為 entry）。</blockquote>
+<ul><li>操作：create、retrieve、store、delete</li></ul>
+<h4 id="array-1">1.1.1 排序與未排序</h4>
+<div class="scroll"><table><tr><th>類型</th><th>搜尋</th><th>插入與刪除</th></tr><tr><td>排序陣列</td><td>容易找</td><td>費力，要搬移元素</td></tr><tr><td>未排序陣列</td><td>要線性掃描</td><td>容易</td></tr></table></div>
+<div class="sim" data-sim="ch3-highscore"></div>
+<div class="exam"><ul><li>排序陣列插入、移除都要搬移 → O(n)。</li><li>移除時索引超出範圍要丟例外。</li></ul></div>
+
+<h3 id="grid">1.2 二維陣列<small>Set 3</small></h3>
+<blockquote><b>二維陣列</b>用兩個索引（列、行）指到一格。</blockquote>
 <div class="sim" data-sim="ch3-grid"></div>
+
+<h3 id="extendable">1.3 可擴充陣列與攤銷分析<small>Set 3</small></h3>
+<blockquote><b>攤銷時間</b> = 一連串操作的總時間 / 操作次數。</blockquote>
+<h4 id="extendable-1">1.3.1 擴充步驟</h4>
+<ul><li>配置新陣列 B</li><li>把 A 複製到 B</li><li>令 A = B</li><li>插入新元素</li></ul>
+<h4 id="extendable-2">1.3.2 新陣列要多大</h4>
+<div class="sim" data-sim="ch3-dyn"></div>
+<h4 id="extendable-3">1.3.3 用「記帳」看 doubling 為什麼是 O(1)</h4>
+<div class="sim" data-sim="ch3-credit"></div>
+<div class="scroll"><table><tr><th>策略</th><th>n 次 push 總時間</th><th>每次攤銷</th></tr><tr><td>Incremental（+c）</td><td>O(n²)</td><td>O(n)</td></tr><tr><td>Doubling（×2）</td><td>O(n)</td><td>O(1)</td></tr></table></div>
+<div class="exam"><ul><li>amortized time = 一連串操作的總時間 / 次數。</li></ul></div>
+
+<h3 id="g-array-sum">1.4 Summary</h3>
+<ul><li>陣列用索引存取是 O(1)，排序陣列的插入刪除是 O(n)</li><li>擴充用 doubling，push 攤銷 O(1)；每次加固定大小則是 O(n)</li></ul>
 </section>
 
-<section class="topic" id="extendable">
-<h2>3. 可擴充陣列與攤銷分析<small>Set 3</small></h2>
-<p>滿了之後：配置新陣列 B → 把 A 複製到 B → A = B → 插入。新陣列要多大？</p>
-<div class="sim" data-sim="ch3-dyn"></div><h3>用「記帳」看 doubling 為什麼是 O(1)</h3><div class="sim" data-sim="ch3-credit"></div><div class="scroll"><table><tr><th>策略</th><th>n 次 push 總時間</th><th>每次攤銷</th></tr><tr><td>Incremental（+c）</td><td>O(n²)</td><td>O(n)</td></tr><tr><td>Doubling（×2）</td><td>O(n)</td><td>O(1)</td></tr></table></div><div class="exam"><ul><li>amortized time = 一連串操作的總時間 / 次數。</li></ul></div>
-</section>
+<section class="topic" id="g-stack">
+<h2>2. Stack</h2>
+<p><b>要解決的核心問題</b></p>
+<ul><li>只能從同一端放和拿，能解決什麼問題？</li><li>遇到「後開的要先關」的結構怎麼檢查？</li></ul>
 
-<section class="topic" id="stack">
-<h2>4. Stack：陣列實作<small>Set 3</small></h2>
-<p>操作：<code>push(o)</code>、<code>pop()</code>，以及 <code>size()</code>、<code>isEmpty()</code>、<code>top()</code>。應用：瀏覽器上一頁、文字編輯器 undo、JVM 的方法呼叫鏈。</p>
-<div class="sim" data-sim="ch3-stack"></div><div class="exam"><ul><li>每個操作 O(1)、空間 O(n)；大小事先固定，滿了 push 會丟例外。</li></ul></div>
-</section>
+<h3 id="stack">2.1 陣列實作<small>Set 3</small></h3>
+<blockquote><b>Stack</b> 是後進先出 (LIFO) 的容器。</blockquote>
+<h4 id="stack-1">2.1.1 操作</h4>
+<ul><li><code>push(o)</code>、<code>pop()</code></li><li><code>size()</code>、<code>isEmpty()</code>、<code>top()</code></li></ul>
+<h4 id="stack-2">2.1.2 應用</h4>
+<ul><li>瀏覽器上一頁</li><li>文字編輯器 undo</li><li>JVM 的方法呼叫鏈</li></ul>
+<div class="sim" data-sim="ch3-stack"></div>
+<ul><li>缺點：大小事先固定</li></ul>
+<div class="exam"><ul><li>每個操作 O(1)、空間 O(n)；大小事先固定，滿了 push 會丟例外。</li></ul></div>
 
-<section class="topic" id="stackrev">
-<h2>5. 用堆疊反轉陣列<small>Set 3</small></h2>
+<h3 id="stackrev">2.2 用堆疊反轉陣列<small>Set 3</small></h3>
+<blockquote>全部 push 進去再依序 pop 出來，順序就反過來了。</blockquote>
 <div class="sim" data-sim="ch3-stackrev"></div>
+
+<h3 id="paren">2.3 括號與 HTML 標籤配對<small>Set 3</small></h3>
+<blockquote>遇到開始符號就 push，遇到結束符號就 pop 出來比對。</blockquote>
+<h4 id="paren-1">2.3.1 括號配對</h4>
+<div class="sim" data-sim="ch3-paren"></div>
+<h4 id="paren-2">2.3.2 HTML 標籤配對</h4>
+<div class="sim" data-sim="ch3-html"></div>
+<div class="exam"><ul><li>三種失敗：堆疊空時遇到結束符號、種類不符、掃完堆疊還有東西。</li><li>只要掃一次 → O(n)。</li></ul></div>
+
+<h3 id="g-stack-sum">2.4 Summary</h3>
+<ul><li>Stack 是 LIFO，陣列實作每個操作 O(1)</li><li>反轉順序、巢狀結構配對都是典型用途</li></ul>
 </section>
 
-<section class="topic" id="paren">
-<h2>6. 括號與 HTML 標籤配對<small>Set 3</small></h2>
-<h3>括號配對</h3><div class="sim" data-sim="ch3-paren"></div><h3>HTML 標籤配對</h3><div class="sim" data-sim="ch3-html"></div><div class="exam"><ul><li>三種失敗：堆疊空時遇到結束符號、種類不符、掃完堆疊還有東西。</li><li>只要掃一次 → O(n)。</li></ul></div>
-</section>
+<section class="topic" id="g-queue">
+<h2>3. Queue 與 Deque</h2>
+<p><b>要解決的核心問題</b></p>
+<ul><li>要照到達順序處理時用什麼結構？</li><li>用陣列做佇列，前面空出的位置怎麼重複使用？</li><li>怎麼分辨環狀陣列是「滿」還是「空」？</li></ul>
 
-<section class="topic" id="queue">
-<h2>7. Queue 與環狀陣列<small>Set 3</small></h2>
-<p><b>先進先出 (FIFO)</b>：<code>enqueue</code> 在後端、<code>dequeue</code> 在前端。應用：排隊、印表機等共享資源、multiprogramming。</p>
-<h3>直線陣列的問題</h3><div class="sim" data-sim="ch3-linq"></div><h3>環狀陣列</h3><div class="sim" data-sim="ch3-circq"></div>
+<h3 id="queue">3.1 Queue 與環狀陣列<small>Set 3</small></h3>
+<blockquote><b>Queue</b> 是先進先出 (FIFO) 的容器：<code>enqueue</code> 在後端、<code>dequeue</code> 在前端。</blockquote>
+<h4 id="queue-1">3.1.1 應用</h4>
+<ul><li>排隊</li><li>印表機等共享資源</li><li>multiprogramming</li></ul>
+<h4 id="queue-2">3.1.2 直線陣列的問題</h4>
+<div class="sim" data-sim="ch3-linq"></div>
+<h4 id="queue-3">3.1.3 環狀陣列</h4>
+<ul><li>f 指前端、r 指後端的下一格</li><li>索引超過尾端就用 mod N 繞回開頭</li></ul>
+<div class="sim" data-sim="ch3-circq"></div>
 <div class="exam"><ul><li>size = (N − f + r) mod N；isEmpty ⇔ f = r。</li><li>最多放 N − 1 個，否則「滿」和「空」都是 f = r。</li></ul></div>
 <p>講義 dequeue 虛擬碼寫 <code>o = Q[r]</code>，依定義（f 指前端、r 指後端下一格）應為 <code>o = Q[f]</code>。</p>
-</section>
 
-<section class="topic" id="rr">
-<h2>8. Round-robin 排程<small>Set 3</small></h2>
+<h3 id="rr">3.2 Round-robin 排程<small>Set 3</small></h3>
+<blockquote><b>Round-robin</b> 讓佇列中的工作輪流使用資源：取出、服務一段時間、再排回尾端。</blockquote>
 <div class="sim" data-sim="ch3-rr"></div>
+
+<h3 id="deque">3.3 Double-ended queue<small>Set 3</small></h3>
+<blockquote><b>Deque</b> 是兩端都能插入和移除的佇列。</blockquote>
+<div class="sim" data-sim="ch3-deque"></div>
+<div class="exam"><ul><li>insertFirst、insertLast、removeFirst、removeLast；另有 first()、last()、size()、isEmpty()。</li></ul></div>
+
+<h3 id="g-queue-sum">3.4 Summary</h3>
+<ul><li>Queue 是 FIFO；環狀陣列靠 mod 重複使用空間</li><li>環狀陣列最多放 N − 1 個</li><li>Deque 兩端都能操作</li></ul>
 </section>
 
-<section class="topic" id="deque">
-<h2>9. Double-ended queue<small>Set 3</small></h2>
-<div class="sim" data-sim="ch3-deque"></div><div class="exam"><ul><li>insertFirst、insertLast、removeFirst、removeLast；另有 first()、last()、size()、isEmpty()。</li></ul></div>
-</section>
+<section class="topic" id="g-expr">
+<h2>4. 運算式的表示與求值</h2>
+<p><b>要解決的核心問題</b></p>
+<ul><li>中序式有優先權和括號，電腦怎麼照順序算？</li><li>怎麼把中序式轉成不需要括號的形式？</li></ul>
 
-<section class="topic" id="postfix">
-<h2>10. Polish notation 與後序求值<small>Set 3</small></h2>
-<div class="scroll"><table><tr><th>中序 infix</th><th>後序 postfix</th><th>前序 prefix</th></tr><tr><td>a + b</td><td>ab+</td><td>+ab</td></tr><tr><td>7 − 2 × 3</td><td>723×−</td><td>−7×23</td></tr><tr><td>(7 − 2) × 3</td><td>72−3×</td><td>×−723</td></tr><tr><td>A×B + C/D</td><td>AB×CD/+</td><td>+×AB/CD</td></tr><tr><td>A×(B + C)/D</td><td>ABC+×D/</td><td>/×A+BCD</td></tr></table></div><div class="sim" data-sim="ch3-postfix"></div><div class="exam"><ul><li>前序與後序不需要括號，沒有歧義；編譯器常用後序。</li></ul></div>
-</section>
+<h3 id="postfix">4.1 Polish notation 與後序求值<small>Set 3</small></h3>
+<blockquote><b>後序式</b>把運算子寫在兩個運算元後面，不需要括號。</blockquote>
+<h4 id="postfix-1">4.1.1 三種寫法</h4>
+<div class="scroll"><table><tr><th>中序 infix</th><th>後序 postfix</th><th>前序 prefix</th></tr><tr><td>a + b</td><td>ab+</td><td>+ab</td></tr><tr><td>7 − 2 × 3</td><td>723×−</td><td>−7×23</td></tr><tr><td>(7 − 2) × 3</td><td>72−3×</td><td>×−723</td></tr><tr><td>A×B + C/D</td><td>AB×CD/+</td><td>+×AB/CD</td></tr><tr><td>A×(B + C)/D</td><td>ABC+×D/</td><td>/×A+BCD</td></tr></table></div>
+<div class="scroll"><table><tr><th>寫法</th><th>運算子位置</th><th>需要括號</th></tr><tr><td>中序 infix</td><td>兩個運算元中間</td><td>需要</td></tr><tr><td>後序 postfix</td><td>運算元後面</td><td>不需要</td></tr><tr><td>前序 prefix</td><td>運算元前面</td><td>不需要</td></tr></table></div>
+<h4 id="postfix-2">4.1.2 用堆疊求值</h4>
+<ul><li>讀到運算元就 push</li><li>讀到運算子就 pop 兩個運算元，算完再 push 回去</li></ul>
+<div class="sim" data-sim="ch3-postfix"></div>
+<div class="exam"><ul><li>前序與後序不需要括號，沒有歧義；編譯器常用後序。</li></ul></div>
 
-<section class="topic" id="infix">
-<h2>11. 中序轉後序<small>Set 3</small></h2>
-<p><b>手動法</b>：① 完全加括號 ② 由最內層開始把每個括號改成後序 ③ 拿掉括號。<br><b>演算法</b>：運算子 push 前，若它的優先權高於堆疊頂端就直接 push，否則先不斷 pop 頂端到輸出。</p>
+<h3 id="infix">4.2 中序轉後序<small>Set 3</small></h3>
+<blockquote>用堆疊暫存運算子，依優先權決定輸出順序。</blockquote>
+<h4 id="infix-1">4.2.1 手動法</h4>
+<ul><li>① 完全加括號</li><li>② 由最內層開始，把每個括號改成後序</li><li>③ 拿掉括號</li></ul>
+<h4 id="infix-2">4.2.2 演算法</h4>
+<ul><li>運算子要 push 前，若優先權高於堆疊頂端就直接 push</li><li>否則先不斷 pop 頂端到輸出</li></ul>
 <div class="sim" data-sim="ch3-infix"></div>
+
+<h3 id="g-expr-sum">4.3 Summary</h3>
+<ul><li>後序與前序沒有歧義，編譯器常用後序</li><li>後序求值用一個堆疊放運算元；中序轉後序用一個堆疊放運算子</li></ul>
 </section>
 
 </Layout>

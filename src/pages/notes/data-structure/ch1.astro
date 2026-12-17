@@ -6,59 +6,97 @@ import Layout from '../../../notes/data-structure/layouts/Layout.astro';
 <h1>Ch1　導論與遞迴</h1>
 <p>資料結構是組織、管理、儲存資料的方式，讓存取與修改更有效率。這章打底：什麼是演算法、虛擬碼怎麼讀、遞迴怎麼跑。</p>
 
-<section class="topic" id="algorithm">
-<h2>1. 演算法的條件與虛擬碼<small>Set 1</small></h2>
-<p><b>演算法</b>是完成特定工作的有限指令集合，必須滿足五個條件：</p>
+<section class="topic" id="g-algo">
+<h2>1. 演算法基礎</h2>
+<p><b>要解決的核心問題</b></p>
+<ul><li>怎樣的步驟敘述才算「演算法」？</li><li>虛擬碼和實際程式差在哪？</li><li>「問題」和「某一次的輸入」怎麼區分？</li></ul>
+
+<h3 id="algorithm">1.1 演算法的條件與虛擬碼<small>Set 1</small></h3>
+<blockquote><b>演算法</b>是完成特定工作的有限指令集合。</blockquote>
+<h4 id="algorithm-1">1.1.1 五個必要條件</h4>
 <div class="scroll"><table><tr><th>條件</th><th>意思</th></tr><tr><td>Input</td><td>有輸入（可以是 0 個以上）</td></tr><tr><td>Output</td><td>至少產生一個輸出</td></tr><tr><td>Definiteness</td><td>每個指令清楚、不含糊</td></tr><tr><td>Effectiveness</td><td>每個指令都做得出來（可行）</td></tr><tr><td>Finiteness</td><td>有限步驟後一定結束</td></tr></table></div>
-<p><b>Procedure</b> 不一定會停（例如作業系統）；<b>Program</b> 是表達演算法的一種方式。表達方式有自然語言、流程圖、程式語言、虛擬碼。</p>
-<p><b>Problem</b> 是有待定參數的一般性問題；把所有參數填上具體值就是一個 <b>instance</b>。例：排序問題是 problem，「10, 40, 25, 36, 8, 7」是一個 instance。</p>
-<div class="sim" data-sim="ch1-scan"></div><div class="exam"><ul><li>演算法五個條件。</li><li>problem 與 instance 的差別。</li></ul></div>
+<h4 id="algorithm-2">1.1.2 容易混淆的名詞</h4>
+<div class="scroll"><table><tr><th>名詞</th><th>意思</th><th>重點</th></tr><tr><td>Algorithm</td><td>完成特定工作的有限指令</td><td>一定會停</td></tr><tr><td>Procedure</td><td>一串指令</td><td>不一定會停，例如作業系統</td></tr><tr><td>Program</td><td>用程式語言表達演算法</td><td>是表達方式的一種</td></tr></table></div>
+<ul><li>表達演算法的方式：自然語言、流程圖、程式語言、虛擬碼</li></ul>
+<h4 id="algorithm-3">1.1.3 Problem 與 Instance</h4>
+<ul><li><b>Problem</b>：有待定參數的一般性問題</li><li><b>Instance</b>：把所有參數填上具體值</li><li>例：排序是 problem，「10, 40, 25, 36, 8, 7」是一個 instance</li></ul>
+<div class="sim" data-sim="ch1-scan"></div>
+<div class="exam"><ul><li>演算法五個條件。</li><li>problem 與 instance 的差別。</li></ul></div>
+
+<h3 id="selsort">1.2 範例：Selection sort<small>Set 1</small></h3>
+<blockquote><b>Selection sort</b> 每一輪從還沒排好的部分挑出最小值，放到已排好部分的後面。</blockquote>
+<div class="sim" data-sim="ch1-selsort"></div>
+<ul><li>優點：概念簡單、只用 O(1) 額外空間</li><li>缺點：即使資料已經排好，比較次數也不會減少</li></ul>
+<div class="exam"><ul><li>比較次數 n(n−1)/2 → O(n²)，和輸入順序無關。</li></ul></div>
+
+<h3 id="g-algo-sum">1.3 Summary</h3>
+<ul><li>演算法要滿足 Input、Output、Definiteness、Effectiveness、Finiteness</li><li>Problem 是一般性問題，instance 是填入具體值後的一次輸入</li><li>Selection sort 固定是 O(n²)</li></ul>
 </section>
 
-<section class="topic" id="selsort">
-<h2>2. 範例：Selection sort<small>Set 1</small></h2>
-<div class="sim" data-sim="ch1-selsort"></div><div class="exam"><ul><li>比較次數 n(n−1)/2 → O(n²)，和輸入順序無關。</li></ul></div>
+<section class="topic" id="g-rec">
+<h2>2. 遞迴的基本概念</h2>
+<p><b>要解決的核心問題</b></p>
+<ul><li>一個方法呼叫自己，怎麼保證會停下來？</li><li>電腦怎麼記得每一層要回到哪裡？</li><li>什麼時候遞迴可以改寫成迴圈？</li></ul>
+
+<h3 id="recursion">2.1 迴圈與遞迴<small>Set 1</small></h3>
+<blockquote><b>遞迴</b>是方法直接或間接呼叫自己，把大問題化成同型的小問題。</blockquote>
+<h4 id="recursion-1">2.1.1 重複的兩種做法</h4>
+<div class="scroll"><table><tr><th>做法</th><th>怎麼重複</th><th>額外的堆疊空間</th></tr><tr><td>迴圈 iterative</td><td>用 for / while</td><td>不需要</td></tr><tr><td>遞迴 recursive</td><td>呼叫自己</td><td>每一層呼叫都佔一格</td></tr></table></div>
+<ul><li><b>Direct recursion</b>：方法直接呼叫自己</li><li><b>Indirect recursion</b>：經由其他方法，最後又呼叫回自己</li></ul>
+<h4 id="recursion-2">2.1.2 兩個必要部分</h4>
+<ul><li><b>Base case</b>：不再呼叫自己，至少要有一個</li><li><b>Recursive call</b>：每次都要朝 base case 前進</li><li>例（階乘）：f(0) = 1，f(n) = n × f(n−1)</li></ul>
+<h4 id="recursion-3">2.1.3 遞迴版（recursion trace）</h4>
+<div class="sim" data-sim="ch1-fact-rec"></div>
+<h4 id="recursion-4">2.1.4 迭代版</h4>
+<div class="sim" data-sim="ch1-fact-iter"></div>
+<div class="exam"><ul><li>recursion trace 的畫法：每次呼叫一個框，往下是呼叫、往上是回傳值。</li><li>base case 與「往 base case 前進」缺一不可。</li></ul></div>
+
+<h3 id="linear">2.2 線性遞迴：陣列求和<small>Set 1</small></h3>
+<blockquote><b>Linear recursion</b>：每次呼叫最多再呼叫自己一次。</blockquote>
+<ul><li>固定寫法：先測 base case，再遞迴</li></ul>
+<div class="sim" data-sim="ch1-linearsum"></div>
+<div class="exam"><ul><li>時間 O(n)、堆疊空間 O(n)。</li></ul></div>
+
+<h3 id="reverse">2.3 反轉陣列與尾端遞迴<small>Set 1</small></h3>
+<blockquote><b>Tail recursion</b>：遞迴呼叫是方法的最後一步。</blockquote>
+<ul><li>為了讓問題能遞迴定義，常要多加參數</li><li>寫成 <code>ReverseArray(A, i, j)</code>，而不是 <code>ReverseArray(A)</code></li></ul>
+<div class="sim" data-sim="ch1-reverse"></div>
+<div class="exam"><ul><li><b>Tail recursion</b>：遞迴呼叫是最後一步，可直接改成迴圈省掉堆疊。</li></ul></div>
+
+<h3 id="power">2.4 計算次方：反覆平方<small>Set 1</small></h3>
+<blockquote><b>反覆平方</b>是讓指數每次減半，減少乘法次數。</blockquote>
+<div class="scroll"><table><tr><th>情況</th><th>p(x, n)</th></tr><tr><td>n = 0</td><td>1</td></tr><tr><td>n 是奇數</td><td>x · p(x, (n−1)/2)²</td></tr><tr><td>n 是偶數</td><td>p(x, n/2)²</td></tr></table></div>
+<div class="sim" data-sim="ch1-power"></div>
+<div class="exam"><ul><li>依定義 O(n)；反覆平方每次把 n 減半 → O(log n)。</li><li>結果要先存進變數 y 再相乘，呼叫兩次就退回 O(n)。</li></ul></div>
+
+<h3 id="g-rec-sum">2.5 Summary</h3>
+<ul><li>遞迴 = base case + 朝 base case 前進的 recursive call</li><li>線性遞迴的深度決定堆疊空間</li><li>尾端遞迴可以改成迴圈；把問題減半可以把 O(n) 降到 O(log n)</li></ul>
 </section>
 
-<section class="topic" id="recursion">
-<h2>3. 遞迴：迴圈與自己呼叫自己<small>Set 1</small></h2>
-<p>重複可以用<b>迴圈</b> (iterative) 或<b>遞迴</b> (recursive)。方法直接呼叫自己是 direct recursion；經由其他方法最後又呼叫回自己是 indirect recursion。</p>
-<p>遞迴一定要有：<b>base case</b>（不再呼叫自己，至少一個），以及每次呼叫都<b>朝 base case 前進</b>的 recursive call。</p>
-<p>階乘：f(0) = 1，f(n) = n × f(n−1)。</p>
-<h3>遞迴版（recursion trace）</h3>
-<div class="sim" data-sim="ch1-fact-rec"></div><h3>迭代版</h3><div class="sim" data-sim="ch1-fact-iter"></div><div class="exam"><ul><li>recursion trace 的畫法：每次呼叫一個框，往下是呼叫、往上是回傳值。</li><li>base case 與「往 base case 前進」缺一不可。</li></ul></div>
-</section>
+<section class="topic" id="g-more">
+<h2>3. 多分支遞迴</h2>
+<p><b>要解決的核心問題</b></p>
+<ul><li>一次呼叫分出兩個以上的分支，呼叫次數會長多快？</li><li>同一個子問題被重複計算時怎麼辦？</li><li>要列舉所有可能時，怎麼避免寫很多層迴圈？</li></ul>
 
-<section class="topic" id="linear">
-<h2>4. 線性遞迴：陣列求和<small>Set 1</small></h2>
-<p><b>Linear recursion</b>：每次最多呼叫自己一次。固定寫法是「先測 base case，再遞迴」。</p><div class="sim" data-sim="ch1-linearsum"></div><div class="exam"><ul><li>時間 O(n)、堆疊空間 O(n)。</li></ul></div>
-</section>
+<h3 id="binary">3.1 二元遞迴<small>Set 1</small></h3>
+<blockquote><b>Binary recursion</b>：每個非 base case 呼叫自己兩次。</blockquote>
+<div class="sim" data-sim="ch1-binsum"></div>
 
-<section class="topic" id="reverse">
-<h2>5. 反轉陣列與尾端遞迴<small>Set 1</small></h2>
-<p>為了讓問題能遞迴定義，常要多加參數：寫成 <code>ReverseArray(A, i, j)</code> 而不是 <code>ReverseArray(A)</code>。</p>
-<div class="sim" data-sim="ch1-reverse"></div><div class="exam"><ul><li><b>Tail recursion</b>：遞迴呼叫是最後一步，可直接改成迴圈省掉堆疊。</li></ul></div>
-</section>
+<h3 id="fib">3.2 Fibonacci：二元與線性遞迴<small>Set 1</small></h3>
+<blockquote>F₀ = 0、F₁ = 1、Fᵢ = Fᵢ₋₁ + Fᵢ₋₂，數列是 0, 1, 1, 2, 3, 5, 8, 13 …</blockquote>
+<h4 id="fib-1">3.2.1 兩種寫法的差別</h4>
+<div class="scroll"><table><tr><th>寫法</th><th>每層呼叫次數</th><th>呼叫總數</th></tr><tr><td>BinaryFib</td><td>2 次</td><td>指數成長（重複計算）</td></tr><tr><td>LinearFibonacci</td><td>1 次（一次回傳相鄰兩項）</td><td>O(k)</td></tr></table></div>
+<div class="sim" data-sim="ch1-fib"></div>
+<div class="exam"><ul><li>BinaryFib 呼叫次數指數成長（重複計算）；LinearFibonacci 是 O(k)。</li></ul></div>
 
-<section class="topic" id="power">
-<h2>6. 計算次方：反覆平方<small>Set 1</small></h2>
-<p>p(x, n)：n = 0 時為 1；n 為奇數時 x · p(x, (n−1)/2)²；n 為偶數時 p(x, n/2)²。</p>
-<div class="sim" data-sim="ch1-power"></div><div class="exam"><ul><li>依定義 O(n)；反覆平方每次把 n 減半 → O(log n)。</li><li>結果要先存進變數 y 再相乘，呼叫兩次就退回 O(n)。</li></ul></div>
-</section>
+<h3 id="multiple">3.3 多重遞迴：加法謎題<small>Set 1</small></h3>
+<blockquote><b>Multiple recursion</b>：一次呼叫可能產生很多個遞迴呼叫。</blockquote>
+<ul><li>講義的動機例子：pot + pan = bib、dog + cat = pig、boy + man = fox</li><li>做法：列舉所有字母配數字的方式</li><li>下面用小一號的謎題看完整的遞迴樹</li></ul>
+<div class="sim" data-sim="ch1-puzzle"></div>
+<div class="exam"><ul><li>好處：避免複雜的分類討論與巢狀迴圈、描述好讀（例：檔案目錄、程式語法）。</li></ul></div>
 
-<section class="topic" id="binary">
-<h2>7. 二元遞迴<small>Set 1</small></h2>
-<p><b>Binary recursion</b>：每個非 base case 呼叫自己兩次。</p><div class="sim" data-sim="ch1-binsum"></div>
-</section>
-
-<section class="topic" id="fib">
-<h2>8. Fibonacci：二元 vs 線性遞迴<small>Set 1</small></h2>
-<p>F₀ = 0、F₁ = 1、Fᵢ = Fᵢ₋₁ + Fᵢ₋₂ → 0, 1, 1, 2, 3, 5, 8, 13 …</p><div class="sim" data-sim="ch1-fib"></div><div class="exam"><ul><li>BinaryFib 呼叫次數指數成長（重複計算）；LinearFibonacci 是 O(k)。</li></ul></div>
-</section>
-
-<section class="topic" id="multiple">
-<h2>9. 多重遞迴：加法謎題<small>Set 1</small></h2>
-<p><b>Multiple recursion</b>：一次呼叫可能產生很多個遞迴呼叫。講義的動機例子是 pot + pan = bib、dog + cat = pig、boy + man = fox，做法是列舉所有字母配數字的方式。這裡用小一號的謎題看完整的遞迴樹。</p><div class="sim" data-sim="ch1-puzzle"></div><div class="exam"><ul><li>好處：避免複雜的分類討論與巢狀迴圈、描述好讀（例：檔案目錄、程式語法）。</li></ul></div>
+<h3 id="g-more-sum">3.4 Summary</h3>
+<ul><li>依每次呼叫的分支數分成 linear、binary、multiple recursion</li><li>分支越多呼叫次數成長越快，要留意重複計算</li><li>列舉問題很適合用多重遞迴</li></ul>
 </section>
 
 </Layout>

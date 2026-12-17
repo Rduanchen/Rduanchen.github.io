@@ -6,11 +6,17 @@ import Layout from '../../../notes/data-structure/layouts/Layout.astro';
 <h1>Ch4　鏈結串列</h1>
 <p>節點各自放在記憶體任何地方，靠指標串成順序：大小不用先決定，插入刪除只改指標。</p>
 
-<section class="topic" id="singly">
-<h2>1. 單向鏈結串列<small>Set 4</small></h2>
-<p>每個節點存 <b>element</b> 和指向下一個節點的 <b>next</b>。和陣列相比：沒有固定大小、空間與元素個數成正比。</p>
+<section class="topic" id="g-single">
+<h2>1. 單向鏈結串列</h2>
+<p><b>要解決的核心問題</b></p>
+<ul><li>資料不連續存放時，怎麼保持順序？</li><li>和陣列相比，哪些操作變快、哪些變慢？</li></ul>
+
+<h3 id="singly">1.1 節點與基本操作<small>Set 4</small></h3>
+<blockquote><b>單向鏈結串列</b>的每個節點存 <b>element</b> 和指向下一個節點的 <b>next</b>。</blockquote>
+<h4 id="singly-1">1.1.1 和陣列的差別</h4>
+<ul><li>沒有固定大小</li><li>空間與元素個數成正比</li><li>不能用索引直接跳到第 k 個</li></ul>
 <div class="sim" data-sim="ch4-sll"></div>
-<p>對應的 Python（講義）：</p>
+<h4 id="singly-2">1.1.2 對應的 Python（講義）</h4>
 <pre class="scroll"><code>class Node:
     def __init__(self, initdata):
         self.data = initdata
@@ -26,29 +32,52 @@ class LinkedList:
         if self.tail == None:
             self.tail = temp
         self.head = temp</code></pre>
-<div class="scroll"><table><tr><th>操作</th><th>陣列</th><th>單向串列（有 tail）</th></tr><tr><td>取第 k 個</td><td>O(1)</td><td>O(k)</td></tr><tr><td>插入／刪除開頭</td><td>O(n)</td><td>O(1)</td></tr><tr><td>插入尾端</td><td>攤銷 O(1)</td><td>O(1)</td></tr><tr><td>刪除尾端</td><td>O(1)</td><td><b>O(n)</b></td></tr></table></div><div class="exam"><ul><li>先接新節點的 next，再改 head。</li><li>刪尾端沒辦法 O(1)：找不到前一個節點。</li></ul></div>
+<h4 id="singly-3">1.1.3 時間複雜度比較</h4>
+<div class="scroll"><table><tr><th>操作</th><th>陣列</th><th>單向串列（有 tail）</th></tr><tr><td>取第 k 個</td><td>O(1)</td><td>O(k)</td></tr><tr><td>插入／刪除開頭</td><td>O(n)</td><td>O(1)</td></tr><tr><td>插入尾端</td><td>攤銷 O(1)</td><td>O(1)</td></tr><tr><td>刪除尾端</td><td>O(1)</td><td><b>O(n)</b></td></tr></table></div>
+<div class="exam"><ul><li>先接新節點的 next，再改 head。</li><li>刪尾端沒辦法 O(1)：找不到前一個節點。</li></ul></div>
+
+<h3 id="g-single-sum">1.2 Summary</h3>
+<ul><li>開頭的插入刪除是 O(1)</li><li>找第 k 個是 O(k)，刪尾端是 O(n)</li></ul>
 </section>
 
-<section class="topic" id="lstack">
-<h2>2. 用串列做堆疊<small>Set 4</small></h2>
-<div class="sim" data-sim="ch4-stack"></div><div class="exam"><ul><li>top 放在串列開頭；每個操作 O(1)、空間 O(n)。</li></ul></div>
+<section class="topic" id="g-container">
+<h2>2. 用串列實作容器</h2>
+<p><b>要解決的核心問題</b></p>
+<ul><li>Stack 和 Queue 的兩端要放在串列的哪一端？</li><li>怎麼讓每個操作都是 O(1)？</li></ul>
+
+<h3 id="lstack">2.1 用串列做堆疊<small>Set 4</small></h3>
+<blockquote>把堆疊的 <b>top</b> 放在串列開頭，push 和 pop 就只需要改 head。</blockquote>
+<div class="sim" data-sim="ch4-stack"></div>
+<div class="exam"><ul><li>top 放在串列開頭；每個操作 O(1)、空間 O(n)。</li></ul></div>
+
+<h3 id="lqueue">2.2 用串列做佇列<small>Set 4</small></h3>
+<blockquote><b>front</b> 放在 head、<b>rear</b> 放在 tail：前端刪除、後端插入。</blockquote>
+<div class="sim" data-sim="ch4-queue"></div>
+<div class="exam"><ul><li>front = head、rear = tail。</li></ul></div>
+
+<h3 id="g-container-sum">2.3 Summary</h3>
+<div class="scroll"><table><tr><th>容器</th><th>插入位置</th><th>移除位置</th></tr><tr><td>Stack</td><td>head</td><td>head</td></tr><tr><td>Queue</td><td>tail</td><td>head</td></tr></table></div>
+<ul><li>移除端要選 head，因為刪除尾端是 O(n)</li></ul>
 </section>
 
-<section class="topic" id="lqueue">
-<h2>3. 用串列做佇列<small>Set 4</small></h2>
-<div class="sim" data-sim="ch4-queue"></div><div class="exam"><ul><li>front = head、rear = tail。</li></ul></div>
-</section>
+<section class="topic" id="g-variant">
+<h2>3. 其他串列</h2>
+<p><b>要解決的核心問題</b></p>
+<ul><li>走到尾端後想回到開頭怎麼辦？</li><li>怎麼讓刪除任意節點和尾端節點也是 O(1)？</li></ul>
 
-<section class="topic" id="circular">
-<h2>4. 環狀鏈結串列<small>Set 4</small></h2>
+<h3 id="circular">3.1 環狀鏈結串列<small>Set 4</small></h3>
+<blockquote><b>環狀串列</b>的最後一個節點指回前面的節點，可以一直繞著走。</blockquote>
 <div class="sim" data-sim="ch4-circular"></div>
-</section>
 
-<section class="topic" id="doubly">
-<h2>5. 雙向鏈結串列<small>Set 4</small></h2>
+<h3 id="doubly">3.2 雙向鏈結串列<small>Set 4</small></h3>
+<blockquote><b>雙向串列</b>的節點多一個 <b>prev</b>，可以往前也可以往後。</blockquote>
 <div class="sim" data-sim="ch4-dll"></div>
-<p>插到開頭就是在 header 後面插入；刪最後一個就是刪 trailer 前面那個節點，所以一套 <code>insertAfter</code> / <code>delete</code> 就涵蓋所有位置。</p>
+<h4 id="doubly-1">3.2.1 Dummy 節點的好處</h4>
+<ul><li>插到開頭就是在 header 後面插入</li><li>刪最後一個就是刪 trailer 前面的節點</li><li>一套 <code>insertAfter</code> / <code>delete</code> 就涵蓋所有位置</li><li>缺點：每個節點多存一個指標</li></ul>
 <div class="exam"><ul><li>dummy（sentinel）節點：header 的 prev 是 null、trailer 的 next 是 null。</li><li>已知節點位置時，任意插入／刪除都是 O(1)。</li></ul></div>
+
+<h3 id="g-variant-sum">3.3 Summary</h3>
+<div class="scroll"><table><tr><th>種類</th><th>指標</th><th>特點</th></tr><tr><td>單向</td><td>next</td><td>最省空間</td></tr><tr><td>環狀</td><td>next 繞回</td><td>適合輪流處理</td></tr><tr><td>雙向</td><td>prev、next</td><td>已知節點時插刪 O(1)</td></tr></table></div>
 </section>
 
 </Layout>

@@ -6,49 +6,92 @@ import Layout from '../../../notes/data-structure/layouts/Layout.astro';
 <h1>Ch7　Map、Dictionary、雜湊表與 Skip List</h1>
 <p>用 key 找資料。同一組操作可以用串列、雜湊表、排序陣列或 skip list 實作，效能各有取捨。</p>
 
-<section class="topic" id="adt">
-<h2>1. Map 與 Dictionary ADT<small>Set 7</small></h2>
-<p><b>Index</b> 是加速資料檢索的對應函數或資料結構（雜湊表、BST、B-tree 等）。Map 的 key <b>唯一</b>；Dictionary 允許<b>重複 key</b>。</p>
-<div class="scroll"><table><tr><th>Map</th><th>Dictionary</th></tr><tr><td>get(k)</td><td>find(k)、findAll(k)</td></tr><tr><td>put(k, v)：新增回傳 null，否則回傳舊值</td><td>insert(k, o)：回傳新 entry</td></tr><tr><td>remove(k)</td><td>remove(e)</td></tr><tr><td>size()、isEmpty()</td><td>size()、isEmpty()</td></tr></table></div><div class="sim" data-sim="ch7-map"></div><div class="exam"><ul><li>未排序串列的 Map：put / get / remove 都是 O(n)，只適合小資料。</li><li>log file：insert O(1)、find / remove O(n)，適合寫多讀少。</li></ul></div>
+<section class="topic" id="g-map">
+<h2>1. Map 與 Dictionary</h2>
+<p><b>要解決的核心問題</b></p>
+<ul><li>怎麼用 key 找到對應的資料？</li><li>key 能不能重複，會影響哪些操作？</li></ul>
+
+<h3 id="adt">1.1 兩種 ADT<small>Set 7</small></h3>
+<blockquote>兩者都儲存 (key, value)：<b>Map</b> 的 key <b>唯一</b>，<b>Dictionary</b> 允許<b>重複 key</b>。</blockquote>
+<ul><li><b>Index</b>：加速資料檢索的對應函數或資料結構（雜湊表、BST、B-tree 等）</li></ul>
+<h4 id="adt-1">1.1.1 操作對照</h4>
+<div class="scroll"><table><tr><th>Map</th><th>Dictionary</th></tr><tr><td>get(k)</td><td>find(k)、findAll(k)</td></tr><tr><td>put(k, v)：新增回傳 null，否則回傳舊值</td><td>insert(k, o)：回傳新 entry</td></tr><tr><td>remove(k)</td><td>remove(e)</td></tr><tr><td>size()、isEmpty()</td><td>size()、isEmpty()</td></tr></table></div>
+<div class="sim" data-sim="ch7-map"></div>
+<ul><li>缺點（串列實作）：找資料要一個一個看</li></ul>
+<div class="exam"><ul><li>未排序串列的 Map：put / get / remove 都是 O(n)，只適合小資料。</li><li>log file：insert O(1)、find / remove O(n)，適合寫多讀少。</li></ul></div>
+
+<h3 id="g-map-sum">1.2 Summary</h3>
+<ul><li>Map 的 key 唯一，Dictionary 可重複</li><li>最簡單的串列實作插入容易、查詢慢</li></ul>
 </section>
 
-<section class="topic" id="hashfn">
-<h2>2. Hash function<small>Set 7</small></h2>
-<p><b>雜湊表 = bucket array + hash function</b>。如果 key 本身就是 [0, N−1] 的唯一整數，直接當索引即可 O(1)，但會浪費空間（N ≫ n），而且 key 通常不長這樣。</p>
-<div class="scroll"><table><tr><th>Hash code</th><th>做法</th><th>適合</th></tr><tr><td>Memory address</td><td>把物件位址當整數</td><td>一般物件（數字、字串除外）</td></tr><tr><td>Integer cast</td><td>把 key 的位元解讀為整數</td><td>長度不超過整數位數</td></tr><tr><td>Component sum</td><td>切成固定長度片段相加（忽略溢位）</td><td>較長的定長數字</td></tr><tr><td>Polynomial</td><td>a₀ + a₁z + … + aₙ₋₁zⁿ⁻¹（Horner 法 O(n)）</td><td>字串</td></tr></table></div><div class="sim" data-sim="ch7-hashcode"></div>
-</section>
+<section class="topic" id="g-hash">
+<h2>2. 雜湊表</h2>
+<p><b>要解決的核心問題</b></p>
+<ul><li>怎麼讓查詢幾乎一步到位？</li><li>key 不是小整數時怎麼變成索引？</li><li>兩個 key 對到同一格怎麼辦？</li></ul>
 
-<section class="topic" id="hash">
-<h2>3. 碰撞處理<small>Set 7</small></h2>
-<p>不同 key 對到同一格叫 <b>collision</b>。<b>Load factor</b> α = n/N 是每格的期望長度，最好小於 1。Open addressing 把資料直接放在格子裡，省空間，但 α 最多 1。</p>
+<h3 id="hashfn">2.1 Hash function<small>Set 7</small></h3>
+<blockquote><b>雜湊表</b> = bucket array + hash function。</blockquote>
+<h4 id="hashfn-1">2.1.1 為什麼不能直接拿 key 當索引</h4>
+<ul><li>key 是 [0, N−1] 的唯一整數時，直接索引就是 O(1)</li><li>缺點：N ≫ n 時浪費空間</li><li>缺點：key 通常不是這種整數</li></ul>
+<h4 id="hashfn-2">2.1.2 常見的 hash code</h4>
+<div class="scroll"><table><tr><th>Hash code</th><th>做法</th><th>適合</th></tr><tr><td>Memory address</td><td>把物件位址當整數</td><td>一般物件（數字、字串除外）</td></tr><tr><td>Integer cast</td><td>把 key 的位元解讀為整數</td><td>長度不超過整數位數</td></tr><tr><td>Component sum</td><td>切成固定長度片段相加（忽略溢位）</td><td>較長的定長數字</td></tr><tr><td>Polynomial</td><td>a₀ + a₁z + … + aₙ₋₁zⁿ⁻¹（Horner 法 O(n)）</td><td>字串</td></tr></table></div>
+<div class="sim" data-sim="ch7-hashcode"></div>
+
+<h3 id="hash">2.2 碰撞處理<small>Set 7</small></h3>
+<blockquote>不同 key 對到同一格叫 <b>collision</b>。</blockquote>
+<ul><li><b>Load factor</b> α = n/N 是每格的期望長度，最好小於 1</li></ul>
+<h4 id="hash-1">2.2.1 兩類做法</h4>
+<div class="scroll"><table><tr><th>做法</th><th>資料放哪裡</th><th>α 的限制</th><th>缺點</th></tr><tr><td>Separate chaining</td><td>每格掛一條串列</td><td>可以大於 1</td><td>需要額外空間</td></tr><tr><td>Open addressing</td><td>直接放在格子裡</td><td>最多 1</td><td>容易擠成一團</td></tr></table></div>
 <div class="sim" data-sim="ch7-hash"></div>
-<p><b>Linear probing 的操作</b>：get 從 h(k) 往後找，直到找到、遇到空格、或探完 N 格；put 找第一個空的或 AVAILABLE 的格子；remove 找到後換成 AVAILABLE。</p>
+<h4 id="hash-2">2.2.2 Linear probing 的操作</h4>
+<ul><li><b>get</b>：從 h(k) 往後找，直到找到、遇到空格、或探完 N 格</li><li><b>put</b>：找第一個空的或 AVAILABLE 的格子</li><li><b>remove</b>：找到後換成 AVAILABLE</li></ul>
 <div class="exam"><ul><li>double hashing：d(k) 不可為 0；N 取質數；常用 d(k) = q − (k mod q)，q &lt; N 且為質數。</li><li>期望 O(1)，最壞 O(n)。</li></ul></div>
-</section>
 
-<section class="topic" id="quiz">
-<h2>4. 動手練習：key 放哪一格？<small>練習</small></h2>
+<h3 id="quiz">2.3 動手練習：key 放哪一格？<small>練習</small></h3>
+<blockquote>自己算一次探測順序。</blockquote>
 <div class="sim" data-sim="ch7-quiz"></div>
+
+<h3 id="g-hash-sum">2.4 Summary</h3>
+<ul><li>hash function 把 key 轉成索引</li><li>碰撞用 chaining 或 open addressing 處理</li><li>期望 O(1)、最壞 O(n)</li></ul>
 </section>
 
-<section class="topic" id="ordered">
-<h2>5. Ordered search table<small>Set 7</small></h2>
-<div class="sim" data-sim="ch7-search"></div><div class="exam"><ul><li>find O(log n)；insert / remove O(n)。適合查多改少（例：信用卡授權）。</li></ul></div>
-</section>
+<section class="topic" id="g-ordered">
+<h2>3. 有序的查詢結構</h2>
+<p><b>要解決的核心問題</b></p>
+<ul><li>需要依大小順序查詢時，雜湊表為什麼不適合？</li><li>串列怎麼做出類似二分搜尋的效果？</li></ul>
 
-<section class="topic" id="skip">
-<h2>6. Skip list<small>Set 7</small></h2>
-<p>Skip list 是一串串列 S0, S1, …, Sh：每一層都含 −∞、+∞，S0 依序含所有 key，上層是下層的子集合，最上層只有兩個哨兵。上層的元素是以 1/2 機率隨機挑的（<b>randomized algorithm</b>：執行過程取決於擲硬幣；假設硬幣公正且獨立）。</p>
-<p>可以用 <b>quad-node</b> 實作：entry、prev、next、below、above。</p>
+<h3 id="ordered">3.1 Ordered search table<small>Set 7</small></h3>
+<blockquote>把 entry 依 key 排序放在陣列裡，用二分搜尋查詢。</blockquote>
+<div class="sim" data-sim="ch7-search"></div>
+<ul><li>缺點：插入和刪除要搬移元素</li></ul>
+<div class="exam"><ul><li>find O(log n)；insert / remove O(n)。適合查多改少（例：信用卡授權）。</li></ul></div>
+
+<h3 id="skip">3.2 Skip list<small>Set 7</small></h3>
+<blockquote><b>Skip list</b> 是多層的排序串列，上層當作下層的快速通道。</blockquote>
+<h4 id="skip-1">3.2.1 結構</h4>
+<ul><li>一串串列 S0, S1, …, Sh，每一層都含 −∞、+∞</li><li>S0 依序含所有 key，上層是下層的子集合</li><li>最上層只有兩個哨兵</li><li>上層元素以 1/2 機率隨機挑選</li><li>可以用 <b>quad-node</b> 實作：entry、prev、next、below、above</li></ul>
+<p><b>Randomized algorithm</b>：執行過程取決於擲硬幣，假設硬幣公正且獨立。</p>
 <div class="sim" data-sim="ch7-skip"></div>
-<h3>為什麼是 O(log n)？</h3>
-<ul><li>某元素出現在 Sᵢ 的機率是 1/2ⁱ，所以 Sᵢ 非空的機率 Pᵢ ≤ n/2ⁱ。</li><li>取 i = c·log n：高度達到它的機率 ≤ 1/n^(c−1) → 高度很高機率是 O(log n)。</li><li>每層往右走的期望步數是 2 次丟硬幣的量級，即 O(1)。</li><li>期望節點數 Σ n/2ⁱ &lt; 2n → 空間 O(n)。</li></ul>
+<h4 id="skip-2">3.2.2 為什麼是 O(log n)</h4>
+<ul><li>某元素出現在 Sᵢ 的機率是 1/2ⁱ，所以 Sᵢ 非空的機率 Pᵢ ≤ n/2ⁱ</li><li>取 i = c·log n：高度達到它的機率 ≤ 1/n^(c−1)，所以高度很高機率是 O(log n)</li><li>每層往右走的期望步數是 2 次丟硬幣的量級，即 O(1)</li><li>期望節點數 Σ n/2ⁱ &lt; 2n，空間 O(n)</li></ul>
 <div class="exam"><ul><li>搜尋、插入、刪除期望 O(log n)；期望空間 O(n)。</li></ul></div>
+
+<h3 id="g-ordered-sum">3.3 Summary</h3>
+<ul><li>排序陣列：查詢 O(log n)，更新 O(n)</li><li>Skip list：搜尋、插入、刪除期望 O(log n)，期望空間 O(n)</li></ul>
 </section>
 
-<section class="topic" id="compare">
-<h2>7. 各種實作比較<small>Set 7</small></h2>
-<div class="scroll"><table><tr><th>方法</th><th>串列</th><th>雜湊表</th><th>排序陣列</th></tr><tr><td>size、isEmpty</td><td>O(1)</td><td>O(1)</td><td>O(1)</td></tr><tr><td>entries</td><td>O(n)</td><td>O(n)</td><td>O(n)</td></tr><tr><td>find</td><td>O(n)</td><td>期望 O(1)、最壞 O(n)</td><td>O(log n)</td></tr><tr><td>findAll</td><td>O(n)</td><td>期望 O(1+s)、最壞 O(n)</td><td>O(log n + s)</td></tr><tr><td>insert</td><td>O(1)</td><td>O(1)</td><td>O(n)</td></tr><tr><td>remove</td><td>O(n)</td><td>期望 O(1)、最壞 O(n)</td><td>O(n)</td></tr></table></div><p>s 是回傳的筆數。</p>
+<section class="topic" id="g-compare">
+<h2>4. 實作比較</h2>
+<p><b>要解決的核心問題</b></p>
+<ul><li>同一組操作，該選哪一種實作？</li></ul>
+
+<h3 id="compare">4.1 各種實作比較<small>Set 7</small></h3>
+<blockquote>沒有全部最快的實作，要看查詢多還是更新多、需不需要順序。</blockquote>
+<div class="scroll"><table><tr><th>方法</th><th>串列</th><th>雜湊表</th><th>排序陣列</th></tr><tr><td>size、isEmpty</td><td>O(1)</td><td>O(1)</td><td>O(1)</td></tr><tr><td>entries</td><td>O(n)</td><td>O(n)</td><td>O(n)</td></tr><tr><td>find</td><td>O(n)</td><td>期望 O(1)、最壞 O(n)</td><td>O(log n)</td></tr><tr><td>findAll</td><td>O(n)</td><td>期望 O(1+s)、最壞 O(n)</td><td>O(log n + s)</td></tr><tr><td>insert</td><td>O(1)</td><td>O(1)</td><td>O(n)</td></tr><tr><td>remove</td><td>O(n)</td><td>期望 O(1)、最壞 O(n)</td><td>O(n)</td></tr></table></div>
+<p>s 是回傳的筆數。</p>
+
+<h3 id="g-compare-sum">4.2 Summary</h3>
+<div class="scroll"><table><tr><th>需求</th><th>建議</th></tr><tr><td>寫很多、讀很少</td><td>未排序串列</td></tr><tr><td>只用 key 精確查詢</td><td>雜湊表</td></tr><tr><td>查很多、很少改</td><td>排序陣列</td></tr><tr><td>要順序又常更新</td><td>Skip list</td></tr></table></div>
 </section>
 
 </Layout>
