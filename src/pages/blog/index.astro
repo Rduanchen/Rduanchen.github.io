@@ -2,8 +2,10 @@
 import BlogLayout from "../../layouts/BlogLayout.astro";
 import { getCollection } from "astro:content";
 
-let posts = await getCollection("blog");
-posts = posts.filter(post => post.id.endsWith('/en'));
+// Posts without an English version fall back to the Chinese one.
+const all = await getCollection('blog');
+const enIds = new Set(all.filter(p => p.id.endsWith('/en')).map(p => p.id.replace('/en', '')));
+let posts = all.filter(p => p.id.endsWith('/en') || (p.id.endsWith('/zh-tw') && !enIds.has(p.id.replace('/zh-tw', ''))));
 posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 
 const allTags = [...new Set(posts.map(post => post.data.tags || []).flat())];
@@ -48,8 +50,8 @@ const allTags = [...new Set(posts.map(post => post.data.tags || []).flat())];
           data-tags={(post.data.tags || []).join(',')}
         >
           <h2 class="mb-2 text-2xl font-semibold">
-            <a href={`/blog/${post.id.replace('/en', '')}`} class="transition-colors hover:text-primary">
-              {post.data.title}
+            <a href={`/blog/${post.id.replace(/\/(en|zh-tw)$/, '')}`} class="transition-colors hover:text-primary">
+              {post.data.title}{post.id.endsWith('/zh-tw') && <span class="ml-2 text-sm font-normal text-muted-foreground">(Chinese)</span>}
             </a>
           </h2>
           <p class="mb-4 text-muted-foreground">{post.data.description}</p>

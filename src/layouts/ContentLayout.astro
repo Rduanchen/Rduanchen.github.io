@@ -2,13 +2,16 @@
 import "../styles/global.css";
 import Navigation from "../components/system/Navigation.vue";
 import { ClientRouter } from "astro:transitions";
+import Seo from "../components/system/Seo.astro";
 import { defaultLang } from "../i18n/porfolio";
 
 interface Props {
   title?: string;
+  description?: string;
+  canonical?: string;
 }
 
-const { title = "Rduan's portfolio" } = Astro.props as Props;
+const { title = "Rduan's portfolio", description, canonical } = Astro.props as Props;
 const currentLang = Astro.currentLocale || defaultLang;
 ---
 
@@ -21,17 +24,17 @@ const currentLang = Astro.currentLocale || defaultLang;
     <link rel="icon" type="image/png" href="/icon.png" />
     <link rel="apple-touch-icon" href="/icon.png" />
     <meta name="generator" content={Astro.generator} />
-    <title>{title}</title>
+    <Seo title={title} description={description} canonical={canonical} />
     <script is:inline>
       (function () {
-        const storedTheme = localStorage.getItem("theme");
-        const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches;
-
-        if (storedTheme === "dark" || (!storedTheme && systemTheme)) {
-          document.documentElement.classList.add("dark");
-        } else {
-          document.documentElement.classList.remove("dark");
-        }
+        const apply = () => {
+          const stored = localStorage.getItem("theme");
+          const system = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          document.documentElement.classList.toggle("dark", stored === "dark" || (stored !== "light" && system));
+        };
+        apply();
+        // View transitions replace the <html> attributes, so re-apply after each swap.
+        document.addEventListener("astro:after-swap", apply);
       })();
     </script>
   </head>

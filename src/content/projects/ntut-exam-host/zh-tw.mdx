@@ -1,0 +1,27 @@
+---
+title: "北科上機考系統：考試主機"
+subtitle: "管理考卷、學生、裝置與評測的後端"
+description: "上機考的主機端：Express 後端、Vue 管理介面與 Piston 程式執行引擎。"
+pubDate: "2026-12-10"
+tags: ["Express", "Vue", "Sequelize", "Docker", "Piston"]
+---
+
+這是[桌面端](/zh-tw/projects/ntut-exam-desktop/)與[線上作答版](/zh-tw/projects/ntut-exam-online/)共用的考試主機。
+
+![助教管理介面的成績看板](./scoreboard.jpg)
+
+## 主要內容
+
+- **考試生命週期**：由後端持有全域階段（未初始化 → 已初始化 → 就緒 → 考試中 → 結束），單向推進、不可跳階。
+- **測資保護**：考卷金鑰與兩層加密，控制測資在學生機器上可被讀取的時間。
+- **裝置與防弊**：裝置註冊與助教核准、同帳號多 IP 等異常紀錄。
+- **評測**：以 Piston 執行程式碼，搭配佇列與併發上限；考前可檢查執行環境與已安裝的語言。
+- **部署**：Docker Compose 一次啟動完整堆疊。
+
+## 一個學到的事
+
+評測負載的失敗不是漸進的，而是斷崖式的。在一台閒置的 12 核機器上實測，併發 20 以內沒有任何誤判，併發 30 時有 23% 的提交被誤判為編譯錯誤。所以我把併發上限做成可設定，並讓超額的請求排隊，而不是全部收下後一起逾時。
+
+## 原始碼
+
+[https://github.com/Rduanchen/ntut-exam-v2](https://github.com/Rduanchen/ntut-exam-v2)

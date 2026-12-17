@@ -1,0 +1,27 @@
+---
+title: "NTUT Lab Exam System: Exam Host"
+subtitle: "Backend for papers, students, devices and judging"
+description: "The host side of the lab exam: an Express backend, a Vue admin UI and the Piston code execution engine."
+pubDate: "2026-12-10"
+tags: ["Express", "Vue", "Sequelize", "Docker", "Piston"]
+---
+
+The host shared by the [desktop client](/projects/ntut-exam-desktop/) and the [online version](/projects/ntut-exam-online/).
+
+![Score board in the TA admin UI](./scoreboard.jpg)
+
+## Highlights
+
+- **Exam lifecycle**: the backend owns a single global stage (uninitialised → initialised → ready → in progress → finished) that only moves forward.
+- **Test case protection**: per-paper keys and two layers of encryption control when test cases are readable on student machines.
+- **Devices and anti-cheating**: device registration with TA approval, and logging of anomalies such as one account on several IPs.
+- **Judging**: code runs on Piston behind a queue with a concurrency limit; runtimes can be health-checked before an exam.
+- **Deployment**: the whole stack starts with Docker Compose.
+
+## A lesson learned
+
+Judging load does not degrade gracefully, it falls off a cliff. On an idle 12-core machine there were no wrong verdicts up to 20 concurrent jobs, but at 30, 23% of submissions were reported as compile errors. So the limit is configurable and excess requests queue instead of all timing out together.
+
+## Source
+
+[https://github.com/Rduanchen/ntut-exam-v2](https://github.com/Rduanchen/ntut-exam-v2)

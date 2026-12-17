@@ -63,8 +63,8 @@ const navLinks = [
     icon: "mdi-post-outline",
   },
   {
-    name: isZh ? "書本" : "Books",
-    href: isZh ? "/zh-tw/linear-algebra" : "/linear-algebra",
+    name: isZh ? "筆記" : "Notes",
+    href: isZh ? "/zh-tw/notes/" : "/notes/",
     icon: "mdi-book-open-page-variant-outline",
   },
 ];

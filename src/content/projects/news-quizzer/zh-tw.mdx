@@ -1,0 +1,30 @@
+---
+title: "AI News Quizzer"
+subtitle: "一篇英文新聞，我究竟讀懂了多少？"
+description: "依照正在閱讀的英文新聞自動出題並批改的桌面程式。"
+pubDate: "2025-09-20"
+tags: ["Electron", "Vue", "Vuetify", "OpenAI", "LM Studio"]
+---
+
+![新聞內容與依文章產生的題目並列](./quiz.jpg)
+
+## 原先的做法
+
+我平常會選自己想讀的英文新聞，從頭讀到尾，讀完就接著看下一篇。
+
+## 我看到的問題
+
+讀過不代表抓得到整篇文章的意思。自己選的新聞又很少附閱讀測驗，我缺少一個檢查理解程度的步驟。
+
+## 我的做法
+
+用 Electron 做成桌面應用程式，串接 OpenAI API 或本機語言模型（LM Studio），依照文章出題，由程式批改。這樣就能從答錯的題目回到原文，確認是哪一段沒有讀懂。
+
+- 文章來源：線上新聞、AI 依難度與主題生成、自行貼上的內容
+- 可調整題數、題型與難度
+- 亮色／暗色主題、中英雙語介面
+- 支援 Windows 與 macOS
+
+## 原始碼與下載
+
+[https://github.com/Rduanchen/RduanNewsQuizzer](https://github.com/Rduanchen/RduanNewsQuizzer)

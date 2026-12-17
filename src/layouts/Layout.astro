@@ -3,6 +3,7 @@ import "../styles/global.css";
 import Navigation from "../components/system/Navigation.vue";
 import AuroraBackground from "../components/inspira/AuroraBackground.vue";
 import { ClientRouter } from "astro:transitions";
+import Seo from "../components/system/Seo.astro";
 import { ui, defaultLang } from "../i18n/porfolio";
 
 const currentLang = Astro.currentLocale || defaultLang;
@@ -18,21 +19,35 @@ const t = ui[currentLang as keyof typeof ui] || ui[defaultLang];
     <link rel="icon" type="image/png" href="/icon.png" />
     <link rel="apple-touch-icon" href="/icon.png" />
     <meta name="generator" content={Astro.generator} />
-    <title>Rduan's home</title>
+    <Seo title={currentLang === "zh-tw" ? "陳宥端 Rduan｜軟體開發作品集" : "Rduan (陳宥端) | Software Developer Portfolio"} />
+    <script
+      type="application/ld+json"
+      is:inline
+      set:html={JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "Person",
+        name: "陳宥端",
+        alternateName: ["Rduan", "Chen You-Duan"],
+        url: "https://rduan.org",
+        image: "https://rduan.org/bio/me.jpg",
+        affiliation: {
+          "@type": "CollegeOrUniversity",
+          name: "國立臺北科技大學",
+          alternateName: "National Taipei University of Technology",
+        },
+        sameAs: ["https://github.com/Rduanchen", "https://www.instagram.com/youduan4045/"],
+      })}
+    />
     <script is:inline>
       (function () {
-        // 檢查 localStorage 是否有儲存設定
-        const storedTheme = localStorage.getItem("theme");
-        // 檢查系統偏好
-        const systemTheme = window.matchMedia(
-          "(prefers-color-scheme: dark)",
-        ).matches;
-
-        if (storedTheme === "dark" || (!storedTheme && systemTheme)) {
-          document.documentElement.classList.add("dark");
-        } else {
-          document.documentElement.classList.remove("dark");
-        }
+        const apply = () => {
+          const stored = localStorage.getItem("theme");
+          const system = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          document.documentElement.classList.toggle("dark", stored === "dark" || (stored !== "light" && system));
+        };
+        apply();
+        // View transitions replace the <html> attributes, so re-apply after each swap.
+        document.addEventListener("astro:after-swap", apply);
       })();
     </script>
   </head>

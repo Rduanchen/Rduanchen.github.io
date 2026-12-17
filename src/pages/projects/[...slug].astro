@@ -22,7 +22,7 @@ const subtitle = post.data.subtitle ?? post.data.description;
 const locale = Astro.currentLocale === "zh-tw" ? "zh-TW" : "en-US";
 ---
 
-<ContentLayout title={`${post.data.title} | Projects`}>
+<ContentLayout title={`${post.data.title} | Projects`} description={post.data.description}>
   <div class="fixed inset-0 -z-10 bg-[radial-gradient(circle_at_top,rgba(148,163,184,0.28),transparent_55%),linear-gradient(180deg,#f8fafc_0%,#eef2ff_50%,#e2e8f0_100%)] dark:bg-[radial-gradient(circle_at_top,rgba(56,189,248,0.14),transparent_55%),linear-gradient(180deg,#09090b_0%,#0f172a_50%,#020617_100%)]" />
 
   <div class="mx-auto grid w-full max-w-7xl grid-cols-1 justify-center gap-8 px-4 py-10 md:px-6 lg:grid-cols-[220px_minmax(0,820px)] lg:gap-12 lg:py-14">

@@ -1,0 +1,19 @@
+---
+title: "NTUT Lab Exam System: Online Version"
+subtitle: "Take the exam in a browser, no desktop install"
+description: "A web interface for students and TAs that works with the exam host."
+pubDate: "2026-10-25"
+tags: ["TypeScript", "Express", "Turborepo", "pnpm"]
+---
+
+The browser version that works with the [exam host](/projects/ntut-exam-host/), which manages problems, rosters, submissions and results.
+
+## Architecture
+
+- A pnpm workspace and Turborepo monorepo: student frontend, TA frontend and backend.
+- Student and TA APIs listen on separate ports to keep admin features away from students.
+- The admin token stays on the backend and never reaches the browser.
+
+## Source
+
+[https://github.com/Rduanchen/ntut-exam-online](https://github.com/Rduanchen/ntut-exam-online)

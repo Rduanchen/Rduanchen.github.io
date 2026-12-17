@@ -1,0 +1,28 @@
+---
+title: "Anki Card Maker"
+subtitle: "把查過的單字直接做成複習卡"
+description: "自動查詢 Cambridge 字典並匯出到 Anki 的桌面工具。"
+pubDate: "2026-07-19"
+tags: ["Electron", "TypeScript", "Vue", "AnkiConnect"]
+---
+
+![查詢單字後的製卡介面](./app.jpg)
+
+## 原先的做法
+
+碰到生字時，我會先查翻譯，再打開 Anki，把單字和釋義分別輸入卡片。
+
+## 我看到的問題
+
+每多一個字就得再做一次同樣的搬運。哪些字值得記需要自己判斷，但把翻譯填進固定欄位可以交給程式。
+
+## 我的做法
+
+- 一次輸入多個單字批次查詢，並提供自動補全
+- 擷取詞性、英美發音、中文解釋與例句
+- 透過 AnkiConnect 匯出到指定牌組與模板
+- 保留查詢紀錄，可重新匯出
+
+## 原始碼
+
+[https://github.com/Rduanchen/anki-card-maker](https://github.com/Rduanchen/anki-card-maker)

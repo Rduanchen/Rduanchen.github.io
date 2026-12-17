@@ -1,0 +1,39 @@
+---
+interface Props {
+  title: string;
+  description?: string;
+  canonical?: string;
+}
+
+const zh = Astro.currentLocale === "zh-tw";
+const fallback = zh
+  ? "陳宥端（Rduan），國立臺北科技大學資訊工程系學生。這裡有我的軟體開發作品、網誌與互動課堂筆記。"
+  : "Rduan (陳宥端, Chen You-Duan), Computer Science student at National Taipei University of Technology: software projects, blog and interactive class notes.";
+const { title, description = fallback, canonical } = Astro.props;
+
+const path = Astro.url.pathname.replace(/\/?$/, "/");
+const url = new URL(canonical ?? path, Astro.site).href;
+const enPath = path.replace(/^\/zh-tw/, "") || "/";
+const alternates = canonical
+  ? []
+  : [
+      ["en", enPath],
+      ["zh-TW", `/zh-tw${enPath}`],
+      ["x-default", enPath],
+    ];
+const image = new URL("/bio/me.jpg", Astro.site).href;
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="author" content="Rduan (陳宥端)" />
+<link rel="canonical" href={url} />
+{alternates.map(([lang, href]) => <link rel="alternate" hreflang={lang} href={new URL(href, Astro.site).href} />)}
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Rduan's Portfolio" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={url} />
+<meta property="og:image" content={image} />
+<meta property="og:locale" content={zh ? "zh_TW" : "en_US"} />
+<meta name="twitter:card" content="summary" />

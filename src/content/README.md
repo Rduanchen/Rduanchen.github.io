@@ -66,22 +66,17 @@ tags: ["前端", "教學"]
 
 ---
 
-## 3. 書本與長篇筆記 (Books)
+## 3. 課堂筆記 (Notes)
 
-書本系統由 Astro Starlight 驅動，擁有自動生成的側邊欄目錄與文章大綱，非常適合撰寫連載文章、技術文檔或系統性筆記。
+筆記首頁是 `src/pages/notes/index.astro`（中英共用），新增筆記時在裡面的 `notes` 陣列加一筆。
+單頁 HTML 筆記放在 `public/notes/<名稱>/index.html`，並引用共用樣式 `/notes/notes-theme.css`。
 
-### 如何新增章節？
-
-1. 所有的筆記請放置於 `src/content/docs/books/` 目錄下。
-2. Starlight 會自動抓取該目錄底下的所有 markdown 檔案，並自動建立左側的導覽列。
-3. 你也可以在裡面建立子資料夾，Starlight 會自動將子資料夾視為一個「章節群組 (Group)」。
-
-### Frontmatter 基本欄位：
-```yaml
 ---
-title: "章節名稱"
-description: "章節簡介"
----
+
+## 4. 互動筆記
+
+`public/notes/computer-network/` 與 `public/notes/data-structure/` 是其他 Astro 專案的建置結果，請不要直接修改。原始專案（`../../ntut-note/<名稱>`）更新後，執行以下指令重新匯入：
+
+```bash
+node scripts/sync-notes.mjs
 ```
-
-Enjoy writing! 🚀

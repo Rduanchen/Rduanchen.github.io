@@ -3,10 +3,12 @@ import { getCollection, render } from 'astro:content';
 import BlogLayout from '../../layouts/BlogLayout.astro';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('blog');
-  const enPosts = posts.filter(post => post.id.endsWith('/en'));
-  return enPosts.map(post => ({
-    params: { slug: post.id.replace('/en', '') },
+  // Posts without an English version fall back to the Chinese one.
+  const all = await getCollection('blog');
+  const enIds = new Set(all.filter(p => p.id.endsWith('/en')).map(p => p.id.replace('/en', '')));
+  const posts = all.filter(p => p.id.endsWith('/en') || (p.id.endsWith('/zh-tw') && !enIds.has(p.id.replace('/zh-tw', ''))));
+  return posts.map(post => ({
+    params: { slug: post.id.replace(/\/(en|zh-tw)$/, '') },
     props: { post },
   }));
 }
@@ -15,7 +17,7 @@ const { post } = Astro.props;
 const { Content } = await render(post);
 ---
 
-<BlogLayout title={`${post.data.title} | Blog`}>
+<BlogLayout title={`${post.data.title} | Blog`} description={post.data.description} canonical={post.id.endsWith('/zh-tw') ? `/zh-tw/blog/${post.id.replace('/zh-tw', '')}/` : undefined}>
   <div class="mx-auto max-w-4xl px-6 py-12">
     <a
       href="/blog"

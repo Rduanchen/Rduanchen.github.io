@@ -1,0 +1,37 @@
+---
+title: "北科上機考系統：桌面端"
+subtitle: "考到一半斷線怎麼辦？"
+description: "一個在斷網、伺服器故障時仍能繼續考試的 Electron 桌面評測程式。"
+pubDate: "2026-12-10"
+tags: ["Electron", "TypeScript", "Vue", "Vitest"]
+---
+
+## 原先的做法
+
+舊系統使用 Tomcat 處理請求，且沒有引入 Request Pool 的概念。學生一多、又同時繳交程式碼時，系統會直接當機。
+
+## 我看到的問題
+
+多人同時送出程式時，等待中的請求會不斷累積；一旦系統停擺，助教得接手，用 USB 裡的自動程式到每台電腦評分。我希望學生即使暫時連不上伺服器，也能透過桌面程式繼續考試、看到初步評分結果。
+
+## 我的做法
+
+- 把初次評測移到 Electron 桌面端，直接在學生電腦上判題。
+- 以 TypeScript 和 Express 開發後端，讓助教能從伺服器複評。
+- 桌面端會保留待送出的作答與成績，重新連線後逐題補送。
+- 用單元測試檢查重連時是否逐題補送，以及再次傳送失敗時資料是否仍在。
+- 保護測資，避免在考試前或考試外被讀取。
+
+![學生端：查看本機評測結果](./student.jpg)
+
+![管理端：助教查看成績看板](./scoreboard.jpg)
+
+## 我的角色
+
+系統開發者，負責評測流程、桌面端與後端的作答同步。
+
+## 相關連結
+
+- 桌面端原始碼：[https://github.com/Rduanchen/NTUT-on-machine-test](https://github.com/Rduanchen/NTUT-on-machine-test)
+- [考試主機](/zh-tw/projects/ntut-exam-host/)
+- [線上作答版](/zh-tw/projects/ntut-exam-online/)

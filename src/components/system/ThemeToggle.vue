@@ -6,7 +6,7 @@ const isDark = ref(false);
 onMounted(() => {
   const theme = localStorage.getItem("theme");
   const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches;
-  isDark.value = theme === "dark" || (!theme && systemTheme);
+  isDark.value = theme === "dark" || (theme !== "light" && systemTheme);
 
   if (isDark.value) document.documentElement.classList.add("dark");
 });

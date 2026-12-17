@@ -1,0 +1,37 @@
+---
+title: "NTUT Lab Exam System: Desktop Client"
+subtitle: "What if the network drops in the middle of an exam?"
+description: "An Electron judging client that keeps the exam running when the network or server is down."
+pubDate: "2026-12-10"
+tags: ["Electron", "TypeScript", "Vue", "Vitest"]
+---
+
+## The old approach
+
+The previous system handled requests with Tomcat and had no request pool. With many students submitting code at once, it simply crashed.
+
+## The problem I saw
+
+Pending requests piled up, and once the system stalled, TAs had to grade machine by machine with an auto-grader on a USB stick. I wanted students to keep working and see a preliminary result even without a server.
+
+## What I built
+
+- Moved the first round of judging into an Electron desktop app running on the student's machine.
+- Wrote the backend in TypeScript and Express so TAs can re-judge on the server.
+- The client keeps unsent answers and scores, then re-sends them one problem at a time after reconnecting.
+- Unit tests check the re-send behaviour, and that data survives a second failed send.
+- Test cases are protected from being read outside the exam.
+
+![Student view with local judging results](./student.jpg)
+
+![TA score board](./scoreboard.jpg)
+
+## My role
+
+Developer, responsible for the judging flow and the answer synchronisation between desktop and backend.
+
+## Links
+
+- Source: [https://github.com/Rduanchen/NTUT-on-machine-test](https://github.com/Rduanchen/NTUT-on-machine-test)
+- [Exam host](/projects/ntut-exam-host/)
+- [Online version](/projects/ntut-exam-online/)

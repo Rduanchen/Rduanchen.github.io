@@ -1,0 +1,101 @@
+---
+import { Image } from "astro:assets";
+import CardSpotlight from "./inspira/CardSpotlight.vue";
+import examShot from "../content/projects/ntut-exam-desktop/student.jpg";
+import bpLogo from "../content/projects/bp-together/logo.png";
+
+const zh = Astro.currentLocale === "zh-tw";
+const prefix = zh ? "/zh-tw" : "";
+
+const sections = [
+  {
+    title: zh ? "精選作品" : "Featured Projects",
+    items: [
+      {
+        href: `${prefix}/projects/ntut-exam-desktop/`,
+        image: examShot,
+        imageClass: "object-cover object-top",
+        title: zh ? "北科上機考系統" : "NTUT Lab Exam System",
+        description: zh
+          ? "斷網、伺服器故障時仍能繼續考試的 Electron 桌面評測系統。"
+          : "An Electron judging system that keeps the exam running when the network or server is down.",
+        tags: ["Electron", "TypeScript", "Vue"],
+      },
+      {
+        href: `${prefix}/projects/bp-together/`,
+        image: bpLogo,
+        imageClass: "object-contain py-4",
+        title: "BP-Together",
+        description: zh
+          ? "替阿嬤設計的血壓紀錄工具，數值異常時主動通知家人。"
+          : "A blood pressure tracker designed for my grandma that alerts the family when readings are off.",
+        tags: ["Vue", "Express", "PostgreSQL"],
+      },
+    ],
+  },
+  {
+    title: zh ? "精選筆記" : "Featured Notes",
+    items: [
+      {
+        href: "/notes/computer-network/",
+        icon: "mdi-lan",
+        title: zh ? "計算機網路互動筆記" : "Computer Networking, Interactive",
+        description: zh
+          ? "用可以一步一步播放的動畫，理解封包、協定與路由。"
+          : "Packets, protocols and routing explained with step-by-step animations (in Chinese).",
+        tags: ["Network"],
+      },
+      {
+        href: "/notes/data-structure/",
+        icon: "mdi-graph-outline",
+        title: zh ? "資料結構互動筆記" : "Data Structures, Interactive",
+        description: zh
+          ? "用動畫模擬遞迴、堆疊佇列、樹與雜湊的運作。"
+          : "Animated recursion, stacks, queues, trees and hashing (in Chinese).",
+        tags: ["Data Structure"],
+      },
+    ],
+  },
+];
+---
+
+{sections.map((section) => (
+  <section class="mt-16">
+    <h2 class="mb-6 text-3xl font-bold text-gray-900 dark:text-white">{section.title}</h2>
+    <ul class="grid list-none gap-6 p-0 md:grid-cols-2">
+      {section.items.map((item) => (
+        <li class="h-full">
+          <a href={item.href} class="block h-full">
+            <CardSpotlight
+              client:load
+              class="h-full p-6 bg-card/95 ring-1 ring-border/70 shadow-xl shadow-black/15 dark:shadow-black/45 backdrop-blur-sm"
+              gradient-color="var(--spotlight-color)"
+              slot-class="w-full"
+            >
+              <div class="flex h-full flex-col gap-4">
+                {"image" in item && item.image && (
+                  <Image
+                    src={item.image}
+                    alt={item.title}
+                    width={640}
+                    class:list={["h-44 w-full rounded-lg bg-zinc-800/5 dark:bg-white/5", item.imageClass]}
+                  />
+                )}
+                {"icon" in item && <i class={`mdi ${item.icon} text-4xl text-sky-600 dark:text-cyan-400`} aria-hidden="true" />}
+                <h3 class="text-xl font-semibold text-gray-900 dark:text-white">{item.title}</h3>
+                <p class="text-gray-700 dark:text-gray-300">{item.description}</p>
+                <div class="mt-auto flex flex-wrap gap-2">
+                  {item.tags.map((tag) => (
+                    <span class="rounded-full border border-zinc-700 bg-zinc-900/90 px-2.5 py-1 text-xs font-medium text-zinc-100 dark:border-zinc-500 dark:bg-zinc-800">
+                      #{tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </CardSpotlight>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+))}

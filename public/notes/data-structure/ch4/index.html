@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="zh-Hant" data-ch="4"><head><meta charset="utf-8"><link rel="icon" type="image/svg+xml" href="/notes/data-structure/favicon.svg"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ch4 鏈結串列｜資料結構筆記</title><script>
+			/* 畫面出現前就套用主題，避免閃爍 */
+			(() => {
+				const mq = matchMedia('(prefers-color-scheme: dark)');
+				const read = () => { try { return localStorage.getItem('theme') || 'system'; } catch { return 'system'; } };
+				let choice = read();
+				const apply = () => {
+					document.documentElement.dataset.theme = choice === 'system' ? (mq.matches ? 'dark' : 'light') : choice;
+					document.querySelectorAll('[data-set-theme]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.setTheme === choice));
+				};
+				apply();
+				mq.addEventListener('change', apply);
+				addEventListener('DOMContentLoaded', () => {
+					apply();
+					document.querySelectorAll('[data-set-theme]').forEach((b) => (b.onclick = () => {
+						choice = b.dataset.setTheme;
+						try { localStorage.setItem('theme', choice); } catch {}
+						apply();
+					}));
+				});
+			})();
+		</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500&family=Noto+Sans+TC:wght@400;700;900&display=swap"><link rel="stylesheet" href="/notes/data-structure/_astro/Layout.C9GPX_DT.css"><meta name="description" content="Ch4 鏈結串列｜資料結構筆記：北科資工課堂筆記，附互動模擬。"><link rel="canonical" href="https://rduan.org/notes/data-structure/ch4/"><script defer src="/notes/site-bar.js"></script></head><body><header class="site-header"><a class="brand" href="/notes/data-structure/" aria-label="回首頁"><img src="/notes/data-structure/favicon.svg" alt="" width="28" height="28"><span>資結筆記</span></a><nav class="chapters" aria-label="章節"><a href="/notes/data-structure/ch1" data-c="1"><b>Ch1</b><em>遞迴</em></a><a href="/notes/data-structure/ch2" data-c="2"><b>Ch2</b><em>分析</em></a><a href="/notes/data-structure/ch3" data-c="3"><b>Ch3</b><em>陣列・堆疊・佇列</em></a><a href="/notes/data-structure/ch4" data-c="4" aria-current="page"><b>Ch4</b><em>鏈結串列</em></a><a href="/notes/data-structure/ch5" data-c="5"><b>Ch5</b><em>樹</em></a><a href="/notes/data-structure/ch6" data-c="6"><b>Ch6</b><em>優先佇列</em></a><a href="/notes/data-structure/ch7" data-c="7"><b>Ch7</b><em>映射・雜湊</em></a></nav><div class="theme" role="group" aria-label="佈景主題"><button type="button" data-set-theme="light" title="亮色" aria-label="亮色模式"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></button><button type="button" data-set-theme="dark" title="暗色" aria-label="暗色模式"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg></button><button type="button" data-set-theme="system" title="跟隨系統" aria-label="跟隨系統設定"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M8 20h8M12 16v4"></path></svg></button></div><div class="progress" aria-hidden="true"></div></header><div class="wrap"><aside class="side"><details open><summary>本章主題<span id="toc-pos"></span></summary><nav id="toc" aria-label="本章主題"></nav></details></aside><main class="notes"><h1>Ch4　鏈結串列</h1><p>節點各自放在記憶體任何地方，靠指標串成順序：大小不用先決定，插入刪除只改指標。</p><section class="topic" id="singly"><h2>1. 單向鏈結串列<small>Set 4</small></h2><p>每個節點存 <b>element</b> 和指向下一個節點的 <b>next</b>。和陣列相比：沒有固定大小、空間與元素個數成正比。</p><div class="sim" data-sim="ch4-sll"></div><p>對應的 Python（講義）：</p><pre class="scroll"><code>class Node:
+    def __init__(self, initdata):
+        self.data = initdata
+        self.next = None
+
+class LinkedList:
+    def __init__(self):
+        self.head = None
+        self.tail = None
+    def insert(self, item):          # 插到頭
+        temp = Node(item)
+        temp.next = self.head
+        if self.tail == None:
+            self.tail = temp
+        self.head = temp</code></pre><div class="scroll"><table><tr><th>操作</th><th>陣列</th><th>單向串列（有 tail）</th></tr><tr><td>取第 k 個</td><td>O(1)</td><td>O(k)</td></tr><tr><td>插入／刪除開頭</td><td>O(n)</td><td>O(1)</td></tr><tr><td>插入尾端</td><td>攤銷 O(1)</td><td>O(1)</td></tr><tr><td>刪除尾端</td><td>O(1)</td><td><b>O(n)</b></td></tr></table></div><div class="exam"><ul><li>先接新節點的 next，再改 head。</li><li>刪尾端沒辦法 O(1)：找不到前一個節點。</li></ul></div></section><section class="topic" id="lstack"><h2>2. 用串列做堆疊<small>Set 4</small></h2><div class="sim" data-sim="ch4-stack"></div><div class="exam"><ul><li>top 放在串列開頭；每個操作 O(1)、空間 O(n)。</li></ul></div></section><section class="topic" id="lqueue"><h2>3. 用串列做佇列<small>Set 4</small></h2><div class="sim" data-sim="ch4-queue"></div><div class="exam"><ul><li>front = head、rear = tail。</li></ul></div></section><section class="topic" id="circular"><h2>4. 環狀鏈結串列<small>Set 4</small></h2><div class="sim" data-sim="ch4-circular"></div></section><section class="topic" id="doubly"><h2>5. 雙向鏈結串列<small>Set 4</small></h2><div class="sim" data-sim="ch4-dll"></div><p>插到開頭就是在 header 後面插入；刪最後一個就是刪 trailer 前面那個節點，所以一套 <code>insertAfter</code> / <code>delete</code> 就涵蓋所有位置。</p><div class="exam"><ul><li>dummy（sentinel）節點：header 的 prev 是 null、trailer 的 next 是 null。</li><li>已知節點位置時，任意插入／刪除都是 O(1)。</li></ul></div></section></main></div><script type="module">var e=document.getElementById(`toc`);if(e){let t=[...document.querySelectorAll(`.topic[id]`)],n=t.map(t=>{let n=t.querySelector(`h2`),[,r,i]=n.firstChild.textContent.trim().match(/^(\d+)\.\s*(.*)$/)??[``,`·`,n.firstChild.textContent],a=document.createElement(`a`);a.href=`#`+t.id;let o=document.createElement(`i`);o.textContent=r;let s=document.createElement(`span`);return s.textContent=i,n.querySelector(`.star`)&&s.insertAdjacentHTML(`beforeend`,`<em title="建議優先準備">★</em>`),a.append(o,s),e.append(a),a}),r=e.closest(`details`),i=matchMedia(`(max-width: 960px)`),a=()=>r.open=!i.matches;a(),i.addEventListener(`change`,a),r.querySelector(`summary`).addEventListener(`click`,e=>!i.matches&&e.preventDefault()),e.addEventListener(`click`,()=>i.matches&&(r.open=!1));let o=document.querySelector(`.progress`),s=document.getElementById(`toc-pos`),c=-1,l=()=>{let r=document.documentElement.scrollHeight-innerHeight;o.style.transform=`scaleX(${r>0?Math.min(1,scrollY/r):0})`;let a=0;if(t.forEach((e,t)=>e.getBoundingClientRect().top<140&&(a=t)),r>0&&scrollY>=r-2&&(a=t.length-1),a===c)return;c=a,n.forEach((e,t)=>{e.classList.toggle(`passed`,t<=a),t===a?e.setAttribute(`aria-current`,`true`):e.removeAttribute(`aria-current`)}),s.textContent=`${a+1} / ${t.length}`;let l=n[a];i.matches||(e.scrollTop=l.offsetTop-e.offsetTop-e.clientHeight/2)};addEventListener(`scroll`,l,{passive:!0}),addEventListener(`resize`,l),l()}</script></body></html><script type="module" src="/notes/data-structure/_astro/ch4.astro_astro_type_script_index_0_lang.BLJQrH_t.js"></script>

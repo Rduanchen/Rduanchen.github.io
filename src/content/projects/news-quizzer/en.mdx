@@ -1,0 +1,30 @@
+---
+title: "AI News Quizzer"
+subtitle: "How much of that article did I actually understand?"
+description: "A desktop app that writes and grades a quiz for the English news article you are reading."
+pubDate: "2025-09-20"
+tags: ["Electron", "Vue", "Vuetify", "OpenAI", "LM Studio"]
+---
+
+![The article next to the generated quiz](./quiz.jpg)
+
+## The old approach
+
+I would pick an English news article, read it top to bottom and move on to the next one.
+
+## The problem I saw
+
+Reading it did not mean I understood it, and the articles I chose rarely came with comprehension questions.
+
+## What I built
+
+An Electron app that uses the OpenAI API or a local model (LM Studio) to write questions from the article and grade them, so a wrong answer sends me back to the paragraph I misread.
+
+- Sources: online news, AI-generated articles by level and topic, or your own text
+- Adjustable question count, style and difficulty
+- Light and dark themes, English and Traditional Chinese UI
+- Windows and macOS
+
+## Source and downloads
+
+[https://github.com/Rduanchen/RduanNewsQuizzer](https://github.com/Rduanchen/RduanNewsQuizzer)

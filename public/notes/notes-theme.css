@@ -1,0 +1,31 @@
+/* 單頁文字版筆記的共用外觀。只調整版面與配色，不更動筆記內容。 */
+:root{--ink:#18181b;--blue:#0369a1;--page:#f1f5f9;--panel:#fff;--line:#e2e8f0;--muted:#64748b;--head:#e0f2fe;color-scheme:light}
+:root[data-theme=dark]{--ink:#e4e4e7;--blue:#38bdf8;--red:#ff7a66;--orange:#fbb040;--page:#09090b;--panel:#151518;--line:#2e2e33;--muted:#a1a1aa;--head:#12293a;color-scheme:dark}
+html body{background:var(--page);color:var(--ink);font-family:"Noto Sans TC",system-ui,-apple-system,"Segoe UI","Microsoft JhengHei",sans-serif}
+body a{color:var(--blue)}
+body button,body select{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;font-family:inherit}
+body .sheet,body .index,body .supp,body .intro,body nav#toc{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px #0000000f}
+body .sheet,body .index{font-size:17px}
+body h1,body h2,body h3,body .supp h2,body .supp h3{font-weight:700}
+body .sheetmeta,body .printnote,body .paper-label{font-family:inherit;color:var(--muted)}
+body .mark.mark{color:#2a0f18;border-radius:6px}
+body .equation,body .diagram svg{font-family:"Kaiti TC",BiauKai,DFKai-SB,NoteCJK,serif}
+body .equation{font-size:19px}
+/* 手繪圖是依淺色紙張配色的，深色模式下也保留淺色底 */
+body .diagram,body .supp svg{background:#fff;color:#400d23;border-radius:12px}
+body .diagram{padding:10px}
+body th,body td{border-bottom-color:var(--line)}
+body th,body th:first-child{background:var(--head);color:var(--ink)}
+body .backtop{background:var(--panel);border-color:var(--line);border-radius:999px}
+/* 資料結構 */
+body>header{background:var(--panel);border-bottom-color:var(--line)}
+body nav b{color:var(--ink)}
+body .intro{font-size:14px}
+body .paper{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 10px 30px #0000001f}
+body .paper.supp{background:var(--panel);border:1px solid var(--line)}
+body .paper-label{background:var(--panel);border-bottom-color:var(--line)}
+body .supp h2 span{background:linear-gradient(transparent 65%,#38bdf855 65%);padding:0 4px}
+body .supp h3 span{color:#2a0f18;border-radius:6px}
+body .supp pre,body .supp .note{color:var(--blue)}
+body .paper.cover{background:#357465}
+@media print{:root,:root[data-theme=dark]{--ink:#18181b;--blue:#0369a1;--page:#fff;--panel:#fff;--head:#e0f2fe}body .sheet,body .index,body .supp{border:0;box-shadow:none}}

@@ -1,0 +1,19 @@
+---
+title: "北科上機考系統：線上作答版"
+subtitle: "不用安裝桌面程式，也能作答與評測"
+description: "搭配考試主機使用的網頁版作答與助教監看介面。"
+pubDate: "2026-10-25"
+tags: ["TypeScript", "Express", "Turborepo", "pnpm"]
+---
+
+這是搭配[考試主機](/zh-tw/projects/ntut-exam-host/)使用的網頁版。題目、學生名單、提交紀錄與評測結果都由主機管理。
+
+## 架構
+
+- 以 pnpm workspace 與 Turborepo 管理的 monorepo：學生前端、助教前端、後端。
+- 學生 API 與助教 API 分開在不同的埠號，降低學生端碰到管理功能的機會。
+- 管理用的 token 只留在後端，瀏覽器端不持有。
+
+## 原始碼
+
+[https://github.com/Rduanchen/ntut-exam-online](https://github.com/Rduanchen/ntut-exam-online)

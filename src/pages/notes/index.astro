@@ -1,0 +1,101 @@
+---
+import ContentLayout from "../../layouts/ContentLayout.astro";
+import CardSpotlight from "../../components/inspira/CardSpotlight.vue";
+import LampEffect from "../../components/inspira/LampEffect.vue";
+
+const zh = Astro.currentLocale === "zh-tw";
+const title = zh ? "課堂筆記" : "Class Notes";
+const description = zh
+  ? "陳宥端（Rduan）在北科資工的課堂筆記：計算機網路與資料結構的互動版、文字版。"
+  : "Rduan's class notes from NTUT Computer Science: computer networking and data structures, in interactive and text editions. Written in Traditional Chinese.";
+
+const notes = [
+  {
+    href: "/notes/computer-network/",
+    icon: "mdi-lan",
+    title: zh ? "計算機網路（互動版）" : "Computer Networking (Interactive)",
+    description: zh
+      ? "六個章節，附可以一步一步播放的動畫模擬與考前題型整理。"
+      : "Six chapters with step-by-step animated simulations and exam drills.",
+    tags: ["Network", zh ? "互動模擬" : "Simulations"],
+  },
+  {
+    href: "/notes/computer-network-text/",
+    icon: "mdi-file-document-outline",
+    title: zh ? "計算機網路（文字版）" : "Computer Networking (Text)",
+    description: zh
+      ? "單頁版本的 CH1–CH3 筆記，適合快速查閱與列印。"
+      : "A single-page edition of chapters 1–3, handy for lookup and printing.",
+    tags: ["Network", zh ? "單頁" : "Single page"],
+  },
+  {
+    href: "/notes/data-structure/",
+    icon: "mdi-graph-outline",
+    title: zh ? "資料結構（互動版）" : "Data Structures (Interactive)",
+    description: zh
+      ? "七個章節，附動畫模擬與考前題型整理：遞迴、分析、堆疊佇列、樹、雜湊。"
+      : "Seven chapters with animated simulations: recursion, analysis, stacks and queues, trees, hashing.",
+    tags: ["Data Structure", zh ? "互動模擬" : "Simulations"],
+  },
+  {
+    href: "/notes/data-structure-text/",
+    icon: "mdi-file-tree-outline",
+    title: zh ? "資料結構（文字版）" : "Data Structures (Text)",
+    description: zh
+      ? "遞迴、時間複雜度、Stack、Queue 等筆記與補充。"
+      : "Recursion, complexity analysis, stacks, queues and supplementary notes.",
+    tags: ["Data Structure", "Algorithm"],
+  },
+];
+---
+
+<ContentLayout title={`${title} | Rduan`} description={description}>
+  <LampEffect client:load class="min-h-screen">
+    <div class="mx-auto w-full max-w-6xl px-4 pb-12 md:px-6 lg:pb-16">
+      <div class="mb-10 flex w-full justify-center">
+        <div class="text-center">
+          <p class="text-lg text-zinc-700 dark:text-zinc-300">
+            {zh ? "上課時整理的筆記" : "Notes taken in class"}
+          </p>
+          <h1 class="text-4xl font-bold tracking-tight text-zinc-900 dark:text-white">{title}</h1>
+        </div>
+      </div>
+      <ul class="mt-10 grid list-none gap-6 p-0 md:grid-cols-2">
+        {notes.map((note) => (
+          <li class="h-full">
+            <a href={note.href} class="block h-full">
+              <CardSpotlight
+                client:load
+                class="h-full p-6 bg-card/95 ring-1 ring-border/70 shadow-xl shadow-black/20 dark:shadow-black/55 backdrop-blur-sm"
+                gradient-color="var(--card-spotlight)"
+              >
+                <div class="flex h-full flex-col gap-4">
+                  <i class={`mdi ${note.icon} text-4xl text-sky-600 dark:text-cyan-400`} aria-hidden="true" />
+                  <h2 class="text-xl font-semibold leading-tight">{note.title}</h2>
+                  <p class="text-sm text-muted-foreground">{note.description}</p>
+                  <div class="mt-auto flex flex-wrap gap-2">
+                    {note.tags.map((tag) => (
+                      <span class="rounded-full border border-zinc-700 bg-zinc-900/90 px-2.5 py-1 text-xs font-medium text-zinc-100 shadow-sm shadow-black/30 dark:border-zinc-500 dark:bg-zinc-800">
+                        #{tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </CardSpotlight>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </LampEffect>
+</ContentLayout>
+
+<style is:global>
+  :root {
+    --card-spotlight: #a5b4fc;
+  }
+
+  .dark {
+    --card-spotlight: #1d4ed8;
+  }
+</style>
