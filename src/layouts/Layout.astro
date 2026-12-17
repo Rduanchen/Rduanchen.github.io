@@ -2,7 +2,7 @@
 import "../styles/global.css";
 import StarsBackground from "../components/inspira/StarsBackground.vue";
 import Navigation from "../components/system/Navigation.vue";
-import VortexBackground from "../components/inspira/VortexBackground.vue";
+import AuroraBackground from "../components/inspira/AuroraBackground.vue";
 import { ClientRouter } from "astro:transitions";
 import Seo from "../components/system/Seo.astro";
 import { ui, defaultLang } from "../i18n/porfolio";
@@ -56,7 +56,9 @@ const t = ui[currentLang as keyof typeof ui] || ui[defaultLang];
     <Navigation client:load currentLang={currentLang} />
     <main class="relative w-full">
       <div class="fixed inset-0 -z-10">
-        <VortexBackground client:idle />
+        <div class="dark:hidden">
+          <AuroraBackground />
+        </div>
         <StarsBackground client:idle />
       </div>
 

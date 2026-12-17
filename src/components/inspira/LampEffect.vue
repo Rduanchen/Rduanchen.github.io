@@ -33,10 +33,10 @@ const delayInSeconds = computed(() => `${props.delay}s`);
         class="animate-conic-gradient bg-gradient-conic absolute inset-auto right-1/2 h-56 w-60 overflow-visible from-cyan-500 via-transparent to-transparent text-white opacity-50 [--conic-position:from_70deg_at_center_top]"
       >
         <div
-          class="absolute bottom-0 left-0 z-20 h-40 w-full bg-white dark:bg-black [mask-image:linear-gradient(to_top,white,transparent)]"
+          class="absolute bottom-0 left-0 z-20 h-40 w-full bg-zinc-50 dark:bg-black [mask-image:linear-gradient(to_top,white,transparent)]"
         />
         <div
-          class="absolute bottom-0 left-0 z-20 h-full w-40 bg-white dark:bg-black [mask-image:linear-gradient(to_right,white,transparent)]"
+          class="absolute bottom-0 left-0 z-20 h-full w-40 bg-zinc-50 dark:bg-black [mask-image:linear-gradient(to_right,white,transparent)]"
         />
       </div>
 
@@ -47,15 +47,15 @@ const delayInSeconds = computed(() => `${props.delay}s`);
         class="animate-conic-gradient bg-gradient-conic absolute inset-auto left-1/2 h-56 w-60 from-transparent via-transparent to-cyan-500 text-white opacity-50 [--conic-position:from_290deg_at_center_top]"
       >
         <div
-          class="absolute right-0 bottom-0 z-20 h-full w-40 bg-white dark:bg-black [mask-image:linear-gradient(to_left,white,transparent)]"
+          class="absolute right-0 bottom-0 z-20 h-full w-40 bg-zinc-50 dark:bg-black [mask-image:linear-gradient(to_left,white,transparent)]"
         />
         <div
-          class="absolute right-0 bottom-0 z-20 h-40 w-full bg-white dark:bg-black [mask-image:linear-gradient(to_top,white,transparent)]"
+          class="absolute right-0 bottom-0 z-20 h-40 w-full bg-zinc-50 dark:bg-black [mask-image:linear-gradient(to_top,white,transparent)]"
         />
       </div>
 
       <div
-        class="absolute top-1/2 h-48 w-full translate-y-12 scale-x-150 bg-white dark:bg-black blur-2xl"
+        class="absolute top-1/2 h-48 w-full translate-y-12 scale-x-150 bg-zinc-50 dark:bg-black blur-2xl"
       />
 
       <div
@@ -76,7 +76,7 @@ const delayInSeconds = computed(() => `${props.delay}s`);
         class="animate-glowing-line absolute inset-auto z-50 h-0.5 w-30 -translate-y-28 bg-sky-400 dark:bg-cyan-400"
       />
       <div
-        class="absolute inset-auto z-40 h-44 w-full translate-y-[-12.5rem] bg-white dark:bg-black"
+        class="absolute inset-auto z-40 h-44 w-full translate-y-[-12.5rem] bg-zinc-50 dark:bg-black"
       />
     </div>
 

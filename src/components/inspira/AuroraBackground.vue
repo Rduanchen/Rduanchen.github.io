@@ -33,7 +33,7 @@ const styles = computed(() => {
 </script>
 
 <template>
-  <main>
+  <div>
     <div
       v-bind="props"
       class="transition-bg relative flex h-[100vh] flex-col items-center justify-center bg-zinc-50 text-slate-950 dark:bg-zinc-900"
@@ -53,6 +53,6 @@ const styles = computed(() => {
       </div>
       <slot />
     </div>
-  </main>
+  </div>
 </template>
 
