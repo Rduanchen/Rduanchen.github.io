@@ -1,0 +1,77 @@
+.home { max-width:1120px; margin:0 auto; padding:40px 20px 64px; }
+.hero h1 { margin:0 0 12px; font:900 clamp(32px,6vw,60px)/1.18 var(--display); letter-spacing:.01em; text-wrap:balance; }
+.lead { max-width:620px; margin:0 0 28px; color:var(--ink2); font-size:17px; }
+
+.journey { position:relative; background:var(--card); border:1px solid var(--rule); border-radius:18px; padding:20px clamp(12px,3vw,28px) 24px; box-shadow:var(--shadow); }
+.steps { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; padding-right:96px; }
+.steps button, #auto { font:600 15px var(--display); cursor:pointer; border:1px solid var(--rule); border-radius:8px; background:var(--node); color:var(--ink2); padding:4px 16px; }
+.steps button:hover, #auto:hover { border-color:var(--blue); color:var(--ink); }
+.steps button[aria-selected="true"] { background:var(--ink); border-color:var(--ink); color:var(--card); }
+#auto { position:absolute; top:20px; right:clamp(12px,3vw,28px); }
+
+/* 路徑：一條雙絞線串起五個節點 */
+.route { position:relative; padding:44px 0 6px; }
+.wire { position:relative; height:8px; margin:0 10%; border-radius:4px; background:repeating-linear-gradient(115deg, var(--blue) 0 9px, color-mix(in srgb, var(--blue) 22%, var(--card)) 9px 17px); }
+.packet { position:absolute; bottom:14px; left:var(--to,0%); translate:-50% 0; padding:2px 10px; border-radius:6px; background:var(--ink); color:var(--card); font:500 12px var(--mono); }
+.packet::after { content:""; position:absolute; left:50%; bottom:-5px; translate:-50% 0; border:5px solid transparent; border-bottom:0; border-top-color:var(--ink); }
+.packet.go { animation:travel 1.4s cubic-bezier(.45,0,.25,1) both; }
+@keyframes travel { from { left:0; } to { left:var(--to); } }
+.route ol { display:grid; grid-template-columns:repeat(5,1fr); margin:-13px 0 0; padding:0; list-style:none; text-align:center; font-size:13px; }
+.route li::before { content:""; display:block; position:relative; width:18px; height:18px; margin:0 auto 6px; border-radius:6px; background:var(--card); border:3px solid var(--ink); }
+
+/* 招牌元素：一層包一層的封裝 */
+.frame { min-height:104px; margin-top:18px; }
+.layer { display:flex; align-items:stretch; gap:8px; padding:6px; border-radius:10px; border:1.5px solid var(--c); background:color-mix(in srgb, var(--c) 11%, var(--card)); animation:wrap .35s ease both; }
+.layer > span { align-self:center; padding:0 8px; font:500 13px var(--mono); color:var(--c); white-space:nowrap; }
+.layer > .layer { flex:1; }
+.layer[data-l="Ethernet"] { --c:var(--orange); }
+.layer[data-l="IP"] { --c:var(--blue); }
+.layer[data-l="UDP"], .layer[data-l="TCP"] { --c:var(--green); }
+.layer[data-l="DHCP"], .layer[data-l="ARP"], .layer[data-l="DNS"], .layer[data-l="HTTP"] { --c:var(--brown); }
+.layer:not(:has(.layer)) > span { flex:1; text-align:center; padding:12px 8px; }
+@keyframes wrap { from { opacity:0; translate:-8px 0; } }
+@media (prefers-reduced-motion: reduce) { .packet.go, .layer { animation:none; } }
+.explain { margin-top:14px; min-height:6.4em; }
+.explain p { margin:0 0 6px; }
+.explain a { font-weight:700; }
+
+.block { margin-top:56px; }
+.block h2 { font:900 28px/1.3 var(--display); margin:0 0 16px; }
+.cables { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
+.cables article { background:var(--card); border:1px solid var(--rule); border-radius:14px; overflow:hidden; }
+.cables article::before { content:""; display:block; height:10px; background:repeating-linear-gradient(115deg, var(--c) 0 12px, color-mix(in srgb, var(--c) 24%, var(--card)) 12px 22px); }
+.cables .head { display:block; padding:14px 18px 12px; text-decoration:none; color:var(--ink); border-bottom:1px solid var(--rule); }
+.cables .head:hover { background:color-mix(in srgb, var(--c) 10%, transparent); }
+.cables .no { display:block; font:700 34px/1 var(--display); color:var(--c); }
+.cables strong { display:block; margin:8px 0 2px; font-size:17px; line-height:1.5; min-height:3em; }
+.cables .sub { font-size:13px; color:var(--ink2); }
+.cables ul { list-style:none; margin:0; padding:8px; }
+.cables li a { display:block; padding:4px 10px; border-radius:7px; text-decoration:none; color:var(--ink); font-size:14px; line-height:1.55; }
+.cables li a:hover { background:color-mix(in srgb, var(--c) 13%, transparent); }
+.cables em { font-style:normal; color:var(--examline); margin-left:5px; }
+
+.drills { display:flex; flex-wrap:wrap; gap:10px; margin:0; padding:0; list-style:none; }
+.drills a { display:flex; align-items:center; gap:10px; padding:8px 16px 8px 8px; border:1px solid var(--rule); border-radius:10px; background:var(--card); color:var(--ink); text-decoration:none; font-weight:700; font-size:14px; }
+.drills a:hover { border-color:var(--c); }
+.drills span { font:700 13px var(--display); padding:1px 7px; border-radius:6px; background:var(--c); color:var(--on-accent); }
+
+.formulas { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:0 32px; margin:0; }
+.formulas div { display:flex; flex-direction:column; padding:10px 0; border-top:1px solid var(--rule); }
+.formulas dt { font-size:13px; color:var(--ink2); }
+.formulas dd { margin:0; font:500 15px/1.7 var(--mono); }
+.foot { margin:48px 0 0; font-size:13px; color:var(--ink2); }
+
+@media (max-width: 880px) { .cables { grid-template-columns:minmax(0,1fr); } .cables strong { min-height:0; } }
+@media (max-width: 560px) {
+  .home { padding:24px 10px 48px; }
+  .steps { padding-right:0; }
+  #auto { position:static; margin-top:8px; }
+  .route ol { font-size:11px; }
+  .layer { gap:3px; padding:4px; }
+  .layer > span { padding:0 2px; font-size:11px; }
+  .formulas { grid-template-columns:minmax(0,1fr); }
+}
+.hero .sim { background:var(--card); box-shadow:var(--shadow); }
+.cables .head strong { min-height:4.5em; }
+@media (max-width:900px) { .cables { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:600px) { .cables { grid-template-columns:minmax(0,1fr); } }

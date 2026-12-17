@@ -75,8 +75,15 @@ tags: ["前端", "教學"]
 
 ## 4. 互動筆記
 
-`public/notes/computer-network/` 與 `public/notes/data-structure/` 是其他 Astro 專案的建置結果，請不要直接修改。原始專案（`../../ntut-note/<名稱>`）更新後，執行以下指令重新匯入：
+互動版筆記直接在這個專案裡撰寫，`<名稱>` 為 `computer-network` 或 `data-structure`：
 
-```bash
-node scripts/sync-notes.mjs
-```
+| 內容 | 位置 |
+| :--- | :--- |
+| 章節頁面（網址 `/notes/<名稱>/ch1/`） | `src/pages/notes/<名稱>/` |
+| 版面與章節列表 | `src/notes/<名稱>/layouts/Layout.astro` |
+| 互動模擬 | `src/notes/<名稱>/scripts/sims/` |
+| 樣式 | `src/notes/<名稱>/styles/` |
+| favicon | `public/notes/<名稱>/` |
+
+站內連結要寫完整路徑，例如 `/notes/computer-network/ch1#delay`。
+新增章節時，同時更新該筆記的 `Layout.astro`（`chapters`）和 `index.astro`。

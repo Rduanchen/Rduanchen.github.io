@@ -1,0 +1,70 @@
+---
+import Layout from '../../../notes/data-structure/layouts/Layout.astro';
+import '../../../notes/data-structure/styles/home.css';
+
+const chapters = [
+	{ n: 1, c: 'purple', title: '導論與遞迴', ask: '函數呼叫自己，電腦怎麼記得回哪裡？', list: [['algorithm', '演算法與虛擬碼'], ['selsort', 'Selection sort'], ['recursion', '遞迴與階乘'], ['reverse', '反轉陣列、尾端遞迴'], ['power', '反覆平方'], ['fib', 'Fibonacci'], ['multiple', '多重遞迴']] },
+	{ n: 2, c: 'teal', title: 'ADT 與分析工具', ask: '不寫程式、不換電腦，怎麼比較快慢？', list: [['adt', 'ADT'], ['functions', '七種函數'], ['counting', '計算基本操作'], ['bigoh', 'O / Ω / Θ'], ['prefix', 'Prefix averages'], ['induction', '歸納法'], ['invariant', 'Loop invariant']] },
+	{ n: 3, c: 'blue', title: '陣列・堆疊・佇列', ask: '限制「從哪裡拿」，能換到什麼？', list: [['array', '高分榜陣列'], ['extendable', '可擴充陣列'], ['stack', 'Stack'], ['paren', '括號配對'], ['queue', '環狀佇列'], ['deque', 'Deque'], ['postfix', '後序求值'], ['infix', '中序轉後序']] },
+	{ n: 4, c: 'green', title: '鏈結串列', ask: '不連續的記憶體，怎麼排出順序？', list: [['singly', '單向串列'], ['lstack', '串列堆疊'], ['lqueue', '串列佇列'], ['circular', '環狀串列'], ['doubly', '雙向串列']] },
+	{ n: 5, c: 'pink', title: '樹', ask: '一次丟掉一半的資料，要什麼結構？', list: [['terms', '名詞'], ['repr', '表示法'], ['depth', '深度與高度'], ['traverse', '走訪'], ['expr', '算式樹'], ['bst', '二元搜尋樹']] },
+	{ n: 6, c: 'orange', title: '優先佇列', ask: '怎麼一直拿到最重要的那個？', list: [['knapsack', '背包問題'], ['list', '串列實作'], ['sort', '兩種排序'], ['heap', 'Heap'], ['build', 'Heapify'], ['heapsort', 'Heap sort']] },
+	{ n: 7, c: 'brown', title: 'Map 與雜湊', ask: '給 key，怎麼幾乎一步就找到？', list: [['adt', 'Map / Dictionary'], ['hashfn', 'Hash function'], ['hash', '碰撞處理'], ['ordered', '二分搜尋'], ['skip', 'Skip list'], ['compare', '比較表']] },
+];
+const drills = [['遞迴追蹤', '/notes/data-structure/ch1#fib', 1], ['證明 Big-Oh', '/notes/data-structure/ch2#bigoh', 2], ['中序轉後序', '/notes/data-structure/ch3#infix', 3], ['環狀佇列索引', '/notes/data-structure/ch3#queue', 3], ['走訪順序練習', '/notes/data-structure/ch5#traverse', 5], ['BST 刪除', '/notes/data-structure/ch5#bst', 5], ['Up / down-heap 練習', '/notes/data-structure/ch6#quiz', 6], ['雜湊探測練習', '/notes/data-structure/ch7#quiz', 7]] as const;
+---
+
+<Layout title="首頁">
+<main class="home">
+	<section class="hero">
+		<h1>資料結構，<br />動手做一遍就懂了</h1>
+		<p class="lead">依課堂投影片整理。每個結構和操作都能一步步播放、倒回、自己輸入資料，虛擬碼會跟著反白。</p>
+		<div class="sim" data-sim="home"></div>
+	</section>
+
+	<section class="block">
+		<h2>七章各回答一個問題</h2>
+		<div class="cables">
+			{chapters.map((c) => (
+				<article style={`--c:var(--${c.c})`}>
+					<a class="head" href={`/notes/data-structure/ch${c.n}`}>
+						<span class="no">Ch{c.n}</span>
+						<strong>{c.ask}</strong>
+						<span class="sub">{c.title}</span>
+					</a>
+					<ul>{c.list.map(([id, name]) => <li><a href={`/notes/data-structure/ch${c.n}#${id}`}>{name}</a></li>)}</ul>
+				</article>
+			))}
+		</div>
+	</section>
+
+	<section class="block">
+		<h2>值得親手做過的題型</h2>
+		<ul class="drills">
+			{drills.map(([name, href, n]) => (
+				<li><a href={href} style={`--c:var(--${chapters[n - 1].c})`}><span>Ch{n}</span>{name}</a></li>
+			))}
+		</ul>
+	</section>
+
+	<section class="block">
+		<h2>時間複雜度速查</h2>
+		<dl class="formulas">
+			<div><dt>Stack / Queue</dt><dd>push、pop、enqueue、dequeue 都是 O(1)</dd></div>
+			<div><dt>可擴充陣列 (doubling)</dt><dd>push 攤銷 O(1)</dd></div>
+			<div><dt>單向串列</dt><dd>頭端插刪 O(1)、刪尾 O(n)、搜尋 O(n)</dd></div>
+			<div><dt>樹走訪</dt><dd>O(n)</dd></div>
+			<div><dt>BST</dt><dd>搜尋、插入、刪除 O(h)；最壞 h = n−1</dd></div>
+			<div><dt>Heap</dt><dd>insert、removeMin O(log n)；min O(1)；heapify O(n)</dd></div>
+			<div><dt>雜湊表</dt><dd>期望 O(1)、最壞 O(n)</dd></div>
+			<div><dt>Skip list</dt><dd>期望 O(log n)、空間 O(n)</dd></div>
+		</dl>
+	</section>
+</main>
+</Layout>
+
+<script>
+	import { mountAll } from '../../../notes/data-structure/scripts/engine.js';
+	import sims from '../../../notes/data-structure/scripts/sims/home.js';
+	mountAll(sims);
+</script>

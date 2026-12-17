@@ -1,0 +1,59 @@
+---
+import Layout from '../../../notes/data-structure/layouts/Layout.astro';
+---
+
+<Layout title="Ch6 優先佇列與 Heap">
+<h1>Ch6　優先佇列與 Heap</h1>
+<p>每個元素有一個 key，永遠先拿最優先的那個。</p>
+
+<section class="topic" id="knapsack">
+<h2>1. 動機：背包問題<small>Set 6</small></h2>
+<p>n 個物品各有價值 pᵢ、重量 wᵢ，背包容量 M。<b>連續背包</b>可以拿一部分（0 ≤ xᵢ ≤ 1）；<b>0-1 背包</b>只能整個拿或不拿（xᵢ ∈ &#123;0,1&#125;）。目標是最大化 Σxᵢpᵢ 且 Σxᵢwᵢ ≤ M。</p>
+<div class="sim" data-sim="ch6-knapsack"></div>
+</section>
+
+<section class="topic" id="adt">
+<h2>2. Priority Queue ADT<small>Set 6</small></h2>
+<p>儲存 <b>(key, element)</b> entry。操作：<code>insert(k, x)</code>、<code>removeMin()</code>、<code>min()</code>、<code>size()</code>、<code>isEmpty()</code>。應用：CPU 排程、急診分級、依資本利得賣股票。</p>
+<p>key 之間需要 <b>total order</b>：reflexive（x ≤ x）、antisymmetric（x ≤ y 且 y ≤ x ⇒ x = y）、transitive（x ≤ y 且 y ≤ z ⇒ x ≤ z）。</p>
+</section>
+
+<section class="topic" id="list">
+<h2>3. 用串列實作<small>Set 6</small></h2>
+<div class="sim" data-sim="ch6-list"></div><div class="scroll"><table><tr><th>實作</th><th>insert</th><th>min / removeMin</th></tr><tr><td>未排序串列</td><td>O(1)</td><td>Θ(n)</td></tr><tr><td>排序串列</td><td>Θ(n)</td><td>O(1)</td></tr><tr><td>Heap</td><td>O(log n)</td><td>min O(1)、removeMin O(log n)</td></tr></table></div>
+</section>
+
+<section class="topic" id="sort">
+<h2>4. Selection sort 與 Insertion sort<small>Set 6</small></h2>
+<div class="sim" data-sim="ch6-sort"></div><div class="exam"><ul><li>用 PQ 排序：n 次 insert + n 次 removeMin，時間由實作決定。</li></ul></div>
+</section>
+
+<section class="topic" id="heap">
+<h2>5. Heap 的插入與刪除<small>Set 6</small></h2>
+<p><b>Complete binary tree</b>：除最後一層外全滿，最後一層靠左排。n 個元素的 heap 高度 h = ⌊log n⌋。用陣列表示：根在索引 1、子節點在 2p 與 2p+1，所以 add / remove 最後節點是 O(1)。</p>
+<div class="sim" data-sim="ch6-heap"></div><div class="exam"><ul><li>insert：放最後 → up-heap。</li><li>removeMin：最後元素搬到根 → down-heap（和<b>較小</b>的孩子換）。</li><li>兩者 O(log n)。</li></ul></div>
+</section>
+
+<section class="topic" id="quiz">
+<h2>6. 動手練習：up-heap / down-heap<small>練習</small></h2>
+<div class="sim" data-sim="ch6-quiz"></div>
+</section>
+
+<section class="topic" id="build">
+<h2>7. 建堆：逐一插入 vs Heapify<small>Set 6</small></h2>
+<p>逐一插入：第 i 層有 2ⁱ 個節點、每個最多上移 i 層，Σ i·2ⁱ = O(n log n)。<br>Heapify：第 i 層每個節點最多下移 h − i 層，Σ 2ⁱ(h − i) = 2^h · Σ j·2⁻ʲ ≤ 2·2^h = O(n)。</p>
+<div class="sim" data-sim="ch6-build"></div>
+</section>
+
+<section class="topic" id="heapsort">
+<h2>8. Heap sort<small>Set 6</small></h2>
+<div class="sim" data-sim="ch6-heapsort"></div><div class="exam"><ul><li>O(n log n)。</li></ul></div>
+</section>
+
+</Layout>
+
+<script>
+	import { mountAll } from '../../../notes/data-structure/scripts/engine.js';
+	import sims from '../../../notes/data-structure/scripts/sims/ch6.js';
+	mountAll(sims);
+</script>

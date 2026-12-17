@@ -1,0 +1,60 @@
+---
+import Layout from '../../../notes/data-structure/layouts/Layout.astro';
+---
+
+<Layout title="Ch4 鏈結串列">
+<h1>Ch4　鏈結串列</h1>
+<p>節點各自放在記憶體任何地方，靠指標串成順序：大小不用先決定，插入刪除只改指標。</p>
+
+<section class="topic" id="singly">
+<h2>1. 單向鏈結串列<small>Set 4</small></h2>
+<p>每個節點存 <b>element</b> 和指向下一個節點的 <b>next</b>。和陣列相比：沒有固定大小、空間與元素個數成正比。</p>
+<div class="sim" data-sim="ch4-sll"></div>
+<p>對應的 Python（講義）：</p>
+<pre class="scroll"><code>class Node:
+    def __init__(self, initdata):
+        self.data = initdata
+        self.next = None
+
+class LinkedList:
+    def __init__(self):
+        self.head = None
+        self.tail = None
+    def insert(self, item):          # 插到頭
+        temp = Node(item)
+        temp.next = self.head
+        if self.tail == None:
+            self.tail = temp
+        self.head = temp</code></pre>
+<div class="scroll"><table><tr><th>操作</th><th>陣列</th><th>單向串列（有 tail）</th></tr><tr><td>取第 k 個</td><td>O(1)</td><td>O(k)</td></tr><tr><td>插入／刪除開頭</td><td>O(n)</td><td>O(1)</td></tr><tr><td>插入尾端</td><td>攤銷 O(1)</td><td>O(1)</td></tr><tr><td>刪除尾端</td><td>O(1)</td><td><b>O(n)</b></td></tr></table></div><div class="exam"><ul><li>先接新節點的 next，再改 head。</li><li>刪尾端沒辦法 O(1)：找不到前一個節點。</li></ul></div>
+</section>
+
+<section class="topic" id="lstack">
+<h2>2. 用串列做堆疊<small>Set 4</small></h2>
+<div class="sim" data-sim="ch4-stack"></div><div class="exam"><ul><li>top 放在串列開頭；每個操作 O(1)、空間 O(n)。</li></ul></div>
+</section>
+
+<section class="topic" id="lqueue">
+<h2>3. 用串列做佇列<small>Set 4</small></h2>
+<div class="sim" data-sim="ch4-queue"></div><div class="exam"><ul><li>front = head、rear = tail。</li></ul></div>
+</section>
+
+<section class="topic" id="circular">
+<h2>4. 環狀鏈結串列<small>Set 4</small></h2>
+<div class="sim" data-sim="ch4-circular"></div>
+</section>
+
+<section class="topic" id="doubly">
+<h2>5. 雙向鏈結串列<small>Set 4</small></h2>
+<div class="sim" data-sim="ch4-dll"></div>
+<p>插到開頭就是在 header 後面插入；刪最後一個就是刪 trailer 前面那個節點，所以一套 <code>insertAfter</code> / <code>delete</code> 就涵蓋所有位置。</p>
+<div class="exam"><ul><li>dummy（sentinel）節點：header 的 prev 是 null、trailer 的 next 是 null。</li><li>已知節點位置時，任意插入／刪除都是 O(1)。</li></ul></div>
+</section>
+
+</Layout>
+
+<script>
+	import { mountAll } from '../../../notes/data-structure/scripts/engine.js';
+	import sims from '../../../notes/data-structure/scripts/sims/ch4.js';
+	mountAll(sims);
+</script>
