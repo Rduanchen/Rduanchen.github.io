@@ -4,8 +4,11 @@ subtitle: "A free blood pressure tracking system with family sharing"
 description: "A blood pressure tracking system that allows you to share data with family and friends, and set up high blood pressure alert notifications."
 pubDate: "2026-02-21"
 image: "./logo.png"
+cover: "./record-zh.png"
 tags: ["Vue", "Express", "PostgreSQL"]
 ---
+
+import ArchFlow from "../../../components/ArchFlow.astro";
 
 import newSample from "./new-sample.png";
 import oldSample from "./old-sample.png";
@@ -125,6 +128,36 @@ This system allows you to manually set a blood pressure warning threshold. When 
 ### 2. Why use Firebase Cloud Messaging?
 
 It allows sending messages even when the web page is not open, and Google makes it free, which is awesome!
+
+# Features
+
+- **Quick logging**: enter systolic, diastolic and pulse on the home screen, or record on behalf of a relative who shared access with you
+- **History**: filter by date range, edit and delete, import and export CSV
+- **Share codes**: a 6-digit code, valid for 10 minutes and usable once, granting viewer or editor access
+- **Abnormal-value alerts**: high and low thresholds for systolic, diastolic and pulse, pushed to you and subscribed relatives
+- **Measurement reminders**: set a time and a daily target and get reminded when you fall short
+- **Bilingual**: Traditional Chinese and English
+
+# System Architecture
+
+<ArchFlow layers={[{"name": "Frontend (SPA / Web Push)", "items": ["Vue 3", "TypeScript", "Pinia", "Vue Router", "vue-i18n", "Service Worker"], "link": "REST API + Firebase ID token"}, {"name": "Backend (Route → Controller → Service)", "items": ["Express 5", "Auth middleware", "Permission checks", "node-cron jobs", "Helmet CSP"], "link": "Prisma ORM"}, {"name": "Data and external services", "items": ["PostgreSQL", "Firebase Auth", "Firebase Cloud Messaging"]}]} />
+
+## Data model
+
+| Table | Purpose |
+| --- | --- |
+| `User` | Users keyed by Firebase UID, created on first sign-in |
+| `BloodPressureRecord` | Each blood pressure and pulse reading |
+| `SharedAccess` | Who can see whose data, with role and notification flag |
+| `ShareCode` | One-time share codes with expiry |
+| `NotificationSetting` | Alert thresholds, reminder time, daily target |
+| `DeviceToken` | Device tokens for push delivery |
+
+## Design decisions
+
+- **Permissions enforced in the service layer**: every read and write checks the sharing relationship between data owner and requester; only editors can write.
+- **One push topic per user**: redeeming a code subscribes the viewer to the owner's topic, so sending an alert needs no recipient lookup; revoking access unsubscribes.
+- **Cryptographic randomness for codes**: generated with `crypto.randomInt`, combined with expiry, single use and scheduled cleanup.
 
 # Technical Details
 

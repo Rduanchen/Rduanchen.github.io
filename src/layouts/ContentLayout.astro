@@ -1,5 +1,7 @@
 ---
 import "../styles/global.css";
+import StarsBackground from "../components/inspira/StarsBackground.vue";
+import VortexBackground from "../components/inspira/VortexBackground.vue";
 import Navigation from "../components/system/Navigation.vue";
 import { ClientRouter } from "astro:transitions";
 import Seo from "../components/system/Seo.astro";
@@ -40,6 +42,11 @@ const currentLang = Astro.currentLocale || defaultLang;
   </head>
   <body>
     <Navigation client:load currentLang={currentLang} />
+    <!-- Negative z, earlier in the DOM than page backgrounds, which are transparent in dark mode. -->
+    <div class="fixed inset-0 -z-10">
+      <VortexBackground client:idle />
+      <StarsBackground client:idle />
+    </div>
     <main class="relative w-full">
       <section class="relative z-10">
         <slot />

@@ -3,8 +3,11 @@ title: "北科上機考系統：桌面端"
 subtitle: "考到一半斷線怎麼辦？"
 description: "一個在斷網、伺服器故障時仍能繼續考試的 Electron 桌面評測程式。"
 pubDate: "2026-12-10"
+cover: "./student.jpg"
 tags: ["Electron", "TypeScript", "Vue", "Vitest"]
 ---
+
+import ArchFlow from "../../../components/ArchFlow.astro";
 
 ## 原先的做法
 
@@ -26,9 +29,29 @@ tags: ["Electron", "TypeScript", "Vue", "Vitest"]
 
 ![管理端：助教查看成績看板](./scoreboard.jpg)
 
+## 功能特色
+
+- **本機評測**：編譯並逐筆執行測資，辨識超時（TLE）、超記憶體（MLE）、輸出過量（OLE），支援中途取消
+- **考前環境自我檢查**：實際跑一次正常、超時、超記憶體的程式，登入前就發現編譯器或限制機制失效
+- **離線模式**：可匯入部署檔，在沒有後端的情況下完成考試
+- **即時同步與通知**：接收監考端公告與考卷更新，斷線自動重連，並以定時輪詢作為後備
+- **隱藏測資與特殊規則計分**、中英雙語介面
+
+## 系統架構
+
+<ArchFlow layers={[{"name": "Renderer（介面）", "items": ["Vue 3", "Vuetify", "作答與結果畫面"], "link": "contextBridge / IPC"}, {"name": "Main Process（Electron）", "items": ["評測引擎", "同步佇列", "加解密服務", "環境檢查", "Zod 設定驗證"], "link": "HTTP＋Socket.IO（應用層加密）"}, {"name": "考試主機", "items": ["Express API", "Socket.IO", "複評"]}]} />
+
+## 技術重點
+
+- **子行程管控**：以 `spawn` 執行考生程式，監看時間、記憶體與輸出量，超限時終止整個行程樹（Windows 與 Unix 分別處理）。
+- **Local-first 同步**：作答與成績先寫在本機佇列，重新連線後逐題補送；後端是最終的資料來源。
+- **加密**：每台裝置一把 AES-256-GCM 金鑰，以 RSA-OAEP 交換；考卷另以獨立金鑰加密。
+- **Electron 安全設定**：`contextIsolation` 開啟、`nodeIntegration` 關閉，介面只能透過 preload 開放的介面呼叫系統功能。
+- **測試**：以 Vitest 撰寫 40 個以上的測試檔。
+
 ## 我的角色
 
-系統開發者，負責評測流程、桌面端與後端的作答同步。
+主要開發者，課堂助教 [@VerechoTJI](https://github.com/VerechoTJI) 參與開發。我負責評測流程、桌面端與後端的作答同步。
 
 ## 相關連結
 

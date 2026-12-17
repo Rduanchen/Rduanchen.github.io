@@ -6,6 +6,8 @@ pubDate: "2026-05-19"
 tags: ["Vue", "Vuetify", "PWA"]
 ---
 
+import ArchFlow from "../../../components/ArchFlow.astro";
+
 A project for a positive psychology course.
 
 ## Features
@@ -14,6 +16,14 @@ A project for a positive psychology course.
 - **Gratitude journal**: three good things today, with a shareable card mock-up
 - **Rewards**: 5 XP per focused minute, 30 XP per entry, with levels and streaks
 - **Privacy**: data stays in your browser's localStorage, with JSON export and import
+
+## Architecture
+
+<ArchFlow layers={[{"name": "UI components", "items": ["Dashboard", "Focus", "Gratitude", "Settings"], "link": "read / write"}, {"name": "Reactive store", "items": ["Vue reactive", "XP and levels", "Streaks"], "link": "persisted by watch"}, {"name": "Browser", "items": ["localStorage", "JSON import and export", "Installable PWA"]}]} />
+
+- Front-end only; data never leaves the user's device.
+- Level formula: `floor(sqrt(XP / 100)) + 1`, so each level costs more XP.
+- A PWA that can be installed to a phone's home screen.
 
 ## Source
 

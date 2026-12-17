@@ -1,10 +1,12 @@
 ---
-title: "NTUT Lab Exam System: Online Version"
+title: "NTUT Exam System: Online Version"
 subtitle: "Take the exam in a browser, no desktop install"
 description: "A web interface for students and TAs that works with the exam host."
 pubDate: "2026-10-25"
 tags: ["TypeScript", "Express", "Turborepo", "pnpm"]
 ---
+
+import ArchFlow from "../../../components/ArchFlow.astro";
 
 The browser version that works with the [exam host](/projects/ntut-exam-host/), which manages problems, rosters, submissions and results.
 
@@ -13,6 +15,21 @@ The browser version that works with the [exam host](/projects/ntut-exam-host/), 
 - A pnpm workspace and Turborepo monorepo: student frontend, TA frontend and backend.
 - Student and TA APIs listen on separate ports to keep admin features away from students.
 - The admin token stays on the backend and never reaches the browser.
+
+## Features
+
+- **Students**: read questions and the PDF paper, drag and drop source files, submit for judging and view results
+- **TAs**: browse and search submitted files, move and archive them, read system logs
+- **Hidden-test redaction**: outputs and expected answers of hidden cases are removed before results are returned
+- **Asynchronous judging**: the host returns a job ID and the page polls for progress instead of holding the connection open
+
+## System architecture
+
+<ArchFlow layers={[{"name": "Frontends (Vue + TypeScript)", "items": ["Student site", "TA dashboard"], "link": "REST API"}, {"name": "Gateway backend (Express)", "items": ["Upload and ZIP packaging", "Concurrency limit", "Result redaction", "Log redaction"], "link": "Admin token (server side only)"}, {"name": "Exam host", "items": ["Exam configuration", "Judge queue", "Scores"]}]} />
+
+## My role
+
+Lead developer, with the course TA [@VerechoTJI](https://github.com/VerechoTJI) contributing.
 
 ## Source
 

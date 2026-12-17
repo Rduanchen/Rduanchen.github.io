@@ -3,8 +3,11 @@ title: "北科上機考系統：考試主機"
 subtitle: "管理考卷、學生、裝置與評測的後端"
 description: "上機考的主機端：Express 後端、Vue 管理介面與 Piston 程式執行引擎。"
 pubDate: "2026-12-10"
+cover: "./scoreboard.jpg"
 tags: ["Express", "Vue", "Sequelize", "Docker", "Piston"]
 ---
+
+import ArchFlow from "../../../components/ArchFlow.astro";
 
 這是[桌面端](/zh-tw/projects/ntut-exam-desktop/)與[線上作答版](/zh-tw/projects/ntut-exam-online/)共用的考試主機。
 
@@ -18,9 +21,33 @@ tags: ["Express", "Vue", "Sequelize", "Docker", "Piston"]
 - **評測**：以 Piston 執行程式碼，搭配佇列與併發上限；考前可檢查執行環境與已安裝的語言。
 - **部署**：Docker Compose 一次啟動完整堆疊。
 
+## 管理功能
+
+- 考卷匯入與設定、學生名單、裝置核准
+- 即時成績看板、提交紀錄與複評
+- 異常行為紀錄與警示、操作日誌
+- 向考生發送公告
+- 考前演練：分階段跑完整流程，提早找出問題
+- 資料庫快照備份
+
+## 系統架構
+
+<ArchFlow layers={[{"name": "客戶端", "items": ["桌面端（Electron）", "線上作答版", "助教管理介面（Vue 3＋Vuetify）"], "link": "REST＋Socket.IO"}, {"name": "後端（Express / TypeScript）", "items": ["考試狀態機", "加密與防重放", "評測佇列", "防弊服務", "特殊規則引擎"], "link": "Sequelize／Piston API"}, {"name": "基礎設施（Docker Compose）", "items": ["SQLite", "Piston 沙箱"]}]} />
+
+## 安全設計
+
+- 桌面端的請求內容以每台裝置各自的 AES-256-GCM 金鑰加密，金鑰以 RSA-OAEP 交換。
+- 每個請求帶時間戳與一次性 nonce，拒絕重送的封包。
+- 考卷金鑰在開考前不下發；備援口令以 PBKDF2-SHA256（600,000 次）衍生包裝金鑰。
+- 後端有超過 100 個測試檔。
+
 ## 一個學到的事
 
 評測負載的失敗不是漸進的，而是斷崖式的。在一台閒置的 12 核機器上實測，併發 20 以內沒有任何誤判，併發 30 時有 23% 的提交被誤判為編譯錯誤。所以我把併發上限做成可設定，並讓超額的請求排隊，而不是全部收下後一起逾時。
+
+## 我的角色
+
+主要開發者，課堂助教 [@VerechoTJI](https://github.com/VerechoTJI) 參與開發。
 
 ## 原始碼
 

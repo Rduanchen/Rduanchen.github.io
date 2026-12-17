@@ -3,8 +3,11 @@ title: "Anki Card Maker"
 subtitle: "把查過的單字直接做成複習卡"
 description: "自動查詢 Cambridge 字典並匯出到 Anki 的桌面工具。"
 pubDate: "2026-07-19"
+cover: "./app.jpg"
 tags: ["Electron", "TypeScript", "Vue", "AnkiConnect"]
 ---
+
+import ArchFlow from "../../../components/ArchFlow.astro";
 
 ![查詢單字後的製卡介面](./app.jpg)
 
@@ -22,6 +25,23 @@ tags: ["Electron", "TypeScript", "Vue", "AnkiConnect"]
 - 擷取詞性、英美發音、中文解釋與例句
 - 透過 AnkiConnect 匯出到指定牌組與模板
 - 保留查詢紀錄，可重新匯出
+
+## 更多功能
+
+- 單字資料夾：分類收藏查過的字
+- 發音音檔一併存進 Anki，卡片可直接播放
+- 查不到的字會標示出來並阻止送出
+- 深色／淺色主題、繁中與英文介面
+
+## 系統架構
+
+<ArchFlow layers={[{"name": "Renderer", "items": ["Vue 3", "Naive UI", "Composables", "vue-i18n"], "link": "型別化的 preload API / IPC"}, {"name": "Main Process（Controller → Service）", "items": ["字典爬蟲與解析", "資料夾與單字管理", "Anki 匯出"], "link": "HTTP／SQL"}, {"name": "資料來源", "items": ["Cambridge Dictionary", "SQLite", "AnkiConnect"]}]} />
+
+## 技術重點
+
+- **爬蟲解耦**：CSS 選擇器、解析與過濾分開成獨立模組，網站改版時只需調整選擇器。
+- **關聯式資料設計**：單字與資料夾是多對多關係，以外鍵串聯刪除維持一致性。
+- 以 TypeScript 與 Vitest 開發。
 
 ## 原始碼
 

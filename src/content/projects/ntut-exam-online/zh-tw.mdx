@@ -6,6 +6,8 @@ pubDate: "2026-10-25"
 tags: ["TypeScript", "Express", "Turborepo", "pnpm"]
 ---
 
+import ArchFlow from "../../../components/ArchFlow.astro";
+
 這是搭配[考試主機](/zh-tw/projects/ntut-exam-host/)使用的網頁版。題目、學生名單、提交紀錄與評測結果都由主機管理。
 
 ## 架構
@@ -13,6 +15,21 @@ tags: ["TypeScript", "Express", "Turborepo", "pnpm"]
 - 以 pnpm workspace 與 Turborepo 管理的 monorepo：學生前端、助教前端、後端。
 - 學生 API 與助教 API 分開在不同的埠號，降低學生端碰到管理功能的機會。
 - 管理用的 token 只留在後端，瀏覽器端不持有。
+
+## 功能特色
+
+- **學生端**：瀏覽題目與 PDF 考卷、拖放上傳程式、送出評測並查看結果
+- **助教端**：查看與搜尋提交檔案、搬移歸檔、查看系統日誌
+- **隱藏測資遮蔽**：回傳結果前，先移除隱藏測資的輸出與預期答案
+- **非同步評測**：主機受理後回傳工作編號，網頁再查詢進度，避免長時間佔住連線
+
+## 系統架構
+
+<ArchFlow layers={[{"name": "前端（Vue＋TypeScript）", "items": ["學生作答網站", "助教儀表板"], "link": "REST API"}, {"name": "中介後端（Express）", "items": ["檔案上傳與 ZIP 打包", "併發限制", "結果遮蔽", "日誌遮罩"], "link": "管理 token（僅存於伺服器）"}, {"name": "考試主機", "items": ["考卷設定", "評測佇列", "成績"]}]} />
+
+## 我的角色
+
+主要開發者，課堂助教 [@VerechoTJI](https://github.com/VerechoTJI) 參與開發。
 
 ## 原始碼
 

@@ -1,10 +1,13 @@
 ---
-title: "NTUT Lab Exam System: Exam Host"
+title: "NTUT Exam System: Exam Host"
 subtitle: "Backend for papers, students, devices and judging"
 description: "The host side of the lab exam: an Express backend, a Vue admin UI and the Piston code execution engine."
 pubDate: "2026-12-10"
+cover: "./scoreboard.jpg"
 tags: ["Express", "Vue", "Sequelize", "Docker", "Piston"]
 ---
+
+import ArchFlow from "../../../components/ArchFlow.astro";
 
 The host shared by the [desktop client](/projects/ntut-exam-desktop/) and the [online version](/projects/ntut-exam-online/).
 
@@ -18,9 +21,33 @@ The host shared by the [desktop client](/projects/ntut-exam-desktop/) and the [o
 - **Judging**: code runs on Piston behind a queue with a concurrency limit; runtimes can be health-checked before an exam.
 - **Deployment**: the whole stack starts with Docker Compose.
 
+## Admin features
+
+- Exam paper import and configuration, student roster, device approval
+- Live scoreboard, submission history and re-judging
+- Violation records and alerts, action logs
+- Broadcasting announcements to students
+- Rehearsal runs that walk the whole flow in stages to catch problems early
+- Database snapshot backups
+
+## System architecture
+
+<ArchFlow layers={[{"name": "Clients", "items": ["Desktop app (Electron)", "Web client", "TA dashboard (Vue 3 + Vuetify)"], "link": "REST + Socket.IO"}, {"name": "Backend (Express / TypeScript)", "items": ["Exam state machine", "Encryption and replay protection", "Judge queue", "Anti-cheat service", "Special-rule engine"], "link": "Sequelize / Piston API"}, {"name": "Infrastructure (Docker Compose)", "items": ["SQLite", "Piston sandbox"]}]} />
+
+## Security design
+
+- Desktop request bodies are encrypted with a per-device AES-256-GCM key exchanged via RSA-OAEP.
+- Every request carries a timestamp and one-time nonce, so replayed packets are rejected.
+- The exam key is withheld until the exam starts; the fallback passphrase derives a wrapping key with PBKDF2-SHA256 (600,000 iterations).
+- The backend has more than 100 test files.
+
 ## A lesson learned
 
 Judging load does not degrade gracefully, it falls off a cliff. On an idle 12-core machine there were no wrong verdicts up to 20 concurrent jobs, but at 30, 23% of submissions were reported as compile errors. So the limit is configurable and excess requests queue instead of all timing out together.
+
+## My role
+
+Lead developer, with the course TA [@VerechoTJI](https://github.com/VerechoTJI) contributing.
 
 ## Source
 

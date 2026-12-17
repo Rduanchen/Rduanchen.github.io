@@ -3,8 +3,11 @@ title: "海聲總務系統"
 subtitle: "器材現在能借嗎？"
 description: "十二年級專題：整合器材借用與耗材紀錄的校內系統。"
 pubDate: "2022-12-10"
+cover: "./home.jpg"
 tags: ["Web", "Ragic"]
 ---
+
+import ArchFlow from "../../../components/ArchFlow.astro";
 
 ![總務系統首頁](./home.jpg)
 
@@ -19,6 +22,10 @@ tags: ["Web", "Ragic"]
 ## 我的做法
 
 串接網頁和 Ragic 資料庫，把器材借用狀態與耗材進出紀錄納入系統。這是我第一次根據別人的工作流程，決定系統該記哪些資料。
+
+## 系統架構
+
+<ArchFlow layers={[{"name": "使用者", "items": ["學生：查器材能不能借", "老師：查庫存與借用單"], "link": "網頁操作"}, {"name": "網頁前端", "items": ["器材借用", "耗材紀錄"], "link": "串接"}, {"name": "資料庫", "items": ["Ragic"]}]} />
 
 ## 原始碼
 

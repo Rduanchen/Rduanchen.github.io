@@ -1,4 +1,5 @@
 ---
+import ScrewText from "../components/inspira/ScrewText.vue";
 import Layout from "../layouts/Layout.astro";
 import EncryptedText from "../components/inspira/EncryptedText.vue";
 import RainbowButton from "../components/inspira/RainbowButton.vue";
@@ -44,13 +45,13 @@ const gradientColorVar = "var(--spotlight-color)";
           class="order-2 md:order-1 flex flex-col items-center md:items-start text-center md:text-left space-y-6"
         >
           <h1
-            class="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white"
+            class="title-aurora text-4xl md:text-5xl font-bold text-gray-900 dark:text-white"
           >
             <EncryptedText
               client:only="vue"
               text={t["hero.greeting"]}
               encryptedClass="text-neutral-500"
-              revealedClass="dark:text-white text-black"
+              revealedClass=""
               revealDelayMs={revealDelayMs}>
               <span slot="fallback">{t["hero.greeting"]}</span>
             </EncryptedText>
@@ -122,12 +123,11 @@ const gradientColorVar = "var(--spotlight-color)";
         <!-- Card 1: Education -->
         <CardSpotlight
           client:load
+          tilt={false}
           class="p-6 h-full flex flex-col bg-card/95 ring-1 ring-border/70 shadow-xl shadow-black/15 dark:shadow-black/45 backdrop-blur-sm"
           gradient-color={gradientColorVar}
         >
-          <h2 class="text-2xl font-semibold text-gray-800 dark:text-white mb-4">
-            {t["card.education"]}
-          </h2>
+          <ScrewText client:visible as="h2" label={t["card.education"]} class="text-2xl font-semibold text-gray-800 dark:text-white mb-4" />
           <ul
             class="text-gray-700 dark:text-gray-300 list-disc list-inside space-y-2 flex-grow"
           >
@@ -139,12 +139,11 @@ const gradientColorVar = "var(--spotlight-color)";
         <!-- Card 2: Skills -->
         <CardSpotlight
           client:load
+          tilt={false}
           class="p-6 h-full flex flex-col bg-card/95 ring-1 ring-border/70 shadow-xl shadow-black/15 dark:shadow-black/45 backdrop-blur-sm"
           gradient-color={gradientColorVar}
         >
-          <h2 class="text-2xl font-semibold text-gray-800 dark:text-white mb-4">
-            {t["card.skills"]}
-          </h2>
+          <ScrewText client:visible as="h2" label={t["card.skills"]} class="text-2xl font-semibold text-gray-800 dark:text-white mb-4" />
           <ul
             class="text-gray-700 dark:text-gray-300 list-disc list-inside space-y-2 flex-grow"
           >
@@ -161,12 +160,11 @@ const gradientColorVar = "var(--spotlight-color)";
         <!-- Card 3: Experience -->
         <CardSpotlight
           client:load
+          tilt={false}
           class="p-6 h-full flex flex-col bg-card/95 ring-1 ring-border/70 shadow-xl shadow-black/15 dark:shadow-black/45 backdrop-blur-sm"
           gradient-color={gradientColorVar}
         >
-          <h2 class="text-2xl font-semibold text-gray-800 dark:text-white mb-4">
-            {t["card.experience"]}
-          </h2>
+          <ScrewText client:visible as="h2" label={t["card.experience"]} class="text-2xl font-semibold text-gray-800 dark:text-white mb-4" />
           <ul
             class="text-gray-700 dark:text-gray-300 list-disc list-inside space-y-2 flex-grow"
           >

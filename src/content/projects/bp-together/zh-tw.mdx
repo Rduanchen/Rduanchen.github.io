@@ -4,8 +4,11 @@ subtitle: "一個免費、可分享數據給親友的血紀錄系統"
 description: "這是一個血壓紀錄系統，可以分享資料給親友，也可以設定血壓警告通知。"
 pubDate: "2026-02-21"
 image: "./logo.png"
+cover: "./record-zh.png"
 tags: ["Vue", "Express", "PostgreSQL"]
 ---
+
+import ArchFlow from "../../../components/ArchFlow.astro";
 
 import newSample from "./new-sample.png";
 import oldSample from "./old-sample.png";
@@ -135,6 +138,36 @@ import sample2 from "./sample2.jpg";
 
 一開始的時候，原本是想要自己實作訊息推送的功能，但後來發現這個功能的實作相當複雜，特別是要考慮到不同平台的相容性問題，再經過搜集資料以及爬文之後，發現 firebase 提供了相當完善的訊息推送服務，並且可以免費使用，因此決定使用 Firebase Cloud Messaging 來實作訊息推送的功能，這樣不僅可以節省開發時間，還可以確保訊息推送的穩定性和可靠性。
 就算網頁沒有開啟，也可以發送訊息，同時Google讓它是免費的，超讚!
+
+# 功能特色
+
+- **快速紀錄**：首頁直接輸入收縮壓、舒張壓、脈搏；也可以替分享給你的家人代為記錄
+- **歷史紀錄**：依日期區間篩選、編輯與刪除，支援 CSV 匯入與匯出
+- **分享碼**：產生 6 位數分享碼給親友，10 分鐘內有效、只能使用一次，可指定「檢視者」或「編輯者」
+- **異常警示**：收縮壓、舒張壓、脈搏各有過高與過低門檻，超標時推播給本人與訂閱的親友
+- **量測提醒**：設定提醒時間與每日目標次數，未達標時自動提醒
+- **中英雙語**：介面支援繁體中文與英文
+
+# 系統架構
+
+<ArchFlow layers={[{"name": "前端（SPA / Web Push）", "items": ["Vue 3", "TypeScript", "Pinia", "Vue Router", "vue-i18n", "Service Worker"], "link": "REST API＋Firebase ID Token"}, {"name": "後端（分層：Route → Controller → Service）", "items": ["Express 5", "身分驗證中介層", "權限檢查", "node-cron 排程", "Helmet CSP"], "link": "Prisma ORM"}, {"name": "資料與外部服務", "items": ["PostgreSQL", "Firebase Auth", "Firebase Cloud Messaging"]}]} />
+
+## 資料模型
+
+| 資料表 | 用途 |
+| --- | --- |
+| `User` | 以 Firebase UID 對應的使用者，首次登入時自動建立 |
+| `BloodPressureRecord` | 每一筆血壓與脈搏紀錄 |
+| `SharedAccess` | 誰可以看誰的資料、角色、是否接收通知 |
+| `ShareCode` | 一次性分享碼與到期時間 |
+| `NotificationSetting` | 警示門檻、提醒時間、每日目標 |
+| `DeviceToken` | 推播用的裝置代碼 |
+
+## 幾個設計決定
+
+- **權限在服務層檢查**：每個讀寫動作都比對「資料擁有者」與「請求者」的分享關係，只有編輯者能寫入。
+- **一人一個推播 Topic**：親友兌換分享碼後訂閱對方的 Topic，發送通知時不用逐一查詢收件人；取消分享就退訂。
+- **分享碼用密碼學亂數**：以 `crypto.randomInt` 產生，配合到期、單次使用與排程清除。
 
 # 技術細節
 

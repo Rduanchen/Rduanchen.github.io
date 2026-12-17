@@ -10,6 +10,8 @@ const projectsCollection = defineCollection({
       description: z.string(),
       pubDate: z.coerce.date(),
       image: image().optional(),
+      // Thumbnail shown on the projects list only.
+      cover: image().optional(),
       tags: z.array(z.string()),
     }),
 });

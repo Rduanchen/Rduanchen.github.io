@@ -3,8 +3,11 @@ title: "特教樂學園"
 subtitle: "讓老師自己更新教材的特教網頁遊戲"
 description: "在 PTWA 從前端實習生做到專案經理，帶領四人開發團隊。"
 pubDate: "2024-06-01"
+cover: "./home.jpg"
 tags: ["Vue", "JSON", "Notion"]
 ---
+
+import ArchFlow from "../../../components/ArchFlow.astro";
 
 ![選擇年級的首頁](./home.jpg)
 
@@ -23,6 +26,10 @@ tags: ["Vue", "JSON", "Notion"]
 擔任專案經理後，我用 Notion 安排分工，把新功能帶回班上試用，再和老師確認按鈕大小、框線要怎麼調整。
 
 ![數學「錢的換算」遊戲](./game.jpg)
+
+## 內容與程式分離
+
+<ArchFlow layers={[{"name": "老師維護", "items": ["題目", "參數設定"], "link": "JSON 檔"}, {"name": "遊戲元件（Vue）", "items": ["可重用的畫面元素", "遊戲玩法邏輯"], "link": "建置為靜態網站"}, {"name": "學生使用", "items": ["依年級選擇遊戲"]}]} />
 
 ## 連結
 

@@ -1,0 +1,25 @@
+---
+// Layered architecture diagram used inside project MDX pages (top layer first).
+interface Props {
+  layers: { name: string; items: string[]; link?: string }[];
+}
+const { layers } = Astro.props;
+---
+
+<div class="not-prose my-6 flex flex-col items-stretch">
+  {layers.map((layer, i) => (
+    <>
+      <div class="rounded-xl border border-border bg-slate-50 p-4 dark:bg-zinc-800/60">
+        <p class="mb-2 text-sm font-semibold text-sky-700 dark:text-sky-300">{layer.name}</p>
+        <ul class="flex list-none flex-wrap gap-2 p-0">
+          {layer.items.map((item) => (
+            <li class="rounded-md border border-border bg-white px-2.5 py-1 text-sm dark:bg-zinc-900">{item}</li>
+          ))}
+        </ul>
+      </div>
+      {i < layers.length - 1 && (
+        <p class="py-1.5 text-center text-xs text-muted-foreground">↓ {layer.link}</p>
+      )}
+    </>
+  ))}
+</div>

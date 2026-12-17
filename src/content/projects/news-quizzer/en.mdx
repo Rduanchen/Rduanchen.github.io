@@ -3,8 +3,11 @@ title: "AI News Quizzer"
 subtitle: "How much of that article did I actually understand?"
 description: "A desktop app that writes and grades a quiz for the English news article you are reading."
 pubDate: "2025-09-20"
+cover: "./quiz.jpg"
 tags: ["Electron", "Vue", "Vuetify", "OpenAI", "LM Studio"]
 ---
+
+import ArchFlow from "../../../components/ArchFlow.astro";
 
 ![The article next to the generated quiz](./quiz.jpg)
 
@@ -24,6 +27,17 @@ An Electron app that uses the OpenAI API or a local model (LM Studio) to write q
 - Adjustable question count, style and difficulty
 - Light and dark themes, English and Traditional Chinese UI
 - Windows and macOS
+
+## System architecture
+
+<ArchFlow layers={[{"name": "Renderer", "items": ["Vue 3", "Vuetify", "Pinia", "vue-i18n", "Quiz and grading views"], "link": "IPC (unified reply format and status codes)"}, {"name": "Main process", "items": ["News source manager", "Question manager", "Prompt templates", "Settings store"], "link": "Scraper / LLM SDKs"}, {"name": "External services", "items": ["BBC News", "OpenAI API", "Local model via LM Studio"]}]} />
+
+## Engineering highlights
+
+- **Pluggable news sources**: an abstract class defines how to fetch headlines and article text, so a new source is one plugin.
+- **Two LLM providers**: switch between OpenAI and a local LM Studio model; keys and model names are verified before saving.
+- **Handling unreliable model output**: the reply must parse as a JSON array, otherwise it is retried.
+- **Release**: packaged by GitHub Actions with auto-update via `electron-updater`.
 
 ## Source and downloads
 

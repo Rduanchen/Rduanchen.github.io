@@ -1,4 +1,6 @@
 ---
+import ScrewText from "../../../components/inspira/ScrewText.vue";
+import CardSpotlight from "../../../components/inspira/CardSpotlight.vue";
 import BlogLayout from "../../../layouts/BlogLayout.astro";
 import { getCollection } from "astro:content";
 
@@ -13,7 +15,7 @@ const allTags = [...new Set(posts.map(post => post.data.tags || []).flat())];
   <div class="mx-auto max-w-4xl px-6 py-12">
     <header class="mb-8">
       <p class="text-sm uppercase tracking-wide text-muted-foreground">Writing</p>
-      <h1 class="text-4xl font-bold tracking-tight">我的網誌</h1>
+      <ScrewText client:visible as="h1" label="我的網誌" class="text-4xl font-bold tracking-tight" />
     </header>
 
     <!-- Pagefind Search Box -->
@@ -44,9 +46,10 @@ const allTags = [...new Set(posts.map(post => post.data.tags || []).flat())];
     <div class="space-y-6" id="blog-posts">
       {posts.map(post => (
         <article
-          class="blog-post rounded-xl border border-border/70 bg-card/90 p-6 shadow-lg shadow-slate-300/30 backdrop-blur transition-colors hover:border-border dark:shadow-black/35"
+          class="blog-post"
           data-tags={(post.data.tags || []).join(',')}
         >
+          <CardSpotlight client:load class="p-6 bg-card/90 shadow-lg shadow-slate-300/30 backdrop-blur dark:shadow-black/35" slot-class="w-full" gradient-color="var(--card-spotlight)" gradient-opacity={0.35}>
           <h2 class="mb-2 text-2xl font-semibold">
             <a href={`/zh-tw/blog/${post.id.replace('/zh-tw', '')}`} class="transition-colors hover:text-primary">
               {post.data.title}
@@ -65,6 +68,7 @@ const allTags = [...new Set(posts.map(post => post.data.tags || []).flat())];
               </div>
             )}
           </div>
+          </CardSpotlight>
         </article>
       ))}
       <div id="no-posts" class="hidden py-8 text-center text-muted-foreground">找不到符合此標籤的文章。</div>
@@ -154,3 +158,8 @@ const allTags = [...new Set(posts.map(post => post.data.tags || []).flat())];
     });
   </script>
 </BlogLayout>
+
+<style is:global>
+  :root { --card-spotlight: #a5b4fc; }
+  .dark { --card-spotlight: #1d4ed8; }
+</style>

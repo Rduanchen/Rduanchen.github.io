@@ -1,4 +1,5 @@
 ---
+import ScrewText from "../../components/inspira/ScrewText.vue";
 import ContentLayout from "../../layouts/ContentLayout.astro";
 import CardSpotlight from "../../components/inspira/CardSpotlight.vue";
 import LampEffect from "../../components/inspira/LampEffect.vue";
@@ -51,22 +52,22 @@ const notes = [
 
 <ContentLayout title={`${title} | Rduan`} description={description}>
   <LampEffect client:load class="min-h-screen">
-    <div class="mx-auto w-full max-w-6xl px-4 pb-12 md:px-6 lg:pb-16">
-      <div class="mb-10 flex w-full justify-center">
-        <div class="text-center">
+    <div class="mx-auto w-full max-w-6xl px-4 pb-12 md:px-6 lg:pb-24">
+      <div class="mb-16 flex w-full justify-center">
+        <div class="space-y-4 text-center">
+          <ScrewText client:visible as="h1" label="Class Note (課堂筆記)" class="text-4xl font-bold tracking-tight text-zinc-900 dark:text-white md:text-5xl mx-auto justify-center" />
           <p class="text-lg text-zinc-700 dark:text-zinc-300">
             {zh ? "上課時整理的筆記" : "Notes taken in class"}
           </p>
-          <h1 class="text-4xl font-bold tracking-tight text-zinc-900 dark:text-white">{title}</h1>
         </div>
       </div>
-      <ul class="mt-10 grid list-none gap-6 p-0 md:grid-cols-2">
+      <ul class="grid list-none gap-8 p-0 md:grid-cols-2">
         {notes.map((note) => (
           <li class="h-full">
             <a href={note.href} class="block h-full">
               <CardSpotlight
                 client:load
-                class="h-full p-6 bg-card/95 ring-1 ring-border/70 shadow-xl shadow-black/20 dark:shadow-black/55 backdrop-blur-sm"
+                class="h-full p-8 bg-card/95 ring-1 ring-border/70 shadow-xl shadow-black/20 dark:shadow-black/55 backdrop-blur-sm"
                 gradient-color="var(--card-spotlight)"
               >
                 <div class="flex h-full flex-col gap-4">

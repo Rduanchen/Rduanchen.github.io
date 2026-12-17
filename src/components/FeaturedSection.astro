@@ -1,4 +1,5 @@
 ---
+import ScrewText from "./inspira/ScrewText.vue";
 import { Image } from "astro:assets";
 import CardSpotlight from "./inspira/CardSpotlight.vue";
 import examShot from "../content/projects/ntut-exam-desktop/student.jpg";
@@ -15,7 +16,7 @@ const sections = [
         href: `${prefix}/projects/ntut-exam-desktop/`,
         image: examShot,
         imageClass: "object-cover object-top",
-        title: zh ? "北科上機考系統" : "NTUT Lab Exam System",
+        title: zh ? "北科上機考系統" : "NTUT Exam System",
         description: zh
           ? "斷網、伺服器故障時仍能繼續考試的 Electron 桌面評測系統。"
           : "An Electron judging system that keeps the exam running when the network or server is down.",
@@ -61,7 +62,7 @@ const sections = [
 
 {sections.map((section) => (
   <section class="mt-16">
-    <h2 class="mb-6 text-3xl font-bold text-gray-900 dark:text-white">{section.title}</h2>
+    <ScrewText client:visible as="h2" label={section.title} class="mb-6 text-3xl font-bold text-gray-900 dark:text-white" />
     <ul class="grid list-none gap-6 p-0 md:grid-cols-2">
       {section.items.map((item) => (
         <li class="h-full">

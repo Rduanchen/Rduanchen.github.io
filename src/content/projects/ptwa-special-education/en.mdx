@@ -3,8 +3,11 @@ title: "PTWA Special Education Games"
 subtitle: "Web games teachers can update themselves"
 description: "From frontend intern to project manager at PTWA, leading a team of four."
 pubDate: "2024-06-01"
+cover: "./home.jpg"
 tags: ["Vue", "JSON", "Notion"]
 ---
+
+import ArchFlow from "../../../components/ArchFlow.astro";
 
 ![Grade selection home page](./home.jpg)
 
@@ -23,6 +26,10 @@ Reusable Vue.js components, with questions and parameters in JSON files so teach
 As project manager I planned work in Notion, took new features into the classroom and tuned details such as button size and borders with the teachers.
 
 ![A money conversion maths game](./game.jpg)
+
+## Separating content from code
+
+<ArchFlow layers={[{"name": "Teachers maintain", "items": ["Questions", "Parameters"], "link": "JSON files"}, {"name": "Game components (Vue)", "items": ["Reusable UI elements", "Game logic"], "link": "built as a static site"}, {"name": "Students use", "items": ["Games chosen by grade"]}]} />
 
 ## Links
 

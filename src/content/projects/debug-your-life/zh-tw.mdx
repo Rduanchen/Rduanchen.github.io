@@ -6,6 +6,8 @@ pubDate: "2026-05-19"
 tags: ["Vue", "Vuetify", "PWA"]
 ---
 
+import ArchFlow from "../../../components/ArchFlow.astro";
+
 114-2 正向心理學課程的專案。
 
 ## 功能
@@ -14,6 +16,14 @@ tags: ["Vue", "Vuetify", "PWA"]
 - **感恩紀錄**：記下今天的三件好事，可模擬輸出分享卡片
 - **成就系統**：專注 1 分鐘 = 5 XP、一篇日記 = 30 XP，含等級與連續天數
 - **隱私**：資料只存在自己瀏覽器的 localStorage，可匯出與匯入 JSON
+
+## 技術架構
+
+<ArchFlow layers={[{"name": "介面元件", "items": ["Dashboard", "Focus", "Gratitude", "Settings"], "link": "讀寫"}, {"name": "響應式 Store", "items": ["Vue reactive", "經驗值與等級", "連續天數"], "link": "watch 自動持久化"}, {"name": "瀏覽器", "items": ["localStorage", "JSON 匯入匯出", "PWA 安裝"]}]} />
+
+- 純前端、無後端，資料不離開使用者裝置。
+- 等級公式：`floor(sqrt(XP / 100)) + 1`，越高等需要越多經驗值。
+- 可安裝到手機主畫面的 PWA。
 
 ## 原始碼
 

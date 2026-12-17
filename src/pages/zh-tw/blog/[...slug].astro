@@ -26,7 +26,7 @@ const { Content } = await render(post);
 
     <article class="rounded-2xl border border-border/70 bg-card/90 p-5 shadow-2xl shadow-slate-300/35 backdrop-blur dark:shadow-black/45 md:p-8">
       <header class="mb-10 border-b border-border pb-6">
-        <h1 class="mb-4 text-3xl font-bold tracking-tight md:text-4xl">{post.data.title}</h1>
+        <h1 class="title-aurora mb-4 text-3xl font-bold tracking-tight md:text-4xl">{post.data.title}</h1>
         <div class="flex flex-wrap items-center gap-4 text-muted-foreground">
           <time datetime={post.data.pubDate.toISOString()}>
             {post.data.pubDate.toLocaleDateString()}

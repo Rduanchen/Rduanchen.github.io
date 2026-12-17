@@ -1,10 +1,13 @@
 ---
-title: "NTUT Lab Exam System: Desktop Client"
+title: "NTUT Exam System: Desktop Client"
 subtitle: "What if the network drops in the middle of an exam?"
 description: "An Electron judging client that keeps the exam running when the network or server is down."
 pubDate: "2026-12-10"
+cover: "./student.jpg"
 tags: ["Electron", "TypeScript", "Vue", "Vitest"]
 ---
+
+import ArchFlow from "../../../components/ArchFlow.astro";
 
 ## The old approach
 
@@ -26,9 +29,29 @@ Pending requests piled up, and once the system stalled, TAs had to grade machine
 
 ![TA score board](./scoreboard.jpg)
 
+## Features
+
+- **Local judging**: compiles and runs each test case, detects time (TLE), memory (MLE) and output (OLE) limit violations, and supports cancellation
+- **Pre-exam environment check**: actually runs normal, time-exceeding and memory-exceeding programs so a broken compiler or limiter is found before login
+- **Offline mode**: an importable deployment file lets an exam proceed without a backend
+- **Sync and notifications**: receives announcements and paper updates, reconnects automatically and falls back to polling
+- **Hidden tests and special-rule scoring**, bilingual interface
+
+## System architecture
+
+<ArchFlow layers={[{"name": "Renderer (UI)", "items": ["Vue 3", "Vuetify", "Exam and result views"], "link": "contextBridge / IPC"}, {"name": "Main process (Electron)", "items": ["Judge engine", "Sync queue", "Crypto service", "Environment check", "Zod validation"], "link": "HTTP + Socket.IO (application-layer encryption)"}, {"name": "Exam host", "items": ["Express API", "Socket.IO", "Re-judging"]}]} />
+
+## Engineering highlights
+
+- **Child process control**: student programs run via `spawn` with time, memory and output monitoring; the whole process tree is killed on violation (handled separately for Windows and Unix).
+- **Local-first sync**: submissions and scores are queued locally and re-sent one by one after reconnecting; the backend stays the source of truth.
+- **Encryption**: a per-device AES-256-GCM key exchanged with RSA-OAEP; the exam paper is encrypted with a separate key.
+- **Electron hardening**: `contextIsolation` on and `nodeIntegration` off, so the UI reaches the system only through the preload API.
+- **Testing**: more than 40 Vitest test files.
+
 ## My role
 
-Developer, responsible for the judging flow and the answer synchronisation between desktop and backend.
+Lead developer, with the course TA [@VerechoTJI](https://github.com/VerechoTJI) contributing. I was responsible for the judging flow and the answer synchronisation between desktop and backend.
 
 ## Links
 

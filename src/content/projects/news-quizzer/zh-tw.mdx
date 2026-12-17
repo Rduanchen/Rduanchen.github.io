@@ -3,8 +3,11 @@ title: "AI News Quizzer"
 subtitle: "一篇英文新聞，我究竟讀懂了多少？"
 description: "依照正在閱讀的英文新聞自動出題並批改的桌面程式。"
 pubDate: "2025-09-20"
+cover: "./quiz.jpg"
 tags: ["Electron", "Vue", "Vuetify", "OpenAI", "LM Studio"]
 ---
+
+import ArchFlow from "../../../components/ArchFlow.astro";
 
 ![新聞內容與依文章產生的題目並列](./quiz.jpg)
 
@@ -24,6 +27,17 @@ tags: ["Electron", "Vue", "Vuetify", "OpenAI", "LM Studio"]
 - 可調整題數、題型與難度
 - 亮色／暗色主題、中英雙語介面
 - 支援 Windows 與 macOS
+
+## 系統架構
+
+<ArchFlow layers={[{"name": "Renderer", "items": ["Vue 3", "Vuetify", "Pinia", "vue-i18n", "測驗與批改畫面"], "link": "IPC（統一回應格式與狀態碼）"}, {"name": "Main Process", "items": ["新聞來源管理", "出題管理", "Prompt 模板", "設定儲存"], "link": "爬蟲／LLM SDK"}, {"name": "外部服務", "items": ["BBC 新聞", "OpenAI API", "LM Studio 本機模型"]}]} />
+
+## 技術重點
+
+- **可插拔的新聞來源**：以抽象類別定義取得標題與內文的介面，新增來源只要實作一個外掛。
+- **雙 LLM 供應端**：雲端 OpenAI 與本機 LM Studio 可切換；儲存設定前先驗證金鑰與模型名稱。
+- **處理模型輸出不穩定**：回傳內容必須能解析成 JSON 陣列，否則自動重試。
+- **發佈**：GitHub Actions 打包，`electron-updater` 自動更新。
 
 ## 原始碼與下載
 

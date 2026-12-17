@@ -3,8 +3,11 @@ title: "Anki Card Maker"
 subtitle: "Turn looked-up words straight into review cards"
 description: "A desktop tool that looks words up in the Cambridge Dictionary and exports them to Anki."
 pubDate: "2026-07-19"
+cover: "./app.jpg"
 tags: ["Electron", "TypeScript", "Vue", "AnkiConnect"]
 ---
+
+import ArchFlow from "../../../components/ArchFlow.astro";
 
 ![Card making view after a lookup](./app.jpg)
 
@@ -22,6 +25,23 @@ Deciding which words are worth learning is my job; copying fields is not.
 - Extracts part of speech, UK and US pronunciation, Chinese definitions and examples
 - Exports to a chosen deck and note type through AnkiConnect
 - Keeps a history for re-export
+
+## More features
+
+- Word folders to organise looked-up words
+- Pronunciation audio is stored in Anki so cards can play it
+- Unknown words are flagged and blocked from submission
+- Dark and light themes, Traditional Chinese and English
+
+## System architecture
+
+<ArchFlow layers={[{"name": "Renderer", "items": ["Vue 3", "Naive UI", "Composables", "vue-i18n"], "link": "Typed preload API / IPC"}, {"name": "Main process (Controller → Service)", "items": ["Dictionary scraper and parser", "Folder and word management", "Anki export"], "link": "HTTP / SQL"}, {"name": "Data sources", "items": ["Cambridge Dictionary", "SQLite", "AnkiConnect"]}]} />
+
+## Engineering highlights
+
+- **Decoupled scraping**: selectors, parsing and filtering live in separate modules, so a site redesign only touches the selectors.
+- **Relational design**: words and folders are many-to-many, with cascading foreign keys keeping them consistent.
+- Built with TypeScript and Vitest.
 
 ## Source
 
