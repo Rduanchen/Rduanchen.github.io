@@ -338,45 +338,106 @@ const ctrlDp = {
 };
 
 /* 1-bit / 2-bit branch prediction */
-const bp = {
-  w: 900, h: 330, minW: 760,
-  controls: [{ key: 'kind', label: '預測器', type: 'select', options: [['1', '1-bit'], ['2', '2-bit']] }],
-  build({ kind }) {
-    const two = kind === '2';
-    const seq = [1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0];
-    const SW = ['強不跳 00', '弱不跳 01', '弱跳 10', '強跳 11'];
-    const pred1 = (s) => s;
-    let st = two ? 1 : 0, miss = 0;
-    const draw1 = (s, label, hist) => {
-      let g = '';
-      const states = two ? SW : ['預測不跳 0', '預測跳 1'];
-      states.forEach((n, i) => {
-        const x = two ? 90 + i * 200 : 250 + i * 300, y = 70;
-        g += `<rect x="${x - 70}" y="${y}" width="140" height="50" rx="10" style="fill:${i === s ? 'color-mix(in srgb, #e0a800 28%, var(--node))' : 'var(--node)'};stroke:${i === s ? C.amber : 'var(--line)'};stroke-width:${i === s ? 3.5 : 1.5}"/>` + T(x, y + 30, n, { bold: true, size: 14 });
-        g += T(x, y + 70, (two ? i >= 2 : i === 1) ? '預測：跳' : '預測：不跳', { size: 11, cls: 'sub' });
+
+/* 1-bit predictor：trace 一段巢狀迴圈 */
+const mkBp = (two) => ({
+  w: 1000, h: 400, minW: 860,
+  build() {
+    const NAMES = ['強烈不跳', '弱不跳', '弱跳', '強烈跳'];
+    const lab = (v) => (two ? v.toString(2).padStart(2, '0') : String(v));
+    const predOf = (v) => (two ? v >= 2 : !!v);
+    const next = (v, out) => (two ? Math.max(0, Math.min(3, v + (out ? 1 : -1))) : (out ? 1 : 0));
+    const KIND = two ? '2-bit' : '1-bit';
+    const CODE = [
+      ['0x00', '      addi $s0, $zero, 0', '# i = 0'],
+      ['0x04', 'outer: addi $s1, $zero, 0', '# j = 0'],
+      ['0x08', 'inner: lw   $t0, 0($a0)', '# 讀 a[i][j]'],
+      ['0x0C', '      add  $s2, $s2, $t0', '# sum += a[i][j]'],
+      ['0x10', '      addi $a0, $a0, 4', '# 指向下一個元素'],
+      ['0x14', '      addi $s1, $s1, 1', '# j++'],
+      ['0x18', '      bne  $s1, $t9, inner', '# 分支 B；$t9 = 4'],
+      ['0x1C', '      addi $s0, $s0, 1', '# i++'],
+      ['0x20', '      bne  $s0, $t8, outer', '# 分支 C；$t8 = 3'],
+    ];
+    const WHY = ['i = 0', 'j = 0', '讀 a[i][j]', 'sum += a[i][j]', '指向下一個元素', 'j++', '', 'i++', ''];
+    const ex = [];
+    {
+      let i = 0, j = 0, pc = 0;
+      while (pc < 9) {
+        if (pc === 0) i = 0; else if (pc === 1) j = 0; else if (pc === 5) j++; else if (pc === 7) i++;
+        if (pc === 6) { const out = j !== 4; ex.push({ line: 6, i, j, br: 'B', out }); pc = out ? 2 : 7; continue; }
+        if (pc === 8) { const out = i !== 3; ex.push({ line: 8, i, j, br: 'C', out }); pc = out ? 1 : 9; continue; }
+        ex.push({ line: pc, i, j, why: WHY[pc] });
+        pc++;
+      }
+    }
+    const bit = { B: 0, C: 0 };
+    const rows = [];
+    const mono = 'font-family:var(--mono)';
+    const view = (cur, title, bits = bit) => {
+      let g = T(20, 24, title, { anchor: 'start', bold: true, size: 14 });
+      g += `<text x="20" y="48" style="font-size:12px;font-weight:700;fill:var(--ink2)">程式碼</text>`;
+      CODE.forEach((c, k) => {
+        const y = 62 + k * 27, on = cur && cur.line === k;
+        g += `<rect x="14" y="${y}" width="490" height="24" rx="5" style="fill:${on ? 'color-mix(in srgb, #e0a800 26%, var(--node))' : 'var(--node)'};stroke:${on ? C.amber : 'var(--line)'};stroke-width:${on ? 2.5 : 1}"/>`;
+        g += `<text x="20" y="${y + 17}" style="${mono};font-size:11.5px;fill:var(--ink2)">${c[0]}</text>`;
+        g += `<text xml:space="preserve" x="62" y="${y + 17}" style="${mono};font-size:12px;font-weight:${on ? 700 : 400};fill:var(--ink)">${c[1]}</text>`;
+        g += `<text x="300" y="${y + 17}" style="${mono};font-size:11px;fill:var(--ink2)">${c[2]}</text>`;
       });
-      g += T(450, 30, label, { size: 14, bold: true });
-      g += T(30, 175, '分支結果：', { anchor: 'start', bold: true, size: 13 });
-      hist.forEach((h, i) => { g += `<rect x="${130 + i * 54}" y="158" width="48" height="26" rx="5" style="fill:${h.ok ? C.green : C.red};opacity:.85"/>` + T(130 + i * 54 + 24, 176, `${h.out ? 'T' : 'N'} ${h.ok ? '✓' : '✗'}`, { size: 12, bold: true, color: '#fff' }); });
-      g += T(30, 225, `猜錯次數：${hist.filter((h) => !h.ok).length} / ${hist.length}`, { anchor: 'start', bold: true, size: 15, color: hist.filter((h) => !h.ok).length ? C.red : C.green });
+      g += T(20, 322, cur ? `目前暫存器：$s0 (i) = ${cur.i}，$s1 (j) = ${cur.j}` : '目前暫存器：尚未開始', { anchor: 'start', bold: true, size: 13 });
+      g += `<text x="520" y="48" style="font-size:12px;font-weight:700;fill:var(--ink2)">Branch History Table（每個分支 ${two ? '2 bit' : '1 bit'}）</text>`;
+      ['B', 'C'].forEach((b, k) => {
+        const y = 62 + k * 84, on = cur && cur.br === b;
+        g += `<rect x="520" y="${y}" width="230" height="74" rx="8" style="fill:var(--node);stroke:${on ? C.amber : 'var(--line)'};stroke-width:${on ? 3 : 1.5}"/>`;
+        g += T(536, y + 26, `${b === 'B' ? 'bne … inner' : 'bne … outer'}`, { anchor: 'start', bold: true, size: 12, cls: 'sub' });
+        g += T(536, y + 48, `分支 ${b}（0x${b === 'B' ? '18' : '20'}）`, { anchor: 'start', bold: true, size: 13 });
+        g += `<rect x="660" y="${y + 8}" width="40" height="30" rx="6" style="fill:${predOf(bits[b]) ? C.green : C.red};opacity:.9"/>` + T(680, y + 29, lab(bits[b]), { bold: true, size: 17, color: '#fff' });
+        g += T(724, y + (two ? 22 : 28), two ? NAMES[bits[b]] : (predOf(bits[b]) ? '預測跳' : '預測不跳'), { size: 11, cls: 'sub' });
+        if (two) g += T(724, y + 38, predOf(bits[b]) ? '預測跳' : '預測不跳', { size: 11, bold: true, cls: 'sub' });
+        if (on) g += T(635, y + 64, `實際 ${cur.out ? '跳 (T)' : '不跳 (N)'} → 更新為 ${lab(next(bits[cur.br], cur.out))}`, { size: 11, bold: true, color: cur.ok ? C.green : C.red });
+      });
+      (two ? ['00 強烈不跳 ⇄ 01 弱不跳', '10 弱跳 ⇄ 11 強烈跳', '跳 +1、不跳 −1，到頂／底停住', '最高位 bit ＝ 預測'] : ['1 ＝ 上次有跳；0 ＝ 上次沒跳', '預測「這次跟上次一樣」', '猜錯就翻轉 bit']).forEach((t, k) => { g += T(520, 240 + k * 17, t, { anchor: 'start', size: 11.5, cls: 'sub' }); });
+      const miss = rows.filter((r) => !r.ok).length;
+      g += T(520, 322, `猜錯：${miss} / ${rows.length}`, { anchor: 'start', bold: true, size: 15, color: miss ? C.red : C.green });
+      g += T(520, 342, `（分支 B：${rows.filter((r) => r.br === 'B' && !r.ok).length} 次錯；分支 C：${rows.filter((r) => r.br === 'C' && !r.ok).length} 次錯）`, { anchor: 'start', size: 12, cls: 'sub' });
+      /* trace 表 */
+      const X = 785;
+      g += `<text x="${X}" y="48" style="font-size:12px;font-weight:700;fill:var(--ink2)">Trace</text>`;
+      ['#', '分支', '預測', '實際', '結果', two ? '狀態' : 'bit'].forEach((h2, k) => { g += T(X + [8, 34, 72, 110, 148, 184][k], 66, h2, { size: 11, bold: true, cls: 'sub' }); });
+      rows.forEach((r, k) => {
+        const y = 72 + k * 19.5;
+        g += `<rect x="${X - 4}" y="${y}" width="204" height="18" rx="3" style="fill:${r.ok ? 'color-mix(in srgb, #1d9a6c 14%, var(--node))' : 'color-mix(in srgb, #d64545 20%, var(--node))'}"/>`;
+        [[8, k + 1], [34, r.br], [72, r.pred ? 'T' : 'N'], [110, r.out ? 'T' : 'N'], [148, r.ok ? '✓' : '✗'], [184, `${lab(r.before)}→${lab(r.after)}`]].forEach(([dx, t]) => { g += T(X + dx, y + 13, String(t), { size: 11.5, bold: true, color: dx === 148 ? (r.ok ? C.green : C.red) : undefined }); });
+      });
       return g;
     };
-    const hist = [];
-    const steps = [{ h: 260, extra: draw1(st, `${two ? '2-bit' : '1-bit'} 預測器（初始：預測不跳）`, hist), note: `<b>內層迴圈的分支</b>：連續 <b>跳 (T) 3 次，然後不跳 (N) 一次</b>跳出迴圈，這個外層迴圈再重複 3 次。${two ? '<b>2-bit 預測器</b>：要連續猜錯<b>兩次</b>才會改變預測方向（強 → 弱 → 反向）。' : '<b>1-bit 預測器</b>：只記「上一次有沒有跳」，下一次就預測一樣。'}按「下一步」逐次看。`, tables: [] }];
-    seq.forEach((out, k) => {
-      const predTaken = two ? st >= 2 : st === 1;
-      const ok = predTaken === !!out;
-      if (!ok) miss++;
-      hist.push({ out, ok });
-      const before = st;
-      st = two ? Math.max(0, Math.min(3, st + (out ? 1 : -1))) : out;
-      steps.push({ h: 260, extra: draw1(st, `第 ${k + 1} 次分支：結果 ${out ? '跳 (T)' : '不跳 (N)'}，預測 ${predTaken ? '跳' : '不跳'} → ${ok ? '猜對' : '猜錯'}`, hist),
-        note: `<b>第 ${k + 1} 次</b>：預測器狀態 <code>${two ? SW[before] : before}</code> → 預測<b>${predTaken ? '跳' : '不跳'}</b>；實際 <b>${out ? '跳' : '不跳'}</b> → <b>${ok ? '猜對' : '猜錯'}</b>。新狀態 <code>${two ? SW[st] : st}</code>。${!out && !two ? '<br>1-bit 的缺點：迴圈結束那次猜錯後，<b>下一輪迴圈第一次又會猜錯</b>（一個迴圈錯兩次）。' : ''}${!out && two ? '<br>2-bit：迴圈結束那次猜錯只讓狀態從「強跳」退到「弱跳」，下一輪第一次<b>仍然預測跳</b>，所以一個迴圈只錯一次。' : ''}`, tables: k === 11 ? [table('12 次分支的結果', ['預測器', '猜錯次數'], [['1-bit', '6（每個迴圈錯 2 次，第一輪除外）'], ['2-bit', '4（每個迴圈出口錯 1 次，加上起頭）']], [two ? 1 : 0])] : [] });
+    const steps = [{ h: 385, extra: view(null, `${KIND} predictor：trace 一段巢狀迴圈`), note: `<b>程式</b>：MIPS 巢狀迴圈，外層 $s0 (i) 跑 3 次、內層 $s1 (j) 跑 4 次（$t9 = 4、$t8 = 3）。共 3 × 4 = 12 次分支 B（<code>bne $s1, $t9, inner</code>），每個內層迴圈結束後再做 1 次分支 C（<code>bne $s0, $t8, outer</code>）。每個分支在 BHT 有自己的 ${two ? '2 bit 狀態，<b>初始都是 00（強烈不跳）</b>' : '1 bit，<b>初始都是 0（預測不跳）</b>'}。每按一次「下一步」執行<b>一條指令</b>（可用「自動播放」）；只有遇到 <code>bne</code> 才會查 BHT、預測並更新${two ? '狀態' : ' bit'}。` }];
+    let nb = 0;
+    ex.forEach((s, k) => {
+      const label = CODE[s.line][1].trim();
+      if (!s.br) {
+        steps.push({ h: 385, extra: view(s, `第 ${k + 1} 條指令：${label}`, { ...bit }),
+          note: `<b>第 ${k + 1} 條指令</b>：<code>${label}</code>（${s.why}）。不是分支，BHT 不會動。` });
+        return;
+      }
+      nb++;
+      const snap = { ...bit }, pred = predOf(bit[s.br]), ok = pred === s.out, before = bit[s.br];
+      bit[s.br] = next(bit[s.br], s.out);
+      rows.push({ ...s, pred, ok, before, after: bit[s.br] });
+      const why = s.br === 'B' && s.j === 4 ? '<b>內層最後一次</b>：$s1 = $t9，bne 不跳，離開迴圈' : s.br === 'B' && s.j === 1 ? (s.i === 0 ? '第一次進內層' : '<b>下一輪外層重新進入內層</b>：$s1 又從 1 開始') : s.br === 'B' ? '內層迴圈中' : '外層迴圈';
+      steps.push({ h: 385, extra: view(s, `第 ${k + 1} 條指令：${label}（第 ${nb} 次分支）→ ${ok ? '猜對' : '猜錯'}`, snap),
+        note: `<b>第 ${k + 1} 條指令是分支 ${s.br}</b>（第 ${nb} 次分支；${why}）：BHT 的${two ? '狀態' : ' bit'} = <code>${lab(before)}</code>${two ? '（' + NAMES[before] + '）' : ''} → 預測<b>${pred ? '跳' : '不跳'}</b>；實際 <b>${s.out ? '跳 (T)' : '不跳 (N)'}</b> → <b>${ok ? '猜對' : '猜錯'}</b>。${two ? '狀態' : 'bit'} <code>${lab(before)}</code> → <code>${lab(bit[s.br])}</code>${two ? (bit[s.br] === before ? '（已到上／下限，不變）' : s.out ? '（跳：+1）' : '（不跳：−1）') : (ok ? '（沒變）' : '（翻轉）')}。` });
     });
-    void pred1;
+    const bm = rows.filter((r) => r.br === 'B' && !r.ok).length;
+    const per = [0, 1, 2].map((i) => rows.filter((r) => r.br === 'B' && r.i === i && !r.ok).length);
+    const concl = two
+      ? `<b>結論</b>：分支 B 共 12 次，猜錯 <b>${bm}</b> 次（三個內層迴圈各錯 ${per.join('、')} 次）。第一輪是 warm-up：狀態從 00 爬到 11 要連續猜錯幾次；<b>之後每個內層迴圈只錯 1 次</b>（離開迴圈那次）。離開時狀態只從 11 降到 10，仍然預測跳，所以<b>下一輪一進內層就猜對</b>。1-bit 每個內層迴圈錯 2 次，2-bit 只錯 1 次。`
+      : `<b>結論</b>：分支 B 共 12 次，猜錯 <b>${bm}</b> 次，<b>每個內層迴圈都錯 2 次</b>：進入迴圈的第一次（bit 還是上次離開時的 0，預測不跳卻跳）、離開迴圈的那一次（bit 是 1，預測跳卻不跳）。<b>一個 bit 不夠</b>：離開迴圈那一次的「不跳」把 bit 洗掉了，下一輪一開始就又猜錯。`;
+    steps.push({ h: 385, extra: view(null, '結論').replace(/目前暫存器：[^<]*/, ''), note: concl });
     return { steps };
   },
-};
+});
+const bp1 = mkBp(false), bp2 = mkBp(true);
 
-export default { 'hz-struct': struct, 'hz-types': types, 'hz-raw5': raw5, 'hz-stall': stall, 'hz-stall-dp': stallDp, 'hz-fwd-t': fwdT, 'hz-fwd-dp': fwdDp, 'hz-detect': detect, 'hz-loaduse': loaduse, 'hz-combined': combined, 'hz-ctrl-t': ctrlT, 'hz-ctrl-dp': ctrlDp, 'hz-bp': bp };
+export default { 'hz-struct': struct, 'hz-types': types, 'hz-raw5': raw5, 'hz-stall': stall, 'hz-stall-dp': stallDp, 'hz-fwd-t': fwdT, 'hz-fwd-dp': fwdDp, 'hz-detect': detect, 'hz-loaduse': loaduse, 'hz-combined': combined, 'hz-ctrl-t': ctrlT, 'hz-ctrl-dp': ctrlDp, 'hz-bp1': bp1, 'hz-bp2': bp2 };
 export { draw, STAGE, RW };

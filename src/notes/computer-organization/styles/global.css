@@ -254,3 +254,28 @@ svg .click { cursor:pointer; }
 .hp .hitl { fill:none; stroke:transparent; stroke-width:18; }
 .hp .ring { fill:color-mix(in srgb, var(--ctrl) 16%, transparent); stroke:var(--ctrl); stroke-width:2.2; transition:fill .12s; }
 .hp:hover .ring, .hp:focus-visible .ring { fill:color-mix(in srgb, var(--ctrl) 38%, transparent); stroke-width:3.4; }
+
+/* ---------- 考試題型（按鈕 + 對話框）---------- */
+.exam-open { float:right; margin:-1px 0 4px 12px; padding:3px 14px; font:700 13px var(--body); color:var(--on-accent,#fff); background:var(--examline); border:0; border-radius:999px; cursor:pointer; }
+.exam-open:hover { filter:brightness(1.12); }
+.exam-open-row { margin:10px 0 0; text-align:right; }
+.exam-open-row .exam-open { float:none; margin:0; }
+.exam-dialog { width:min(1020px,95vw); max-height:90vh; padding:0; border:1px solid var(--rule); border-radius:14px; background:var(--card); color:var(--ink); box-shadow:0 24px 80px -20px #000b; overflow:hidden; }
+.exam-dialog[open] { display:flex; flex-direction:column; }
+.exam-dialog::backdrop { background:#0009; backdrop-filter:blur(2px); }
+.exam-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 18px; background:var(--exam); border-bottom:1px solid color-mix(in srgb, var(--examline) 40%, transparent); font:700 16px var(--display); color:var(--examline); }
+.exam-close { border:0; background:transparent; color:var(--ink2); font:700 18px/1 var(--body); cursor:pointer; padding:4px 8px; border-radius:6px; }
+.exam-close:hover { background:var(--node); color:var(--ink); }
+.exam-body { overflow:auto; padding:4px 24px 24px; }
+.eq { margin-top:20px; padding-top:16px; border-top:2px solid var(--rule); }
+.eq:first-child { margin-top:12px; border-top:0; padding-top:0; }
+.eq-title { font:700 18px/1.4 var(--display); }
+.eq-title small { font:500 12px var(--mono); color:var(--ink2); margin-left:8px; }
+.eq-q { margin:8px 0 12px; padding:10px 16px; background:var(--node); border-left:4px solid var(--examline); border-radius:0 8px 8px 0; }
+.eq-q p, .eq-sol p { margin:6px 0; }
+.eq-q ul, .eq-sol ul { margin:6px 0; padding-left:22px; }
+.eq-sol { padding:2px 0 0 16px; border-left:4px solid var(--good); }
+.eq-label { font:700 14px var(--display); color:var(--good); }
+.eq-code { background:var(--node); border-radius:8px; padding:10px 14px; overflow-x:auto; font:12.5px/1.55 var(--mono); margin:8px 0; }
+.eq-code code { background:none; padding:0; font-size:inherit; }
+.exam-body table td.c { text-align:left; }

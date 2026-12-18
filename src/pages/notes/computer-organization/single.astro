@@ -1,4 +1,5 @@
 ---
+import Stage1Exams from '../../../notes/computer-organization/exams/Stage1Exams.astro';
 import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 ---
 
@@ -51,7 +52,7 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 <li><b>immediate</b>：lw/sw 的位址偏移量、beq 的分支偏移量（以「指令數」計）</li>
 <li><b>lw 的目的暫存器是 rt</b>，R-type 的目的暫存器是 rd —— 這就是之後要有 <b>RegDst MUX</b> 的原因</li>
 </ul>
-<div class="exam"><ul><li>會把 <code>add $t0,$t1,$t2</code> 與 <code>lw $t0,1200($t1)</code> 手算成欄位值與 32-bit 機器碼。</li></ul></div>
+<div class="exam"><button type="button" class="exam-open" data-exam-open="ex-s1-isa">查看考試題型</button><ul><li>會把 <code>add $t0,$t1,$t2</code> 與 <code>lw $t0,1200($t1)</code> 手算成欄位值與 32-bit 機器碼。</li></ul></div>
 
 <h3 id="rtl">1.3 每個指令要做的事（暫存器存的資料如何互相運算）<small>投影片 16</small></h3>
 <blockquote><b>先思考每條指令實際的「運算目的」，並思考硬體要怎麼配合</b></blockquote>
@@ -63,7 +64,7 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 <tr><td><code>beq rs, rt, imm</code></td><td><code>if (R[rs] == R[rt]) PC ← PC + 4 + (SignExt(imm) × 4)；else PC ← PC + 4</code></td></tr>
 </table></div>
 <p>每一個指令第一件事都一樣：<b>用 PC 當位址取出指令，並算好 PC+4</b>。差別在之後讀哪些暫存器、ALU 做什麼、要不要讀寫記憶體。</p>
-<div class="exam"><ul><li>beq 的目標位址是 <b>PC+4</b> 加上偏移量 ×4（不是 PC 本身）。</li></ul></div>
+<div class="exam"><button type="button" class="exam-open" data-exam-open="ex-s1-beq">查看考試題型</button><ul><li>beq 的目標位址是 <b>PC+4</b> 加上偏移量 ×4（不是 PC 本身）。</li></ul></div>
 
 <h3 id="sum-basic">1.4 Summary</h3>
 <ul>
@@ -202,7 +203,7 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 <tr><td><b>Registers 寫</b></td><td>$t0 ← 25</td><td>$t0 ← 99</td><td>不寫（RegWrite=0）</td><td>不寫（RegWrite=0）</td></tr>
 <tr><td><b>PCSrc MUX</b></td><td colspan="3" class="c">Branch=0 → 選 PC+4 = 0x1004</td><td>Branch=1 且 Zero=1 → 選目標 <b>0x1010</b></td></tr>
 </table></div>
-<div class="exam"><ul>
+<div class="exam"><button type="button" class="exam-open" data-exam-open="ex-s1-trace">查看考試題型</button><ul>
 <li>給一條指令與暫存器／記憶體內容，要能說出每個元件的輸入輸出值。</li>
 <li>lw 是五個運算階段都會用到的指令（因此單週期的 clock cycle 由 lw 決定，見 4.4）。</li>
 </ul></div>
@@ -295,7 +296,7 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 <tr><td><b>MemtoReg</b></td><td>ALU 結果</td><td>記憶體資料</td><td class="c">0</td><td class="c">1</td><td class="c">X</td><td class="c">X</td></tr>
 <tr><td><b>PCSrc</b></td><td>PC+4</td><td>分支目標</td><td class="c">0</td><td class="c">0</td><td class="c">0</td><td class="c">Branch∧Zero</td></tr>
 </table></div>
-<div class="exam"><ul>
+<div class="exam"><button type="button" class="exam-open" data-exam-open="ex-s1-ctrl">查看考試題型</button><ul>
 <li>給任一條指令，寫出 RegDst、ALUSrc、MemtoReg、RegWrite、MemRead、MemWrite、Branch、ALUOp。</li>
 <li>解釋 sw 的 RegDst、MemtoReg 為什麼是 X。</li>
 <li>PCSrc 是怎麼來的？（Branch AND Zero）</li>
@@ -395,7 +396,7 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 <li>違反「<b>讓常見的情況跑得快</b>」的設計原則；每個週期還有硬體在閒置</li>
 <li>解法：<b>Pipelining</b>，見 4.5</li>
 </ul>
-<div class="exam"><ul><li>會算：單週期 CPU 的週期 = 最慢指令的總延遲，並比較各指令浪費多少時間。</li></ul></div>
+<div class="exam"><button type="button" class="exam-open" data-exam-open="ex-s1-cycle">查看考試題型</button><ul><li>會算：單週期 CPU 的週期 = 最慢指令的總延遲，並比較各指令浪費多少時間。</li></ul></div>
 
 <h3 id="sum-cycle">8.2 Summary</h3>
 <ul>
@@ -427,6 +428,7 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 </ul>
 </section>
 
+<Stage1Exams />
 <script>
 	import { mountAll } from '../../../notes/computer-organization/scripts/engine.js';
 	import dp from '../../../notes/computer-organization/scripts/sims/datapath.js';

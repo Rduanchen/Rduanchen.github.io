@@ -1,4 +1,5 @@
 ---
+import Stage3Exams from '../../../notes/computer-organization/exams/Stage3Exams.astro';
 import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 ---
 
@@ -64,7 +65,7 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 <li><b>add</b> 在 sub 的 WB 同一個週期讀 → 前半寫、後半讀，沒問題</li>
 <li><b>sw</b> 更晚，沒問題</li>
 </ul>
-<div class="exam"><ul><li>在 pipeline 時序圖上，標出哪些相依是 hazard（要距離 ≤ 2 條指令且是 RAW）。</li></ul></div>
+<div class="exam"><button type="button" class="exam-open" data-exam-open="ex-s3-raw">查看考試題型</button><ul><li>在 pipeline 時序圖上，標出哪些相依是 hazard（要距離 ≤ 2 條指令且是 RAW）。</li></ul></div>
 
 <h3 id="stall">2.3 解法一：Stall <small>投影片 191、210–212</small></h3>
 <blockquote><b>讓後面的指令等到前面的結果寫好再繼續。</b></blockquote>
@@ -152,7 +153,7 @@ if ( MEM/WB.RegWrite
 </ul>
 <p>選擇情境，看比對結果：</p>
 <div class="sim" data-sim="hz-detect"></div>
-<div class="exam"><ul><li>寫出 EX hazard、MEM hazard 的偵測條件，ForwardA 與 ForwardB 各兩個 if。</li><li>為什麼 MEM hazard 的條件裡要有 not（EX hazard）？舉一個三條指令都寫同一個暫存器的例子。</li></ul></div>
+<div class="exam"><button type="button" class="exam-open" data-exam-open="ex-s3-detect">查看考試題型</button><ul><li>寫出 EX hazard、MEM hazard 的偵測條件，ForwardA 與 ForwardB 各兩個 if。</li><li>為什麼 MEM hazard 的條件裡要有 not（EX hazard）？舉一個三條指令都寫同一個暫存器的例子。</li></ul></div>
 
 <h3 id="loaduse">2.6 Load-use Hazard：一定要 stall 1 個 cycle <small>投影片 196–200、209</small></h3>
 <blockquote><b>Load-use hazard：lw 後面「緊接著」的指令要用 lw 載入的暫存器。即使有 forwarding，也一定要 stall 1 個 cycle。</b></blockquote>
@@ -193,7 +194,7 @@ if ( MEM/WB.RegWrite
 <li><b>怎麼背</b>：「<b>前一條是 lw（MemRead）</b>，而它的 <b>Rt</b> 被後一條的 <b>Rs 或 Rt</b> 用到」；動作三個都是<b>停住</b>（PC、IF/ID）＋<b>清零</b>（ID/EX 控制）</li>
 <li>為什麼用 <b>Rt</b>：lw 的目的暫存器是 Rt（I-type 格式）</li>
 </ul>
-<div class="exam"><ul><li>為什麼 lw 後面緊接的指令一定要 stall 一個 cycle？（資料在 MEM 結束才有，EX 開始就要用，forwarding 不能回到過去。）</li><li>寫出 load-use 的偵測條件與三個 stall 動作。</li></ul></div>
+<div class="exam"><button type="button" class="exam-open" data-exam-open="ex-s3-loaduse">查看考試題型</button><ul><li>為什麼 lw 後面緊接的指令一定要 stall 一個 cycle？（資料在 MEM 結束才有，EX 開始就要用，forwarding 不能回到過去。）</li><li>寫出 load-use 的偵測條件與三個 stall 動作。</li></ul></div>
 
 <h3 id="combined">2.7 Forwarding ＋ Detection 一起用 <small>投影片 203–219</small></h3>
 <blockquote><b>一般 ALU 相依 → forwarding 搞定；load-use → 先 stall 一個週期再 forwarding。</b></blockquote>
@@ -325,7 +326,7 @@ if ( MEM/WB.RegWrite
 <li>剩下的 0.15 全部來自 load-use，也就是 forwarding 救不了的那一拍</li>
 </ul>
 
-<div class="exam"><ul>
+<div class="exam"><button type="button" class="exam-open" data-exam-open="ex-s3-cycles">查看考試題型</button><ul>
 <li>給一段指令，分別算沒有 forwarding、有 forwarding ＋ detection 的 stall 拍數與總 cycle（<b>(n + 4) ＋ stall</b>）。</li>
 <li>給各類相依的比例，算 extra CPI、總 CPI 與 stall 佔的百分比。</li>
 <li>說明為什麼只有 forwarding、沒有 detection 時，load-use 仍然會出錯。</li>
@@ -340,6 +341,7 @@ if ( MEM/WB.RegWrite
 </ul>
 </section>
 
+<Stage3Exams />
 <script>
 	import { mountAll } from '../../../notes/computer-organization/scripts/engine.js';
 	import hazard from '../../../notes/computer-organization/scripts/sims/hazard.js';

@@ -1,4 +1,5 @@
 ---
+import Stage2Exams from '../../../notes/computer-organization/exams/Stage2Exams.astro';
 import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 ---
 
@@ -174,7 +175,7 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 <li>pipeline<b>不減少單一指令的延遲 (latency)</b>，只增加吞吐量 (throughput)</li>
 <li>實務上還有 Pipeline Register 的設定時間等額外延遲，單一指令只會更慢</li>
 </ul>
-<div class="exam"><ul>
+<div class="exam"><button type="button" class="exam-open" data-exam-open="ex-s2-perf">查看考試題型</button><ul>
 <li>給各階段時間，算單週期與 pipeline 執行 n 條指令的總時間與加速比（<b>一定會考</b>）。</li>
 <li>解釋：pipeline 改善的是 throughput，不是 latency。</li>
 </ul></div>
@@ -267,7 +268,7 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 <li>下一個週期，每個階段用「自己左邊那個暫存器」裡的值運算</li>
 <li>一條指令從進入 IF 到離開 WB，總共經過 5 個 clock、4 次「存進暫存器」</li>
 </ul>
-<div class="exam"><ul>
+<div class="exam"><button type="button" class="exam-open" data-exam-open="ex-s2-walk">查看考試題型</button><ul>
 <li>目的暫存器編號為什麼要一路帶到 MEM/WB？（寫入時 ID 階段早就在處理別條指令了。）</li>
 <li>sw 的「要存的值」為什麼要穿過 EX/MEM？（MEM 階段才會用到。）</li>
 </ul></div>
@@ -317,7 +318,7 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 <li>WB 階段要寫的<b>目的暫存器編號</b>也必須隨指令一路傳到 MEM/WB，而不是直接用 ID 階段目前那條指令的欄位</li>
 <li>否則寫回時，暫存器編號已經變成後面指令的，會寫錯位置</li>
 </ul>
-<div class="exam"><ul>
+<div class="exam"><button type="button" class="exam-open" data-exam-open="ex-s2-ctrl">查看考試題型</button><ul>
 <li>Pipeline 的控制訊號分成哪三組？各自在哪個階段使用？</li>
 <li>ID/EX、EX/MEM、MEM/WB 各自還剩幾 bit 的控制訊號？</li>
 <li>為什麼寫回暫存器的編號要存進 MEM/WB？</li>
@@ -341,6 +342,7 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 <blockquote><b>The BIG Picture：</b>pipeline 以「同時執行多條指令」提升吞吐量；每條指令的延遲不變；但會遇到 structure、data、control 三種 hazard。</blockquote>
 </section>
 
+<Stage2Exams />
 <script>
 	import { mountAll } from '../../../notes/computer-organization/scripts/engine.js';
 	import pipeline from '../../../notes/computer-organization/scripts/sims/pipeline.js';

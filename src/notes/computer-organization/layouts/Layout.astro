@@ -77,6 +77,19 @@ const ch = String(pages.findIndex(([s]) => s === slug) + 1).replace(/^0$/, '');
 		)}
 
 		<script>
+			/* 考試題型：按鈕開啟對話框 */
+			document.addEventListener('click', (e) => {
+				const t = e.target as HTMLElement;
+				const open = t.closest<HTMLElement>('[data-exam-open]');
+				if (open) {
+					document.getElementById(open.dataset.examOpen!)?.showModal();
+					return;
+				}
+				const dlg = t.closest<HTMLDialogElement>('dialog.exam-dialog');
+				if (t.closest('.exam-close') || (dlg && t === dlg)) dlg?.close();
+			});
+		</script>
+		<script>
 			const toc = document.getElementById('toc');
 if (toc) {
 				// 標題分層 (h2 > h3 > h4)，側邊欄顯示樹狀大綱
