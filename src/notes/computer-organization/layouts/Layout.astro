@@ -2,8 +2,8 @@
 import '../styles/global.css';
 const { title } = Astro.props;
 const pageTitle = `${title}｜計算機組織筆記`;
-/* 頁面對應講義 CA04 (Ch4 處理器) 的小節；對應投影片頁碼寫在各小節標題旁 */
-const pages = [['datapath', '4.3', '資料路徑'], ['control', '4.4', '控制單元'], ['pipeline', '4.5', '管線概論'], ['pipereg', '4.5', '管線暫存器'], ['hazard', '4.6', '危障與偵測']];
+/* 頁面對應講義 CA04 (Ch4 處理器) 分成四個學習階段；對應投影片頁碼寫在各小節標題旁 */
+const pages = [['single', '階段 1', '單週期處理器'], ['pipeline', '階段 2', '管線化處理器'], ['datahazard', '階段 3', 'Data Hazard'], ['controlhazard', '階段 4', '控制流程與例外']];
 const slug = Astro.url.pathname.match(/computer-organization\/([a-z]+)/)?.[1] ?? '';
 const ch = String(pages.findIndex(([s]) => s === slug) + 1).replace(/^0$/, '');
 ---

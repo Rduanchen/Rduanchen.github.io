@@ -2,10 +2,9 @@
 import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 ---
 
-<Layout title="4.5 管線概論 Pipeline">
-<h1>4.5　Pipeline：讓指令像流水線一樣前進</h1>
-<p>對應講義 CA04：An Overview of Pipelining（投影片 92–114）。</p>
-
+<Layout title="第二階段：管線化處理器">
+<h1>第二階段：管線化處理器</h1>
+<p>對應講義 CA04：4.5、4.6（An Overview of Pipelining、Pipelined Datapath and Control，投影片 92–181）。內容：五級 Pipeline、Pipeline Registers、Pipeline 效能與週期計算、Cycle-by-cycle Datapath。管線暫存器一節<b>先不討論</b> Hazard、控制訊號與 Forwarding。</p>
 <section class="topic" id="g-idea">
 <h2>1. 為什麼要用管線 <small>投影片 88、93–97</small></h2>
 <p><b>要解決的核心問題</b></p>
@@ -143,20 +142,161 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 </ul>
 </section>
 
+<section class="topic" id="g-why">
+<h2>4. 為什麼需要管線暫存器 <small>投影片 133–139</small></h2>
+<p><b>要解決的核心問題</b></p>
+<ul>
+<li>單週期的 datapath 直接切成五段，為什麼不行？</li>
+<li>管線暫存器在哪裡、什麼時候動作？</li>
+</ul>
+
+<h3 id="without">4.1 沒有管線暫存器會怎樣 <small>投影片 137–138</small></h3>
+<blockquote><b>導線不會「記住」東西；前一階段一換指令，後一階段的輸入就跟著變。</b></blockquote>
+<ul>
+<li>管線的每個 clock 都會讓 IF 去抓<b>新的指令</b></li>
+<li>如果階段之間只有導線，指令記憶體的輸出一變，後面所有階段看到的都是新指令的內容</li>
+<li>舊指令在 ID、EX、MEM 需要的資料（暫存器值、立即值、目的暫存器…）都消失了</li>
+</ul>
+<p>切換上方「階段之間」，用「下一步」看 5 個 clock：</p>
+<div class="sim" data-sim="reg-why"></div>
+
+<h3 id="role">4.2 管線暫存器的角色 <small>投影片 137–139</small></h3>
+<ul>
+<li><b>位置</b>：每兩個相鄰階段之間（IF/ID、ID/EX、EX/MEM、MEM/WB），共 4 組</li>
+<li><b>動作</b>：每個 clock 的<b>上升緣</b>，所有管線暫存器<b>同時</b>把左邊階段的輸出存起來；整個週期內右邊階段看到的是<b>穩定的、屬於自己那條指令</b>的資料</li>
+<li><b>為什麼 CPI 理想是 1</b>：每個 clock 都有一條指令離開 WB</li>
+<li><b>為什麼週期 = 最慢階段</b>：每個階段必須在下一個上升緣前把結果算好、存進暫存器</li>
+</ul>
+<div class="exam"><ul>
+<li>說明沒有管線暫存器時，為什麼多條指令無法同時在管線中。</li>
+<li>管線暫存器何時更新？（clock 上升緣，全部同時。）</li>
+</ul></div>
+
+<h3 id="sum-why">4.3 Summary</h3>
+<ul>
+<li>管線暫存器 = 階段之間的「閘門 + 行李」，保存每條指令的中間結果</li>
+<li>讓不同階段同時處理不同指令而不互相干擾</li>
+</ul>
+</section>
+
+<section class="topic" id="g-content">
+<h2>5. 每個暫存器存什麼 <small>投影片 138–148</small></h2>
+<p><b>要解決的核心問題</b></p>
+<ul>
+<li>四個暫存器各自存哪些欄位？為什麼是這些？</li>
+<li>這些資料怎麼隨 clock 傳到下一個階段？</li>
+</ul>
+
+<h3 id="walk">5.1 一個一個暫存器看 <small>投影片 138–148</small></h3>
+<blockquote><b>原則：之後的階段「還需要」的資料，現在就要存起來。</b></blockquote>
+<div class="sim" data-sim="reg-contents"></div>
+
+<h3 id="table">5.2 表格：每個階段暫存器存的東西 <small>投影片 138</small></h3>
+<div class="scroll"><table>
+<tr><th>暫存器</th><th>存的欄位</th><th>位元數</th><th>為什麼要存</th></tr>
+<tr><td rowspan="2"><b>IF/ID</b></td><td>Instruction</td><td class="c">32</td><td>ID 階段解碼、讀暫存器、取立即值</td></tr>
+<tr><td>PC+4</td><td class="c">32</td><td>往後送給 EX 算分支目標</td></tr>
+<tr><td rowspan="6"><b>ID/EX</b></td><td>PC+4</td><td class="c">32</td><td>分支加法器的一個輸入</td></tr>
+<tr><td>Read data 1</td><td class="c">32</td><td>ALU 第一運算元</td></tr>
+<tr><td>Read data 2</td><td class="c">32</td><td>ALU 第二運算元／sw 要存的值</td></tr>
+<tr><td>Sign-extended immediate</td><td class="c">32</td><td>offset、分支位移、ALU control 的 funct</td></tr>
+<tr><td>rt 編號</td><td class="c">5</td><td>RegDst 的選項 0（lw 的目的暫存器）</td></tr>
+<tr><td>rd 編號</td><td class="c">5</td><td>RegDst 的選項 1（R-type 的目的暫存器）</td></tr>
+<tr><td rowspan="5"><b>EX/MEM</b></td><td>分支目標位址</td><td class="c">32</td><td>MEM 階段送回 PC 的 MUX</td></tr>
+<tr><td>Zero</td><td class="c">1</td><td>與 Branch 做 AND 決定是否分支</td></tr>
+<tr><td>ALU 結果</td><td class="c">32</td><td>資料記憶體位址；其他指令繼續往後傳</td></tr>
+<tr><td>Read data 2</td><td class="c">32</td><td>sw 的 Write data</td></tr>
+<tr><td>目的暫存器編號</td><td class="c">5</td><td>一路帶到 WB</td></tr>
+<tr><td rowspan="3"><b>MEM/WB</b></td><td>記憶體讀出的資料</td><td class="c">32</td><td>lw 要寫回的值</td></tr>
+<tr><td>ALU 結果</td><td class="c">32</td><td>R-type 要寫回的值</td></tr>
+<tr><td>目的暫存器編號</td><td class="c">5</td><td>Write register 的編號</td></tr>
+</table></div>
+<ul>
+<li>講義 138 頁只標資料位元：IF/ID 64、ID/EX 128、EX/MEM 97、MEM/WB 64；上表多列了「編號」欄位（各 5 bit）</li>
+<li>之後 4.6 會再加入控制訊號、forwarding 比對用的 rs 編號等</li>
+</ul>
+<h4 id="table-1">5.2.1 資料怎麼隨 clock 往右傳？</h4>
+<ul>
+<li>CC<sub>n</sub> 的上升緣：IF/ID 存下 IF 階段的輸出；ID/EX 存下 ID 階段的輸出；EX/MEM、MEM/WB 同理 —— <b>同時發生</b></li>
+<li>下一個週期，每個階段用「自己左邊那個暫存器」裡的值運算</li>
+<li>一條指令從進入 IF 到離開 WB，總共經過 5 個 clock、4 次「存進暫存器」</li>
+</ul>
+<div class="exam"><ul>
+<li>目的暫存器編號為什麼要一路帶到 MEM/WB？（寫入時 ID 階段早就在處理別條指令了。）</li>
+<li>sw 的「要存的值」為什麼要穿過 EX/MEM？（MEM 階段才會用到。）</li>
+</ul></div>
+
+<h3 id="sum-content">5.3 Summary</h3>
+<ul>
+<li>管線暫存器存「之後還需要的東西」；越往右，資料欄位越少</li>
+<li>目的暫存器編號必須隨著指令一路往右</li>
+</ul>
+</section>
+
+<section class="topic" id="g-pctrl">
+<h2>6. Pipeline Control：控制訊號怎麼跟著指令走</h2>
+<p><b>要解決的核心問題</b></p>
+<ul>
+<li>管線裡同一個 clock 有五條指令，控制訊號該由誰、在哪個階段產生？</li>
+<li>為什麼控制訊號也要放進管線暫存器？</li>
+</ul>
+
+<h3 id="pc-group">6.1 控制訊號依階段分組</h3>
+<ul>
+<li>控制訊號與單週期<b>相同</b>，只是依「用到的階段」分成三組：<b>EX</b>（RegDst、ALUOp、ALUSrc）、<b>MEM</b>（Branch、MemRead、MemWrite）、<b>WB</b>（RegWrite、MemtoReg）</li>
+<li>IF 與 ID 階段每條指令做的事都一樣，<b>不需要控制訊號</b></li>
+<li>所有訊號在 <b>ID 階段</b>由 Control Unit 根據 opcode 一次產生</li>
+</ul>
+
+<h3 id="pc-carry">6.2 訊號放進管線暫存器一起往後傳</h3>
+<ul>
+<li>ID 產生的訊號存入 <b>ID/EX</b>；EX 用掉自己那組，其餘<b>傳進 EX/MEM</b></li>
+<li>MEM 用掉自己那組，剩下的 WB 訊號<b>傳進 MEM/WB</b></li>
+<li>因此每往右一級，暫存器裡的控制訊號就少一組：<b>ID/EX（9 個）→ EX/MEM（5 個）→ MEM/WB（2 個）</b></li>
+<li>原因與資料相同：控制訊號屬於「那一條指令」，不能被後面進來的指令覆蓋</li>
+</ul>
+<div class="scroll"><table>
+<tr><th>指令</th><th colspan="3">EX 階段</th><th colspan="3">MEM 階段</th><th colspan="2">WB 階段</th></tr>
+<tr><th></th><th>RegDst</th><th>ALUOp</th><th>ALUSrc</th><th>Branch</th><th>MemRead</th><th>MemWrite</th><th>RegWrite</th><th>MemtoReg</th></tr>
+<tr><td><b>R-format</b></td><td class="c">1</td><td class="c">10</td><td class="c">0</td><td class="c">0</td><td class="c">0</td><td class="c">0</td><td class="c">1</td><td class="c">0</td></tr>
+<tr><td><b>lw</b></td><td class="c">0</td><td class="c">00</td><td class="c">1</td><td class="c">0</td><td class="c">1</td><td class="c">0</td><td class="c">1</td><td class="c">1</td></tr>
+<tr><td><b>sw</b></td><td class="c">X</td><td class="c">00</td><td class="c">1</td><td class="c">0</td><td class="c">0</td><td class="c">1</td><td class="c">0</td><td class="c">X</td></tr>
+<tr><td><b>beq</b></td><td class="c">X</td><td class="c">01</td><td class="c">0</td><td class="c">1</td><td class="c">0</td><td class="c">0</td><td class="c">0</td><td class="c">X</td></tr>
+</table></div>
+
+<h3 id="pc-wb">6.3 寫回時要用「自己那條指令」的 Rd</h3>
+<ul>
+<li>WB 階段要寫的<b>目的暫存器編號</b>也必須隨指令一路傳到 MEM/WB，而不是直接用 ID 階段目前那條指令的欄位</li>
+<li>否則寫回時，暫存器編號已經變成後面指令的，會寫錯位置</li>
+</ul>
+<div class="exam"><ul>
+<li>Pipeline 的控制訊號分成哪三組？各自在哪個階段使用？</li>
+<li>ID/EX、EX/MEM、MEM/WB 各自還剩幾個控制訊號？</li>
+<li>為什麼寫回暫存器的編號要存進 MEM/WB？</li>
+</ul></div>
+
+<h3 id="sum-pctrl">6.4 Summary</h3>
+<ul>
+<li>控制訊號在 ID 一次產生，依階段分組，隨指令存進管線暫存器往後傳</li>
+<li>用掉的那組就不再往後傳，所以越往右訊號越少</li>
+</ul>
+</section>
+
 <section class="topic" id="g-hz">
-<h2>4. 預告：管線的三大危障 <small>投影片 103–114</small></h2>
+<h2>7. 預告：管線的三大危障 <small>投影片 103–114</small></h2>
 <ul>
 <li><b>Structural hazard</b>：兩條指令同時要用同一個硬體資源（例如 IF 與 MEM 同時讀記憶體）</li>
 <li><b>Data hazard</b>：後面的指令需要前面指令還沒算好的結果</li>
 <li><b>Control hazard</b>：分支結果出來前，不知道下一條該取哪一行</li>
-<li>詳細動畫在 <a href="/notes/computer-organization/hazard">4.6 危障與偵測</a>；先看 <a href="/notes/computer-organization/pipereg">管線暫存器</a> 為什麼讓管線可行</li>
+<li>詳細動畫在 <a href="/notes/computer-organization/datahazard">第三階段：Data Hazard</a> 與 <a href="/notes/computer-organization/controlhazard">第四階段：控制流程與例外</a></li>
 </ul>
 <blockquote><b>The BIG Picture：</b>管線以「同時執行多條指令」提升吞吐量；每條指令的延遲不變；但會遇到 structure、data、control 三種危障。</blockquote>
 </section>
 
 <script>
 	import { mountAll } from '../../../notes/computer-organization/scripts/engine.js';
-	import sims from '../../../notes/computer-organization/scripts/sims/pipeline.js';
-	mountAll(sims);
+	import pipeline from '../../../notes/computer-organization/scripts/sims/pipeline.js';
+	import pipereg from '../../../notes/computer-organization/scripts/sims/pipereg.js';
+	mountAll({ ...pipeline, ...pipereg });
 </script>
 </Layout>
