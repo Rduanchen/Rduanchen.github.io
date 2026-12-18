@@ -21,7 +21,7 @@ export function mountLab(root) {
   root.innerHTML = `
     <div class="col">
       <div class="panel"><h4>暫存器（可直接修改）</h4><div class="regs"></div><p class="hint">$0 永遠是 0。只提供 $0～$10。</p></div>
-      <div class="panel"><h4>資料記憶體（word，位址以 4 遞增）</h4><div class="mem"></div></div>
+      <div class="panel"><h4>Data memory（word，位址以 4 遞增）</h4><div class="mem"></div></div>
       <div class="panel"><h4>PC</h4><label class="regs"><input class="pc" value="0x1000"></label></div>
     </div>
     <div class="col">
@@ -87,7 +87,7 @@ export function mountLab(root) {
     const mux = (v, a, b) => (v === 'X' ? '不重要' : v === '1' ? b : a);
     $('.sigs').innerHTML = tableHtml(table('控制訊號（X = don\'t care）', ['訊號', '值', '這個值代表什麼'], [
       ['RegDst', s.RegDst, s.RegDst === 'X' ? '不寫暫存器' : `寫入 ${mux(s.RegDst, 'rt', 'rd')} = $${t.wreg}`],
-      ['ALUSrc', s.ALUSrc, `ALU 第二個運算元 = ${mux(s.ALUSrc, 'R[rt]', '立即值')} = ${t.aluB}`],
+      ['ALUSrc', s.ALUSrc, `ALU 第二個運算元 = ${mux(s.ALUSrc, 'R[rt]', 'immediate value')} = ${t.aluB}`],
       ['MemtoReg', s.MemtoReg, s.MemtoReg === 'X' ? '不寫回' : `寫回 ${mux(s.MemtoReg, 'ALU 結果', '記憶體資料')} = ${t.wbData}`],
       ['RegWrite', s.RegWrite, s.RegWrite === '1' ? `$${t.wreg} ← ${t.wbData}${t.wreg === 0 ? '（但 $0 不能被改）' : ''}` : '不寫暫存器'],
       ['MemRead', s.MemRead, s.MemRead === '1' ? `讀 Mem[${t.addr}] = ${t.memData}` : '不讀記憶體'],

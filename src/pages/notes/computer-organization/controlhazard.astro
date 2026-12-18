@@ -4,7 +4,7 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 
 <Layout title="第四階段：控制流程與例外">
 <h1>第四階段：控制流程與例外</h1>
-<p>對應講義 CA04：4.8、4.9（Control Hazards，投影片 109–113、231–251）。內容：Control Hazard、Branch Prediction、Flush 與 Branch Penalty。最後附三種危障的總整理。</p>
+<p>對應講義 CA04：4.8、4.9（Control Hazards，投影片 109–113、231–251）。內容：Control Hazard、Branch Prediction、Flush 與 Branch Penalty。最後附三種 hazard 的總整理。</p>
 <section class="topic" id="g-ctrl">
 <h2>1. Control Hazard：分支的結果還不知道 <small>投影片 109–113、231–251</small></h2>
 <p><b>要解決的核心問題</b></p>
@@ -29,9 +29,9 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 </table></div>
 <h4 id="ctrl-fix-1">1.2.1 提早到 ID 判斷（投影片 234–237）</h4>
 <ul>
-<li>把<b>分支位址加法器</b>搬到 ID（輸入 PC+4 與立即值在 IF/ID 就有了）</li>
+<li>把<b>分支位址加法器</b>搬到 ID（輸入 PC+4 與immediate value在 IF/ID 就有了）</li>
 <li>分支條件用<b>專用比較器</b>（逐 bit XOR 後 OR 起來再反相），比 ALU 的減法快</li>
-<li>預測錯時，<b>flush</b> IF/ID（把管線暫存器歸零），只浪費 1 個週期</li>
+<li>預測錯時，<b>flush</b> IF/ID（把 Pipeline Register 歸零），只浪費 1 個週期</li>
 <li>如果分支的運算元是前一條指令剛算的，還要加 forwarding／stall 到 ID</li>
 </ul>
 <h4 id="ctrl-fix-2">1.2.2 動態預測：1-bit 與 2-bit <small>投影片 241–245</small></h4>
@@ -59,7 +59,7 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 <p><b>要解決的核心問題</b></p>
 <ul>
 <li>指令執行到一半出現意外（或外部事件）時，CPU 怎麼停下來、交給誰處理、之後怎麼接續？</li>
-<li>在管線裡要怎麼「乾淨地」中斷？</li>
+<li>在 pipeline 裡要怎麼「乾淨地」中斷？</li>
 </ul>
 
 <h3 id="exc-def">2.1 定義與來源</h3>
@@ -81,10 +81,10 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 <tr><td><b>Vectored</b></td><td>每種例外有<b>各自的位址</b>（由向量表決定），不必再查原因</td></tr>
 </table></div>
 
-<h3 id="exc-pipe">2.3 在管線中的處理</h3>
+<h3 id="exc-pipe">2.3 在 pipeline 中的處理</h3>
 <ul>
 <li>例外與 <b>control hazard 很像</b>：都是「下一條指令不是原本預期的那條」，所以用<b>同樣的 flush 機制</b>處理</li>
-<li>以 EX 階段 <b>overflow</b> 為例：<b>把這條指令與後面已進入管線的指令全部清掉</b>（IF.Flush、ID.Flush、EX.Flush，變成 nop），並<b>阻止它寫回結果</b></li>
+<li>以 EX 階段 <b>overflow</b> 為例：<b>把這條指令與後面已進入 pipeline 的指令全部清掉</b>（IF.Flush、ID.Flush、EX.Flush，變成 nop），並<b>阻止它寫回結果</b></li>
 <li>然後把 <b>EPC 與 Cause</b> 設好，PC 改成 handler 位址，從 handler 開始取指令</li>
 <li>目標是<b>精確例外 (precise exception)</b>：出錯指令<b>之前</b>的指令都完成、<b>之後</b>的都像沒執行過，handler 才能安全地重新執行或略過</li>
 <li>困難點：同一個 clock 可能有<b>多個階段同時</b>發生例外，必須<b>讓最早的那條指令優先</b></li>
@@ -93,25 +93,25 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 <li>Exception 與 Interrupt 的差別？各舉一例。</li>
 <li>發生例外時 MIPS 會存哪兩個資訊？分別放在哪裡？</li>
 <li>Vectored 與 non-vectored 的差別？</li>
-<li>為什麼管線處理例外可以重用 control hazard 的 flush 機制？</li>
+<li>為什麼 pipeline 處理例外可以重用 control hazard 的 flush 機制？</li>
 </ul></div>
 
 <h3 id="sum-exc">2.4 Summary</h3>
 <ul>
 <li>Exception 來自內部、Interrupt 來自外部；處理時存 EPC、Cause，再跳到 handler</li>
-<li>管線以 flush 清掉出錯指令及其後的指令，維持精確例外</li>
+<li>pipeline 以 flush 清掉出錯指令及其後的指令，維持精確例外</li>
 </ul>
 </section>
 
 <section class="topic" id="g-all">
 <h2>3. 總整理 <small>投影片 114</small></h2>
 <div class="scroll"><table>
-<tr><th>危障</th><th>原因</th><th>解法</th></tr>
+<tr><th>hazard</th><th>原因</th><th>解法</th></tr>
 <tr><td><b>Structure</b></td><td>兩條指令搶同一個硬體（IF 與 MEM 的記憶體）</td><td>分開資源、stall</td></tr>
 <tr><td><b>Data (RAW)</b></td><td>需要前面指令還沒寫回的結果</td><td>Stall、Forwarding、Load-use 偵測＋stall</td></tr>
 <tr><td><b>Control</b></td><td>分支結果尚未決定就要取下一條</td><td>提早判斷、預測 + flush、delayed branch</td></tr>
 </table></div>
-<blockquote><b>The BIG Picture：</b>管線以重疊執行提升吞吐量，但必須處理危障；Stall 保證正確卻降低效能，所以編譯器與硬體都盡量避免它。</blockquote>
+<blockquote><b>The BIG Picture：</b>pipeline 以重疊執行提升吞吐量，但必須處理 hazard；Stall 保證正確卻降低效能，所以編譯器與硬體都盡量避免它。</blockquote>
 </section>
 
 <script>

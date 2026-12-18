@@ -1,7 +1,7 @@
 /* 4.6 Hazard：結構 / 資料 / 控制 */
 import { C, T, table } from '../engine.js';
 import { PL, stagePath } from './pipe.js';
-import { buildSteps, draw, badge } from './draw.js';
+import { buildSteps, draw, badge, textW } from './draw.js';
 import { schedule, gantt, STAGE } from './timeline.js';
 
 const PAL = [C.blue, C.green, C.amber, C.pink, C.teal, C.purple, C.red];
@@ -29,23 +29,23 @@ function chipsAt(rows, cc, { idle = true } = {}) {
   return chips;
 }
 
-/* ================= 結構危障 ================= */
+/* ================= 結構 hazard ================= */
 const struct = {
   w: 1000, h: 300, minW: 860,
-  controls: [{ key: 'mem', label: '記憶體', type: 'select', options: [['one', '只有一個記憶體'], ['two', '指令 / 資料記憶體分開']] }],
+  controls: [{ key: 'mem', label: '記憶體', type: 'select', options: [['one', '只有一個記憶體'], ['two', '指令 / Data memory 分開']] }],
   build({ mem }) {
     const one = mem === 'one';
     const L = ['lw $t0, 0($t1)', 'add $t2, $t3, $t4', 'sub $t5, $t6, $t7', 'or  $t8, $t9, $s0'];
     const rows = schedule(L.map((l) => ins(l)), one ? { delay: { 3: 4 } } : {});
     if (one) rows[3].cells.unshift({ s: 'IF', c: 4, kind: 'bubble' });
-    const marks = [{ row: 0, c: 4, text: '讀資料記憶體', color: C.amber }, { row: 3, c: one ? 5 : 4, text: '讀指令記憶體', color: C.blue }];
+    const marks = [{ row: 0, c: 4, text: '讀 Data memory', color: C.amber }, { row: 3, c: one ? 5 : 4, text: '讀 Instruction memory', color: C.blue }];
     const steps = timeSteps(rows, {
       cols: 8, marks: [],
-      noteAt: (cc) => cc < 4 ? `<b>CC${cc}</b>：指令依序進入管線，目前沒有衝突。` : cc === 4
-        ? (one ? '<b>CC4：衝突！</b>lw 在 <b>MEM</b> 要<b>讀資料記憶體</b>，第 4 條指令 or 在 <b>IF</b> 要<b>讀指令記憶體</b>。只有一個記憶體 → 同一個 clock 只能做一件事。解法之一：讓 or 這一個週期<b>不要取指令（bubble）</b>，等一拍。'
-          : '<b>CC4：沒有衝突</b>。lw 在 MEM 用的是<b>資料記憶體</b>，or 在 IF 用的是<b>指令記憶體</b>，兩個不同的硬體，可以同時進行。這就是 datapath 一開始就把兩個記憶體分開的原因（實務上是分開的 I-cache 與 D-cache）。')
-        : cc === 5 && one ? '<b>CC5</b>：or 終於可以取指令，但整條管線多等了一個週期 —— <b>stall</b> 會拉低效能。' : `<b>CC${cc}</b>：${cc === 8 ? '全部完成。' : '繼續執行。'}`,
-      tablesAt: (cc) => cc === 4 ? [table('結構危障的兩種解法', ['做法', '說明'], [['分開資源', '指令 / 資料記憶體分開（I-cache、D-cache）；暫存器檔「前半週期寫、後半週期讀」'], ['stall 一拍', '讓後面的指令晚一個週期再取指令，產生一個 bubble（效能下降）']])] : [],
+      noteAt: (cc) => cc < 4 ? `<b>CC${cc}</b>：指令依序進入 pipeline，目前沒有衝突。` : cc === 4
+        ? (one ? '<b>CC4：衝突！</b>lw 在 <b>MEM</b> 要<b>讀 Data memory</b>，第 4 條指令 or 在 <b>IF</b> 要<b>讀 Instruction memory</b>。只有一個記憶體 → 同一個 clock 只能做一件事。解法之一：讓 or 這一個週期<b>不要取指令（bubble）</b>，等一拍。'
+          : '<b>CC4：沒有衝突</b>。lw 在 MEM 用的是<b>Data memory</b>，or 在 IF 用的是<b>Instruction memory</b>，兩個不同的硬體，可以同時進行。這就是 datapath 一開始就把兩個記憶體分開的原因（實務上是分開的 I-cache 與 D-cache）。')
+        : cc === 5 && one ? '<b>CC5</b>：or 終於可以取指令，但整條 pipeline 多等了一個週期 —— <b>stall</b> 會拉低效能。' : `<b>CC${cc}</b>：${cc === 8 ? '全部完成。' : '繼續執行。'}`,
+      tablesAt: (cc) => cc === 4 ? [table('結構 hazard 的兩種解法', ['做法', '說明'], [['分開資源', '指令 / Data memory 分開（I-cache、D-cache）；Register File「前半週期寫、後半週期讀」'], ['stall 一拍', '讓後面的指令晚一個週期再取指令，產生一個 bubble（效能下降）']])] : [],
     });
     /* 在 CC4 以後補上衝突標記 */
     return { steps: steps.map((s, i) => (i + 1 >= 4 ? { ...s, extra: s.extra + (one && i + 1 === 4 ? marks.map((m) => '').join('') : '') + conflict(rows, i + 1, one) } : s)) };
@@ -65,11 +65,11 @@ const types = {
   build({ kind }) {
     const set = {
       raw: { L: ['sub $2, $1, $3', 'and $12, $2, $5'], marks: [{ row: 0, c: 5, text: '寫 $2', color: C.pink }, { row: 1, c: 3, text: '讀 $2', color: C.purple }], arrows: [{ from: [0, 'WB'], to: [1, 'ID'], color: C.red, label: '來不及！' }],
-        notes: ['<b>RAW (Read After Write)</b>：I2 要<b>讀</b> I1 還沒<b>寫</b>好的值。<code>sub $2,…</code> 要到 <b>CC5 的 WB</b> 才把結果寫進 $2。', '<b>CC3</b>：<code>and</code> 在 ID 讀 $2 —— 這時 sub 還在 EX，讀到的是<b>舊的值</b>。', '<b>CC5</b>：sub 才寫入 $2。箭頭往「過去」指，代表<b>時間上來不及</b> → <b>這是 MIPS 管線真正會發生的資料危障</b>，需要 stall 或 forwarding。'], real: true },
+        notes: ['<b>RAW (Read After Write)</b>：I2 要<b>讀</b> I1 還沒<b>寫</b>好的值。<code>sub $2,…</code> 要到 <b>CC5 的 WB</b> 才把結果寫進 $2。', '<b>CC3</b>：<code>and</code> 在 ID 讀 $2 —— 這時 sub 還在 EX，讀到的是<b>舊的值</b>。', '<b>CC5</b>：sub 才寫入 $2。箭頭往「過去」指，代表<b>時間上來不及</b> → <b>這是 MIPS pipeline 真正會發生的資料 hazard</b>，需要 stall 或 forwarding。'], real: true },
       war: { L: ['sub $12, $1, $3', 'and $1, $2, $5'], marks: [{ row: 0, c: 2, text: '讀 $1', color: C.purple }, { row: 1, c: 6, text: '寫 $1', color: C.pink }], arrows: [{ from: [0, 'ID'], to: [1, 'WB'], color: C.green, label: '順序正確' }],
-        notes: ['<b>WAR (Write After Read)</b>：I2 在 I1 還沒<b>讀</b>之前就把它要讀的暫存器<b>寫掉</b>。', '<b>sub 在 CC2 的 ID 就讀了 $1</b>。', '<b>and 要到 CC6 的 WB 才寫 $1</b>。讀永遠在 ID、寫永遠在 WB → 讀一定發生在後面指令的寫之前。<b>MIPS 五階段管線不會發生 WAR</b>（亂序執行的處理器才會）。'], real: false },
+        notes: ['<b>WAR (Write After Read)</b>：I2 在 I1 還沒<b>讀</b>之前就把它要讀的暫存器<b>寫掉</b>。', '<b>sub 在 CC2 的 ID 就讀了 $1</b>。', '<b>and 要到 CC6 的 WB 才寫 $1</b>。讀永遠在 ID、寫永遠在 WB → 讀一定發生在後面指令的寫之前。<b>MIPS 五階段 pipeline 不會發生 WAR</b>（亂序執行的處理器才會）。'], real: false },
       waw: { L: ['sub $12, $1, $3', 'and $12, $2, $5'], marks: [{ row: 0, c: 5, text: '寫 $12', color: C.pink }, { row: 1, c: 6, text: '寫 $12', color: C.pink }], arrows: [{ from: [0, 'WB'], to: [1, 'WB'], color: C.green, label: '順序正確', dx: 38 }],
-        notes: ['<b>WAW (Write After Write)</b>：兩條指令寫同一個暫存器，後面的指令<b>先</b>寫，結果被前面的蓋掉。', '<b>sub 在 CC5 寫 $12</b>。', '<b>and 在 CC6 寫 $12</b>。所有寫入都在 WB，而且依程式順序 → 最後留下的一定是 and 的值。<b>MIPS 五階段管線不會發生 WAW</b>。'], real: false },
+        notes: ['<b>WAW (Write After Write)</b>：兩條指令寫同一個暫存器，後面的指令<b>先</b>寫，結果被前面的蓋掉。', '<b>sub 在 CC5 寫 $12</b>。', '<b>and 在 CC6 寫 $12</b>。所有寫入都在 WB，而且依程式順序 → 最後留下的一定是 and 的值。<b>MIPS 五階段 pipeline 不會發生 WAW</b>。'], real: false },
     }[kind];
     const rows = schedule(set.L.map((l) => ins(l)));
     const mk = (cc) => set.marks.filter((m) => m.c <= cc);
@@ -79,7 +79,7 @@ const types = {
     };
     const ccs = kind === 'raw' ? [1, 3, 5] : kind === 'war' ? [1, 2, 6] : [1, 5, 6];
     const steps = ccs.map((cc, i) => make(cc, i));
-    steps.push({ ...make(7, 2), note: `<b>整理</b>：三種資料危障中，<b>只有 RAW 會在 MIPS 五階段管線中實際發生</b>，也是這章要處理的重點。${set.real ? '' : '（目前看的 ' + kind.toUpperCase() + ' 不會發生。）'}`, tables: [table('三種資料危障', ['種類', '意思', '五階段 MIPS 會發生嗎？'], [['RAW', '後面的指令讀前面指令還沒寫好的值', '<b>會</b>（需要處理）'], ['WAR', '後面的指令寫掉前面指令還沒讀的值', '不會：讀在 ID、寫在 WB'], ['WAW', '兩條指令寫同一個暫存器，順序顛倒', '不會：寫都在 WB 且依序']], [0])] });
+    steps.push({ ...make(7, 2), note: `<b>整理</b>：三種資料 hazard 中，<b>只有 RAW 會在 MIPS 五階段 pipeline 中實際發生</b>，也是這章要處理的重點。${set.real ? '' : '（目前看的 ' + kind.toUpperCase() + ' 不會發生。）'}`, tables: [table('三種資料 hazard', ['種類', '意思', '五階段 MIPS 會發生嗎？'], [['RAW', '後面的指令讀前面指令還沒寫好的值', '<b>會</b>（需要處理）'], ['WAR', '後面的指令寫掉前面指令還沒讀的值', '不會：讀在 ID、寫在 WB'], ['WAW', '兩條指令寫同一個暫存器，順序顛倒', '不會：寫都在 WB 且依序']], [0])] });
     return { steps };
   },
 };
@@ -87,6 +87,21 @@ const types = {
 /* ================= RAW 的長例子：$2 的值隨時間變化 ================= */
 const RAW5 = ['sub $2, $1, $3', 'and $12, $2, $5', 'or  $13, $6, $2', 'add $14, $2, $2', 'sw  $15, 100($2)'];
 const v2 = (cc) => (cc < 5 ? '10' : '−20');
+
+/* RAW 例子：在「讀 $2 的 ID 格」標出對錯 */
+function rawFlags(cc) {
+  /* row, 該列 ID 所在 clock, 好壞, 說明 */
+  const list = [[1, 3, false, '⚠ 舊值 10'], [2, 4, false, '⚠ 舊值 10'], [3, 5, true, '✓ 新值 −20'], [4, 6, true, '✓ 新值 −20']];
+  let o = '';
+  for (const [row, c, ok, text] of list) {
+    if (c > cc) continue;
+    const col = ok ? C.green : C.red, x = 196 + (c - 1) * 78 + 3, y = 44 + row * 40 + 4;
+    o += `<rect x="${x - 2}" y="${y - 2}" width="${72 + 4}" height="${32 + 4}" rx="8" style="fill:none;stroke:${col};stroke-width:3"/>`;
+    const w = textW(text, 11) + 16, firstX = 196 + row * 78 + 3;   /* 這一列第一格（IF）的 x */
+    o += badge(firstX - 6 - w / 2, y + 16, text, col, 11);
+  }
+  return o;
+}
 const raw5 = {
   w: 1000, h: 330, minW: 860,
   build() {
@@ -95,13 +110,13 @@ const raw5 = {
     const marks = (cc) => Array.from({ length: cc }, (_, i) => ({ row: 5, c: i + 1, text: `$2=${i + 1 < 5 ? '10' : i + 1 === 5 ? '10→−20' : '−20'}`, color: i + 1 < 5 ? C.gray : C.green }));
     const notes = {
       1: '起點：$1 = 10、$3 = 30，所以 sub $2,$1,$3 的結果是 <b>−20</b>。下面一列是「暫存器 $2 在每個 clock 的值」。',
-      3: '<b>CC3</b>：and 在 ID <b>讀 $2</b>，但 sub 還在 EX，$2 仍是 <b>10</b> → and 拿到<span style="color:#d64545"><b>錯的值</b></span>（RAW hazard）。',
+      3: '<b>CC3：hazard 發生！</b>and 在 ID <b>讀 $2</b>，但 sub 還在 EX，$2 仍是 <b>10</b> → and 拿到<span style="color:#d64545"><b>錯的值</b></span>（RAW hazard）。',
       4: '<b>CC4</b>：or 在 ID 讀 $2，sub 才剛進 MEM，$2 還是 10 → or 也拿到<span style="color:#d64545"><b>錯的值</b></span>。',
-      5: '<b>CC5</b>：sub 在 WB 寫入 $2 = −20。<b>add 同一個週期在 ID 讀 $2：</b>暫存器檔「前半週期寫、後半週期讀」，所以 add 讀到的是<b>新值 −20</b>，沒有問題。',
+      5: '<b>CC5</b>：sub 在 WB 寫入 $2 = −20。<b>add 同一個週期在 ID 讀 $2：</b>Register File「前半週期寫、後半週期讀」，所以 add 讀到的是<b>新值 −20</b>，沒有問題。',
       6: '<b>CC6</b>：sw 在 ID 讀 $2 = −20，正確。',
     };
     return { steps: timeSteps(rows, { cols, noteAt: (cc) => notes[cc] || `<b>CC${cc}</b>：${cc === 9 ? '全部完成。' : '繼續執行。'}`, marks: [], hl: (cc) => (cc === 3 ? [1] : cc === 4 ? [2] : []) })
-      .map((s, i) => ({ ...s, extra: s.extra + marks(i + 1).map((m) => badge(196 + (m.c - 1) * 78 + 39, 44 + 5 * 40 + 16, m.text, m.color, 10.5)).join(''), h: s.h + 30 })) };
+      .map((s, i) => ({ ...s, extra: s.extra + rawFlags(i + 1) + marks(i + 1).map((m) => badge(196 + (m.c - 1) * 78 + 39, 44 + 5 * 40 + 16, m.text, m.color, 10.5)).join(''), h: s.h + 30 })) };
   },
 };
 
@@ -123,7 +138,7 @@ const stall = {
       1: '<b>軟體方式</b>：編譯器知道 and 會讀 sub 的結果，就在中間<b>插入 2 個 nop</b>（什麼都不做的指令 <code>sll $0,$0,0</code>）。硬體什麼都不用改，但程式變長。',
       6: '<b>CC6</b>：and 在 ID 讀 $2。此時 sub 已在 CC5 寫完，讀到 −20，正確。',
     };
-    return { steps: timeSteps(rows, { cols, noteAt: (cc) => notes[cc] || `<b>CC${cc}</b>：${cc === cols ? '全部完成。多花了 2 個週期。' : '繼續。'}`, hl: (cc) => (hw ? [1] : []) }).map((s, i) => (i + 1 === cols ? { ...s, tables: [table('兩種 stall 比較', ['方式', '誰處理', '缺點'], [['編譯器插 nop', '軟體', '程式變大；要知道管線細節；換 CPU 要重編'], ['硬體 stall', '硬體偵測', '需要 Hazard detection unit；一樣浪費時間']], [hw ? 1 : 0])] } : s)) };
+    return { steps: timeSteps(rows, { cols, noteAt: (cc) => notes[cc] || `<b>CC${cc}</b>：${cc === cols ? '全部完成。多花了 2 個週期。' : '繼續。'}`, hl: (cc) => (hw ? [1] : []) }).map((s, i) => (i + 1 === cols ? { ...s, tables: [table('兩種 stall 比較', ['方式', '誰處理', '缺點'], [['編譯器插 nop', '軟體', '程式變大；要知道 pipeline 細節；換 CPU 要重編'], ['硬體 stall', '硬體偵測', '需要 Hazard detection unit；一樣浪費時間']], [hw ? 1 : 0])] } : s)) };
   },
 };
 
@@ -142,7 +157,7 @@ const stallDp = {
       { reset: true, o: { chips: chips(5), stage: 'WB' }, now: ['p_a2w', 'p_wb', 'p_wbreg'], comps: { rf: 'now', memtoreg: 'now' }, vals: { p_wb: 'WB=−20', p_wbreg: '寫入 $2', rf: '$2 ← −20' },
         note: '<b>CC5</b>：<code>sub</code> 在 WB 把 −20 寫進 $2；<code>and</code> 仍在 ID，這個週期的<b>後半拍</b>讀到新值 −20。' },
       { reset: true, o: { chips: chips(6), stage: 'EX' }, now: ['p_a_nf', 'p_res'], comps: { alu: 'now' }, vals: { p_a_nf: 'A=−20' },
-        note: '<b>CC6</b>：<code>and</code> 帶著正確的 −20 進入 EX，管線恢復流動。代價：整條管線被卡住了 2 個週期（CPI 變大）。' },
+        note: '<b>CC6</b>：<code>and</code> 帶著正確的 −20 進入 EX，pipeline 恢復流動。代價：整條 pipeline 被卡住了 2 個週期（CPI 變大）。' },
     ];
     return { steps: buildSteps(PL, defs, {}) };
   },
@@ -156,11 +171,11 @@ const fwdT = {
     const arrows = [{ from: [0, 'EX'], to: [1, 'EX'], color: C.red, label: 'EX/MEM → ALU', dx: 22 }, { from: [0, 'MEM'], to: [2, 'EX'], color: C.teal, label: 'MEM/WB → ALU', dx: 30 }];
     const notes = {
       3: '<b>CC3</b>：sub 在 EX 算出 −20（還沒存進暫存器）。and 在 ID。',
-      4: '<b>CC4</b>：sub 的結果已經在 <b>EX/MEM 管線暫存器</b>裡。and 此時進入 EX，<b>直接從 EX/MEM 把 −20 拿來當 ALU 輸入</b>（紅色箭頭），不用等 WB。',
-      5: '<b>CC5</b>：sub 的結果在 <b>MEM/WB</b>。or 在 EX，從 MEM/WB 取 −20（藍綠箭頭）。add 在 ID，靠暫存器檔「前半寫、後半讀」拿到 −20，不用 forwarding。',
+      4: '<b>CC4</b>：sub 的結果已經在 <b>EX/MEM Pipeline Register</b>裡。and 此時進入 EX，<b>直接從 EX/MEM 把 −20 拿來當 ALU 輸入</b>（紅色箭頭），不用等 WB。',
+      5: '<b>CC5</b>：sub 的結果在 <b>MEM/WB</b>。or 在 EX，從 MEM/WB 取 −20（藍綠箭頭）。add 在 ID，靠Register File「前半寫、後半讀」拿到 −20，不用 forwarding。',
       6: '<b>CC6</b>：sw 在 ID 讀 $2，sub 早已寫完，正常。<b>整段程式完全沒有 stall。</b>',
     };
-    return { steps: timeSteps(rows, { cols: 9, arrows, noteAt: (cc) => notes[cc] || (cc === 1 ? '<b>Forwarding（旁路）</b>：結果一算出來，就從管線暫存器直接送給下一條指令的 ALU，<b>不必等到寫回暫存器</b>。' : `<b>CC${cc}</b>：${cc === 9 ? '完成。' : '繼續。'}`), hl: (cc) => (cc === 4 ? [1] : cc === 5 ? [2] : []) }) };
+    return { steps: timeSteps(rows, { cols: 9, arrows, noteAt: (cc) => notes[cc] || (cc === 1 ? '<b>Forwarding (Bypassing)</b>：結果一算出來，就從 Pipeline Register 直接送給下一條指令的 ALU，<b>不必等到寫回暫存器</b>。' : `<b>CC${cc}</b>：${cc === 9 ? '完成。' : '繼續。'}`), hl: (cc) => (cc === 4 ? [1] : cc === 5 ? [2] : []) }) };
   },
 };
 
@@ -172,7 +187,7 @@ const fwdDp = {
     const o = (cc, x = {}) => ({ chips: chipsAt(rows, cc), fwd: true, ...x });
     const defs = [
       { reset: true, o: o(2), now: [], comps: {}, note: '<b>Forwarding 硬體</b>：在 ALU 的兩個輸入前各加一個<b>三選一 MUX</b>（muxA、muxB），再加一個 <b>Forwarding unit</b> 比較暫存器編號、決定 ForwardA / ForwardB。範例：<code>sub $2,$1,$3</code>；<code>and $12,$2,$5</code>；<code>or $13,$6,$2</code>。',
-        tables: [table('MUX 選擇線的意義', ['ForwardA / B', '來源', '說明'], [['00', 'ID/EX', '運算元來自暫存器檔（沒有 hazard）'], ['10', 'EX/MEM', '運算元用前一條指令的 ALU 結果'], ['01', 'MEM/WB', '運算元用前前一條的結果（ALU 或記憶體資料）']])] },
+        tables: [table('MUX 選擇線的意義', ['ForwardA / B', '來源', '說明'], [['00', 'ID/EX', '運算元來自Register File（沒有 hazard）'], ['10', 'EX/MEM', '運算元用前一條指令的 ALU 結果'], ['01', 'MEM/WB', '運算元用前前一條的結果（ALU 或記憶體資料）']])] },
       { reset: true, o: o(3), now: ['p_a_f', 'p_fa', 'p_b_f', 'p_fb'], comps: { alu: 'now', muxA: 'on', muxB: 'on' }, sel: { muxA: 0, muxB: 0 }, vals: { p_a_f: '', p_fa: 'A = $1 = 10', p_fb: 'B = $3 = 30' },
         note: '<b>CC3</b>：sub 在 EX 算 10 − 30 = −20。此時沒有前面的指令會寫它的運算元，ForwardA = ForwardB = <b>00</b>，用 ID/EX 的值。' },
       { reset: true, o: o(4, { stage: 'EX' }), now: ['p_fwex', 'p_fwexb', 'c_fa', 'p_fa', 'f_id', 'f_ex'], comps: { fwdu: 'now', muxA: 'now', exmem: 'on', alu: 'now' }, sel: { muxA: 2, muxB: 0 }, vals: { f_ex: 'EX/MEM.Rd=$2', f_id: 'ID/EX.Rs=$2', p_fwex: 'EX/MEM = −20', c_fa: 'ForwardA=10', p_fa: 'A = −20' },
@@ -182,7 +197,7 @@ const fwdDp = {
         move: [tok(stagePath('p_fwwb'), '−20', C.teal, { dur: 2400 }), tok(stagePath('c_fb'), '01', C.purple, { delay: 0.1 })],
         note: '<b>CC5</b>：<code>or $13,$6,$2</code> 在 EX，它的 rt = $2。此時 sub 在 WB，<b>MEM/WB.Rd = $2 = ID/EX.Rt</b> → <b>ForwardB = 01</b>：muxB 選 <b>MEM/WB</b>（寫回的資料）−20。注意：前一條 and 的 Rd 是 $12，不是 $2，所以不會搶走這個 forward。' },
       { reset: true, o: o(6), now: [], comps: {}, note: '<b>整理</b>：Forwarding 把「寫回暫存器」這個動作拆開，<b>結果一算出來就送回 ALU 輸入</b>。硬體成本：兩個 3-to-1 MUX、一個 Forwarding unit、以及兩條從 EX/MEM、MEM/WB 拉回來的線。',
-        tables: [table('Forwarding unit 的輸出', ['Mux 控制', '來源', '說明'], [['ForwardA = 00', 'ID/EX', '第一個運算元來自暫存器檔'], ['ForwardA = 10', 'EX/MEM', '第一個運算元用前一條 ALU 結果'], ['ForwardA = 01', 'MEM/WB', '第一個運算元用前前一條的結果'], ['ForwardB = 00 / 10 / 01', '同上', '第二個運算元']])] },
+        tables: [table('Forwarding unit 的輸出', ['Mux 控制', '來源', '說明'], [['ForwardA = 00', 'ID/EX', '第一個運算元來自Register File'], ['ForwardA = 10', 'EX/MEM', '第一個運算元用前一條 ALU 結果'], ['ForwardA = 01', 'MEM/WB', '第一個運算元用前前一條的結果'], ['ForwardB = 00 / 10 / 01', '同上', '第二個運算元']])] },
     ];
     return { steps: buildSteps(PL, defs, {}) };
   },
@@ -211,7 +226,7 @@ const detect = {
     const base = { fwd: true, stage: 'EX' };
     const sel = { muxA: d.fa === '00' ? 0 : d.fa === '10' ? 2 : 1, muxB: d.fb === '00' ? 0 : d.fb === '10' ? 2 : 1 };
     const defs = [
-      { reset: true, o: base, now: [], comps: {}, note: `<b>情境：${s.name}</b>（${s.prog}）。Forwarding unit 的工作，是在每個週期比較<b>管線暫存器裡的暫存器編號</b>。圖中三個標籤就是它的輸入。` },
+      { reset: true, o: base, now: [], comps: {}, note: `<b>情境：${s.name}</b>（${s.prog}）。Forwarding unit 的工作，是在每個週期比較<b>Pipeline Register 裡的暫存器編號</b>。圖中三個標籤就是它的輸入。` },
       { reset: true, o: base, now: ['f_id', 'f_ex', 'f_wb'], comps: { fwdu: 'now', idex: 'on', exmem: 'on', memwb: 'on' }, vals: { f_id: `ID/EX.Rs=${reg(i.rs)}、Rt=${reg(i.rt)}`, f_ex: `EX/MEM.Rd=${reg(e.rd)}`, f_wb: `MEM/WB.Rd=${reg(m.rd)}` },
         note: '<b>① 取出編號</b>：EX 階段這條指令要讀的 <b>ID/EX.RegisterRs、ID/EX.RegisterRt</b>；前一條指令要寫的 <b>EX/MEM.RegisterRd</b>；前前一條要寫的 <b>MEM/WB.RegisterRd</b>。' },
       { reset: true, o: base, now: ['f_id', 'f_ex', 'f_wb'], comps: { fwdu: 'now' }, vals: { f_id: `Rs=${reg(i.rs)}、Rt=${reg(i.rt)}`, f_ex: `EX/MEM.Rd=${reg(e.rd)}`, f_wb: `MEM/WB.Rd=${reg(m.rd)}` },
@@ -221,7 +236,7 @@ const detect = {
         note: `<b>③ 還要確認「前面的指令真的會寫暫存器」</b>：編號相同還不夠，必須 <b>RegWrite = 1</b>（例如 sw、beq 不會寫）且 <b>Rd ≠ $0</b>（$0 永遠是 0，不能被 forward）。${sc === 'dbl' ? '<br><b>雙重 hazard</b>：EX/MEM 與 MEM/WB 都寫 $1，要用<b>最新</b>的（EX/MEM）。所以 MEM hazard 的條件要加上「<b>且 EX hazard 不成立</b>」。' : ''}${sc === 'zero' ? '<br>Rd = $0：即使編號相同也<b>不 forward</b>，因為 $0 的值永遠是 0。' : ''}`,
         tables: [table('完整條件', ['種類', '條件', '成立？'], [['EX hazard (A)', 'EX/MEM.RegWrite ∧ EX/MEM.Rd≠0 ∧ EX/MEM.Rd = ID/EX.Rs', yes(d.exA)], ['EX hazard (B)', 'EX/MEM.RegWrite ∧ EX/MEM.Rd≠0 ∧ EX/MEM.Rd = ID/EX.Rt', yes(d.exB)], ['MEM hazard (A)', 'MEM/WB.RegWrite ∧ Rd≠0 ∧ MEM/WB.Rd = ID/EX.Rs ∧ ¬(EX hazard A)', yes(d.memA)], ['MEM hazard (B)', 'MEM/WB.RegWrite ∧ Rd≠0 ∧ MEM/WB.Rd = ID/EX.Rt ∧ ¬(EX hazard B)', yes(d.memB)]])] },
       { reset: true, o: base, sel, now: ['c_fa', 'c_fb', ...(d.fa === '10' ? ['p_fwex'] : d.fa === '01' ? ['p_fwwb'] : ['p_a_f']), ...(d.fb === '10' ? ['p_fwexb', 'p_fwex'] : d.fb === '01' ? ['p_fwwbb', 'p_fwwb'] : ['p_b_f']), 'p_fa', 'p_fb'], comps: { fwdu: 'now', muxA: 'now', muxB: 'now' }, vals: { c_fa: `ForwardA=${d.fa}`, c_fb: `ForwardB=${d.fb}` },
-        note: `<b>④ 輸出</b>：<b>ForwardA = ${d.fa}</b>（${d.fa === '10' ? '用 EX/MEM' : d.fa === '01' ? '用 MEM/WB' : '用暫存器檔，沒有 hazard'}）、<b>ForwardB = ${d.fb}</b>（${d.fb === '10' ? '用 EX/MEM' : d.fb === '01' ? '用 MEM/WB' : '用暫存器檔，沒有 hazard'}）。`,
+        note: `<b>④ 輸出</b>：<b>ForwardA = ${d.fa}</b>（${d.fa === '10' ? '用 EX/MEM' : d.fa === '01' ? '用 MEM/WB' : '用Register File，沒有 hazard'}）、<b>ForwardB = ${d.fb}</b>（${d.fb === '10' ? '用 EX/MEM' : d.fb === '01' ? '用 MEM/WB' : '用Register File，沒有 hazard'}）。`,
         tables: [table('Forwarding unit 的輸出', ['訊號', '值'], [['ForwardA', d.fa], ['ForwardB', d.fb]])] },
     ];
     return { steps: buildSteps(PL, defs, {}) };
@@ -247,7 +262,7 @@ const loaduse = {
         move: [tok(stagePath('p_fwwb'), 'lw data', C.teal, { dur: 2400 })],
         note: '<b>CC5：Forwarding 接手</b>。and 進入 EX，lw 在 WB。<b>MEM/WB.Rd = $2 = ID/EX.Rs</b> → ForwardA = <b>01</b>，muxA 選 MEM/WB 裡剛從記憶體讀出的資料。<b>stall 一個週期 + forwarding</b>，and 就拿到正確的值。' },
       { reset: true, o: o(6), now: [], comps: {}, note: '<b>整合：Detection + Forwarding + Stall</b>：一般 ALU 的 RAW 靠 <b>Forwarding unit</b>（不 stall）；只有 <b>load-use</b> 這個特殊情況，用 <b>Hazard detection unit</b> 先 stall 一個週期，再用 forwarding 補上。',
-        tables: [table('兩個偵測單元分工', ['單元', '位置', '偵測什麼', '動作'], [['Forwarding unit', 'EX 階段', 'EX/MEM.Rd 或 MEM/WB.Rd 等於 ID/EX 的 Rs/Rt', '設定 ForwardA/B，從管線暫存器 forward'], ['Hazard detection unit', 'ID 階段', 'ID/EX.MemRead 且 ID/EX.Rt 等於 IF/ID 的 Rs/Rt（load-use）', 'PCWrite=0、IF/ID.Write=0、ID/EX 控制清 0（stall 一拍）']])] },
+        tables: [table('兩個偵測單元分工', ['單元', '位置', '偵測什麼', '動作'], [['Forwarding unit', 'EX 階段', 'EX/MEM.Rd 或 MEM/WB.Rd 等於 ID/EX 的 Rs/Rt', '設定 ForwardA/B，從 Pipeline Register forward'], ['Hazard detection unit', 'ID 階段', 'ID/EX.MemRead 且 ID/EX.Rt 等於 IF/ID 的 Rs/Rt（load-use）', 'PCWrite=0、IF/ID.Write=0、ID/EX 控制清 0（stall 一拍）']])] },
     ];
     return { steps: buildSteps(PL, defs, {}) };
   },
@@ -289,13 +304,13 @@ const ctrlT = {
     } else if (how === 'ok') {
       rows = schedule([ins('beq $1,$3,7  (不跳)'), ins(A), ins(O), ins(D)]);
       cols = 8;
-      notes = { 1: '<b>改良 2：預測「不跳」</b>，先繼續取下一條。', 2: '<b>CC2</b>：IF 繼續取 and（賭這個分支不會跳）。', 3: '<b>CC3</b>：beq 在 ID 判斷完 —— <b>不跳，猜對了</b>！and、or 已在管線中，一個週期都沒浪費。', 6: '<b>猜對：penalty = 0</b>。' };
+      notes = { 1: '<b>改良 2：預測「不跳」</b>，先繼續取下一條。', 2: '<b>CC2</b>：IF 繼續取 and（賭這個分支不會跳）。', 3: '<b>CC3</b>：beq 在 ID 判斷完 —— <b>不跳，猜對了</b>！and、or 已在 pipeline 中，一個週期都沒浪費。', 6: '<b>猜對：penalty = 0</b>。' };
     } else if (how === 'bad') {
       rows = schedule([ins(B), ins(A + ' (抓錯了)'), ins(TG + '  (跳到這)')], { cut: { 1: 'IF' }, delay: { 2: 2 } });
-      notes = { 1: '<b>預測不跳，但這次其實會跳。</b>', 2: '<b>CC2</b>：先取了 and（賭不跳）。beq 在 ID 判斷：<b>要跳！</b>', 3: '<b>CC3</b>：<b>flush</b>：把 IF/ID 裡的 and 清成 nop（紅色 ✕），同時從目標位址取 lw。<b>猜錯的代價：1 個週期</b>（若判斷在 MEM 則是 3 個）。', 6: '<b>Flush</b> 的做法與 load-use 的 stall 類似：把管線暫存器裡錯誤指令的控制訊號清成 0，使它變成 nop。' };
+      notes = { 1: '<b>預測不跳，但這次其實會跳。</b>', 2: '<b>CC2</b>：先取了 and（賭不跳）。beq 在 ID 判斷：<b>要跳！</b>', 3: '<b>CC3</b>：<b>flush</b>：把 IF/ID 裡的 and 清成 nop（紅色 ✕），同時從目標位址取 lw。<b>猜錯的代價：1 個週期</b>（若判斷在 MEM 則是 3 個）。', 6: '<b>Flush</b> 的做法與 load-use 的 stall 類似：把 Pipeline Register 裡錯誤指令的控制訊號清成 0，使它變成 nop。' };
     } else {
       rows = schedule([ins(B), ins('sub $10,$4,$8 (delay slot)'), ins(TG + '  (跳到這)')]);
-      notes = { 1: '<b>延遲分支 (Delayed branch)</b>：不管跳不跳，<b>分支後面那一條指令（delay slot）一定會執行</b>。', 2: '<b>CC2</b>：delay slot 的指令正常取指。編譯器會把一條<b>和分支無關的指令</b>搬到這裡（例如 beq 前面的 sub）。', 3: '<b>CC3</b>：沒有 bubble，直接取目標 lw。<b>penalty = 0</b>（前提是找得到有用的指令；找不到就放 nop）。', 6: '<b>缺點</b>：需要編譯器支援；管線更深時一個 delay slot 不夠用。MIPS 當初採用，現代處理器多改用動態預測。' };
+      notes = { 1: '<b>延遲分支 (Delayed branch)</b>：不管跳不跳，<b>分支後面那一條指令（delay slot）一定會執行</b>。', 2: '<b>CC2</b>：delay slot 的指令正常取指。編譯器會把一條<b>和分支無關的指令</b>搬到這裡（例如 beq 前面的 sub）。', 3: '<b>CC3</b>：沒有 bubble，直接取目標 lw。<b>penalty = 0</b>（前提是找得到有用的指令；找不到就放 nop）。', 6: '<b>缺點</b>：需要編譯器支援；pipeline 更深時一個 delay slot 不夠用。MIPS 當初採用，現代處理器多改用動態預測。' };
     }
     const steps = timeSteps(rows, { cols, noteAt: (cc) => notes[cc] || `<b>CC${cc}</b>：${cc === cols ? '完成。' : '繼續。'}`, hl: (cc) => (how === 'bad' && cc === 3 ? [1] : []) });
     return { steps };
@@ -309,20 +324,20 @@ const ctrlDp = {
     const rows = schedule(CT.map((l) => ins(l)), { cut: { 1: 'EX', 2: 'ID', 3: 'IF' }, delay: { 4: 4 } });
     const o = (cc, x = {}) => ({ chips: chipsAt(rows, cc), ...x });
     const defs = [
-      { reset: true, o: o(2), now: [], comps: {}, note: '<b>Control hazard</b>：<code>beq</code> 的結果要到 <b>MEM 階段</b>才知道。在這之前，管線不知道下一條該取哪裡，只好<b>先猜「不跳」繼續取後面三條</b>（and、or、add）。' },
-      { reset: true, o: o(3), now: ['p_pc', 'p_pc4'], comps: { alu: 'now', pc: 'on' }, note: '<b>CC3</b>：beq 在 EX，ALU 做 $1 − $3、分支加法器算好目標。管線裡已有 and（ID）與 or（IF），它們都是「猜不跳」才取的。' },
+      { reset: true, o: o(2), now: [], comps: {}, note: '<b>Control hazard</b>：<code>beq</code> 的結果要到 <b>MEM 階段</b>才知道。在這之前，pipeline 不知道下一條該取哪裡，只好<b>先猜「不跳」繼續取後面三條</b>（and、or、add）。' },
+      { reset: true, o: o(3), now: ['p_pc', 'p_pc4'], comps: { alu: 'now', pc: 'on' }, note: '<b>CC3</b>：beq 在 EX，ALU 做 $1 − $3、分支加法器算好目標。pipeline 裡已有 and（ID）與 or（IF），它們都是「猜不跳」才取的。' },
       { reset: true, o: o(4, { stage: 'MEM' }), now: ['p_zero2', 'p_and', 'p_btgt'], comps: { and: 'now', pcsrc: 'now', exmem: 'on' }, sel: { pcsrc: 1 }, vals: { p_zero2: 'Zero=1', p_and: 'PCSrc=1（要跳！）', p_btgt: '目標 = 0x1028' },
         move: [tok(stagePath('p_zero2'), 'Zero=1', C.red), tok(stagePath('p_btgt'), '0x1028', C.teal, { delay: 0.3, dur: 2400 })],
         note: '<b>CC4：終於知道要跳了</b>。EX/MEM 的 Zero = 1，Branch ∧ Zero → <b>PCSrc = 1</b>，PC 將改成分支目標。但此時 <b>and（EX）、or（ID）、add（IF）都是錯的指令</b>（紅色），必須<b>全部 flush</b>：把它們的控制訊號清成 0，變成 nop。' },
       { reset: true, o: o(5, { stage: 'IF' }), now: ['p_pc', 'p_inst'], comps: { pc: 'now', im: 'now' }, vals: { pc: 'PC = 目標' },
-        note: '<b>CC5</b>：PC 已改成目標，IF 取出 <code>lw $4,50($7)</code>。其餘階段是 bubble。<b>白白浪費了 3 個週期</b>。所以才要把判斷提早到 ID（只浪費 1 個）或做分支預測。',
+        note: '<b>CC5</b>：PC 已改成目標，IF 取出 <code>lw $4,50($7)</code>。其餘階段是 bubble。<b>白白浪費了 3 個週期</b>。所以才要把判斷提早到 ID（只浪費 1 個）或做 branch prediction。',
         tables: [table('Control hazard 的處理方式', ['方法', '分支判斷在哪', '預測錯的代價'], [['等結果（stall）', 'MEM', '3 個週期（每次分支）'], ['提早判斷', 'ID（專用比較器 + 加法器）', '1 個週期'], ['預測不跳', 'ID', '猜對 0；猜錯 1'], ['動態預測（BHT）', 'ID', '依預測準確率'], ['Delayed branch', '—', '0（delay slot 有用時）']])] },
     ];
     return { steps: buildSteps(PL, defs, {}) };
   },
 };
 
-/* 1-bit / 2-bit 分支預測 */
+/* 1-bit / 2-bit branch prediction */
 const bp = {
   w: 900, h: 330, minW: 760,
   controls: [{ key: 'kind', label: '預測器', type: 'select', options: [['1', '1-bit'], ['2', '2-bit']] }],

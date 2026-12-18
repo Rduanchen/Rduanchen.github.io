@@ -16,15 +16,15 @@ const build = {
     const B = [...M, 'shl', 'badd', 'and', 'pcsrc', 'w_sxs', 'w_shl', 'w_pc4b', 'w_badd', 'w_zero', 'w_and', 'w_pcn'];
     const defs = [
       { focus: F, comps: { pc: 'now', im: 'now', add4: 'now' }, now: ['w_pc', 'w_pcadd', 'w_four', 'w_pc4', 'w_ibus'],
-        note: '<b>Step 1　取指 (Fetch)</b>：所有指令都從這裡開始。<b>PC</b> 存著目前指令的位址 → <b>指令記憶體</b>吐出 32-bit 指令；<b>加法器</b>同時算 PC+4。<br>暫存器轉移：<code>IR ← Mem[PC]；PC ← PC + 4</code>' },
+        note: '<b>Step 1　取指 (Fetch)</b>：所有指令都從這裡開始。<b>PC</b> 存著目前指令的位址 → <b>Instruction memory</b>吐出 32-bit 指令；<b>加法器</b>同時算 PC+4。<br>暫存器轉移：<code>IR ← Mem[PC]；PC ← PC + 4</code>' },
       { focus: R, comps: { rf: 'now', alu: 'now', regdst: 'now', alusrc: 'now', memtoreg: 'now' }, now: ['w_ibusv', 'w_rs', 'w_rt', 'w_rtm', 'w_rd', 'w_wr', 'w_rd1', 'w_rd2a', 'w_alub', 'w_res', 'w_byp', 'w_wb'],
-        note: '<b>Step 2　R-format（add、sub…）</b>：rs、rt 讀出兩個暫存器 → <b>ALU</b> 運算 → 結果寫回 <b>rd</b>。<br>暫存器轉移：<code>R[rd] ← R[rs] op R[rt]</code><br>為了和 lw 共用同一條 datapath，需要三個 <b>MUX</b>：RegDst（寫 rd 還是 rt）、ALUSrc（第二個運算元是暫存器還是立即值）、MemtoReg（寫回 ALU 還是記憶體）。' },
+        note: '<b>R-format 的運算流程</b>：rs、rt 讀出兩個暫存器 → <b>ALU</b> 運算 → 結果寫回 <b>rd</b>。<br>為了和 lw 共用 datapath，需要三個 <b>MUX</b>：<ul><li><b>RegDst</b>：選擇寫回的暫存器是 rd 還是 rt</li><li><b>ALUSrc</b>：選擇 ALU 的第二個運算元是暫存器還是immediate value</li><li><b>MemtoReg</b>：選擇寫回的資料是 ALU 結果還是記憶體資料</li></ul>' },
       { focus: M, comps: { sext: 'now', dmem: 'now' }, now: ['w_imm', 'w_sxa', 'w_rd2b', 'w_mrd'],
-        note: '<b>Step 3　lw / sw</b>：多了兩個元件 ——<b>符號擴充</b>（16-bit offset → 32-bit）與<b>資料記憶體</b>。ALU 用「基底暫存器 + offset」算位址。<br><code>lw：R[rt] ← Mem[R[rs] + SignExt(imm)]</code>　<code>sw：Mem[R[rs] + SignExt(imm)] ← R[rt]</code>' },
+        note: '<b>Step 3　lw / sw</b>：多了兩個元件 ——<b>Sign extend</b>（16-bit offset → 32-bit）與<b>Data memory</b>。ALU 用「基底暫存器 + offset」算位址。<br><code>lw：R[rt] ← Mem[R[rs] + SignExt(imm)]</code>　<code>sw：Mem[R[rs] + SignExt(imm)] ← R[rt]</code>' },
       { focus: B, comps: { shl: 'now', badd: 'now', and: 'now', pcsrc: 'now' }, now: ['w_sxs', 'w_shl', 'w_pc4b', 'w_badd', 'w_zero', 'w_and', 'w_pcn'],
-        note: '<b>Step 4　beq</b>：ALU 做 rs − rt，<b>Zero</b>=1 代表相等。另外用一個<b>專屬加法器</b>算分支目標：<code>PC+4 + (SignExt(imm) &lt;&lt; 2)</code>。<b>Branch AND Zero</b> 決定下一個 PC 選哪一條。<br>為什麼要另一個加法器？因為 ALU 在同一個週期忙著做減法比較，PC+4 的加法器也忙著，三個加法同時發生就需要三個運算單元。' },
+        note: '<b>Step 4　beq</b>：<ul><li>ALU 做 rs − rt，<b>Zero</b>=1 代表相等</li><li>用一個<b>專屬加法器</b>算分支目標：<code>PC+4 + (SignExt(imm) &lt;&lt; 2)</code></li><li><b>Branch AND Zero</b> 決定下一個 PC 選哪一條</li></ul>為什麼要另一個加法器？<ul><li>ALU 在同一個週期忙著做減法比較</li><li>PC+4 的加法器也在使用中</li><li>三個加法同時發生，所以需要三個運算單元</li></ul>' },
       { focus: undefined, comps: {}, now: [],
-        note: '<b>Step 5　合併完成</b>：這就是單週期的完整 Datapath（教科書 Fig 4.11）。所有指令共用這一張圖，不同的只是各個 MUX 與記憶體開關的值 —— 那就是下一章<b>控制單元</b>的工作。<br>注意<b>指令記憶體</b>與<b>資料記憶體</b>是分開的：同一個週期裡，取指與 lw/sw 存取資料會同時發生。' },
+        note: '<b>Step 5　合併完成</b>：這就是單週期的完整 Datapath（教科書 Fig 4.11）。<ul><li>所有指令共用這一張圖</li><li>不同的只是各個 MUX 與記憶體開關的值 —— 那就是下一章<b>控制單元</b>的工作</li><li><b>Instruction memory</b>與<b>Data memory</b>是分開的：同一個週期裡，取指與 lw/sw 存取資料會同時發生</li></ul>' },
     ];
     return { steps: buildSteps(SC, defs) };
   },

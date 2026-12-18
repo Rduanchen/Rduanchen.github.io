@@ -101,14 +101,14 @@ export function singleSteps(t, { ctl = false, names = true } = {}) {
 
   /* 1. IF */
   defs.push({
-    note: `<b>① IF 取指</b>：PC = <code>${pcHex(t.pc)}</code> 當作位址送進<b>指令記憶體</b>，讀出 32-bit 指令 <code>${t.text}</code>（機器碼 <code>${hex(t.word)}</code>）。同一時間，<b>PC+4 加法器</b>算出下一行位址 <code>${pcHex(t.pc4)}</code>。`,
+    note: `<b>① IF 取指</b>：PC = <code>${pcHex(t.pc)}</code> 當作位址送進<b>Instruction memory</b>，讀出 32-bit 指令 <code>${t.text}</code>（機器碼 <code>${hex(t.word)}</code>）。同一時間，<b>PC+4 加法器</b>算出下一行位址 <code>${pcHex(t.pc4)}</code>。`,
     now: ['w_pc', 'w_pcadd', 'w_four', 'w_pc4', 'w_ibus', 'w_ibusv'],
     comps: { pc: 'now', im: 'now', add4: 'now' },
     vals: { w_pc: `PC=${pcHex(t.pc)}`, w_pc4: `PC+4=${pcHex(t.pc4)}`, im: hex(t.word) },
     move: [tok(P('w_pc'), pcHex(t.pc)), tok(P('w_pcadd'), pcHex(t.pc), C.blue, { delay: 0.05 }), tok(P('w_pc4'), pcHex(t.pc4), C.green, { delay: 0.35 }), tok(P('w_ibus'), hex(t.word), C.purple, { delay: 0.5, end: 1 })],
     tables: [tb('IF 階段：每個元件做了什麼', [
       ['PC', '—', '存著目前這行指令的位址', pcHex(t.pc)],
-      ['指令記憶體', `位址 ${pcHex(t.pc)}`, '依位址讀出一個 word（只讀，不會寫入）', hex(t.word)],
+      ['Instruction memory', `位址 ${pcHex(t.pc)}`, '依位址讀出一個 word（只讀，不會寫入）', hex(t.word)],
       ['Add (PC+4)', `${pcHex(t.pc)} 與 常數 4`, '一行指令佔 4 bytes，所以 +4 指向下一行', pcHex(t.pc4)],
     ])],
   });
@@ -119,7 +119,7 @@ export function singleSteps(t, { ctl = false, names = true } = {}) {
     ? `欄位拆解：op=<code>${f.op}</code>｜rs=<code>${f.rs}</code> (${r(t.rs)})｜rt=<code>${f.rt}</code> (${r(t.rt)})｜rd=<code>${f.rd}</code> (${r(t.rd)})｜shamt=0｜funct=<code>${bin(t.funct, 6)}</code>`
     : `欄位拆解：op=<code>${f.op}</code>｜rs=<code>${f.rs}</code> (${r(t.rs)})｜rt=<code>${f.rt}</code> (${r(t.rt)})｜immediate=<code>${f.imm}</code> (= ${t.imm})`;
   defs.push({
-    note: `<b>② ID 解碼 / 讀暫存器</b>：指令被拆成欄位。<b>rs、rt</b> 當作暫存器編號讀出 <b>R[${r(t.rs)}] = ${t.rd1}</b>、<b>R[${r(t.rt)}] = ${t.rd2}</b>；${isR ? 'rd 與 rt 經 <b>RegDst MUX</b> 選出要寫入的暫存器 (選 rd)' : isLw ? '16-bit 立即值做<b>符號擴充</b>成 32-bit；RegDst MUX 選 rt 當寫入暫存器' : '16-bit 立即值做<b>符號擴充</b>成 32-bit；這個指令不寫暫存器，寫入暫存器編號沒有作用'}。<br>${fieldNote}`,
+    note: `<b>② ID 解碼 / 讀暫存器</b>：指令被拆成欄位。<b>rs、rt</b> 當作暫存器編號讀出 <b>R[${r(t.rs)}] = ${t.rd1}</b>、<b>R[${r(t.rt)}] = ${t.rd2}</b>；${isR ? 'rd 與 rt 經 <b>RegDst MUX</b> 選出要寫入的暫存器 (選 rd)' : isLw ? '16-bit immediate value做<b>Sign extend</b>成 32-bit；RegDst MUX 選 rt 當寫入暫存器' : '16-bit immediate value做<b>Sign extend</b>成 32-bit；這個指令不寫暫存器，寫入暫存器編號沒有作用'}。<br>${fieldNote}`,
     now: ['w_rs', 'w_rt', 'w_rtm', 'w_rd', 'w_imm', 'w_wr', 'w_rd1', 'w_rd2a', 'w_rd2b', 'w_sxa', 'w_sxs', ...(ctl ? ['w_op'] : [])],
     comps: { rf: 'now', sext: 'now', regdst: 'now' },
     sel: { regdst: s.RegDst === 'X' ? 'X' : +s.RegDst },
@@ -130,7 +130,7 @@ export function singleSteps(t, { ctl = false, names = true } = {}) {
     move: [tok(P('w_rs'), r(t.rs)), tok(P('w_rt'), r(t.rt), C.blue, { delay: 0.05 }), tok(isR ? P('w_rd') : P('w_imm'), isR ? r(t.rd) : String(t.imm), C.amber, { delay: 0.1 }),
       tok(P('w_rd1'), String(t.rd1), C.green, { delay: 0.5 }), tok(P('w_rd2a'), String(t.rd2), C.green, { delay: 0.55 }), ...(isR ? [] : [tok(P('w_sxa'), String(t.imm), C.amber, { delay: 0.5 })])],
     tables: [tb('ID 階段：每個元件做了什麼', [
-      ['Registers（讀）', `Read reg 1 = ${r(t.rs)}、Read reg 2 = ${r(t.rt)}`, '組合邏輯：依編號立刻把兩個暫存器的值輸出（讀不用等 clock）', `Read data 1 = ${t.rd1}、Read data 2 = ${t.rd2}`],
+      ['Registers（讀）', `Read reg 1 = ${r(t.rs)}、Read reg 2 = ${r(t.rt)}`, '邏輯元件：依編號立刻把兩個暫存器的值輸出（讀不用等 clock）', `Read data 1 = ${t.rd1}、Read data 2 = ${t.rd2}`],
       ['Sign extend', isR ? '（R-type 用不到）' : `16-bit ${f.imm}`, isR ? '輸出被 ALUSrc 擋掉' : '複製最高位元補滿高 16 位，32-bit 值不變號', isR ? '—' : `${t.imm}`],
       ['RegDst MUX', `0: rt=${r(t.rt)}、1: rd=${r(t.rd)}`, `依 RegDst=${s.RegDst} 選一個編號`, s.RegDst === 'X' ? '不使用' : r(t.wreg)],
     ])],
@@ -141,7 +141,7 @@ export function singleSteps(t, { ctl = false, names = true } = {}) {
     : isBeq ? `ALU 做<b>減法</b> ${t.rd1} − ${t.aluB} = ${t.aluRes}，用 <b>Zero</b> 判斷兩者是否相等（Zero=${t.zero}）`
       : `ALU 做<b>加法</b>算有效位址：基底 ${t.rd1} + offset ${t.imm} = <b>${t.aluRes}</b>`;
   defs.push({
-    note: `<b>③ EX 執行</b>：<b>ALUSrc MUX</b> 決定 ALU 的第二個運算元 —— ALUSrc=${s.ALUSrc} → ${s.ALUSrc === '1' ? '選<b>符號擴充後的立即值</b>' : '選<b>暫存器 R[rt]</b>'} = ${t.aluB}。${exNote}。<br>同時，立即值左移 2 位（×4）後與 PC+4 相加，算出<b>分支目標</b> ${pcHex(t.brTarget)}${isBeq ? '' : '（這個指令不是分支，結果不會被選用）'}。`,
+    note: `<b>③ EX 執行</b>：<b>ALUSrc MUX</b> 決定 ALU 的第二個運算元 —— ALUSrc=${s.ALUSrc} → ${s.ALUSrc === '1' ? '選<b>Sign extend 後的immediate value</b>' : '選<b>暫存器 R[rt]</b>'} = ${t.aluB}。${exNote}。<br>同時，immediate value左移 2 位（×4）後與 PC+4 相加，算出<b>分支目標</b> ${pcHex(t.brTarget)}${isBeq ? '' : '（這個指令不是分支，結果不會被選用）'}。`,
     now: ['w_alub', 'w_shl', 'w_pc4b', 'w_badd', 'w_zero', 'w_res', ...(ctl ? ['w_funct', 'c_aluctl'] : [])],
     comps: { alusrc: 'now', alu: 'now', shl: 'now', badd: 'now', ...(ctl ? { aluctl: 'now' } : {}) },
     sel: { alusrc: +s.ALUSrc },
@@ -159,9 +159,9 @@ export function singleSteps(t, { ctl = false, names = true } = {}) {
   /* 4. MEM */
   const memNow = isLw ? ['w_mrd'] : isSw ? [] : ['w_byp'];
   defs.push({
-    note: isLw ? `<b>④ MEM 存取記憶體</b>：ALU 的結果 ${t.aluRes} 當<b>位址</b>送進資料記憶體；MemRead=1，讀出 <b>Mem[${t.addr}] = ${t.memData}</b>。`
+    note: isLw ? `<b>④ MEM 存取記憶體</b>：ALU 的結果 ${t.aluRes} 當<b>位址</b>送進 Data memory；MemRead=1，讀出 <b>Mem[${t.addr}] = ${t.memData}</b>。`
       : isSw ? `<b>④ MEM 存取記憶體</b>：ALU 的結果 ${t.aluRes} 當<b>位址</b>；<b>R[${r(t.rt)}] = ${t.rd2}</b> 從 Read data 2 走到 Write data；MemWrite=1，在 clock 邊緣把 <b>${t.rd2} 寫進 Mem[${t.addr}]</b>。`
-        : `<b>④ MEM</b>：${isR ? 'R-type' : 'beq'} 不需要存取資料記憶體（MemRead=0、MemWrite=0），ALU 結果 ${t.aluRes} 沿著<b>旁路</b>直接繞過資料記憶體。`,
+        : `<b>④ MEM</b>：${isR ? 'R-type' : 'beq'} 不需要存取 Data memory（MemRead=0、MemWrite=0），ALU 結果 ${t.aluRes} 沿著 <b>bypass</b>  直接繞過 Data memory。`,
     now: memNow,
     comps: isLw || isSw ? { dmem: 'now' } : {},
     vals: isLw ? { w_mrd: `Mem[${t.addr}]=${t.memData}` } : isSw ? { w_rd2b: `W=${t.rd2}`, dmem: `Mem[${t.addr}] ← ${t.rd2}` } : { w_byp: `${t.aluRes}` },
@@ -169,8 +169,8 @@ export function singleSteps(t, { ctl = false, names = true } = {}) {
       : isSw ? [tok(P('w_res'), String(t.aluRes), C.blue), tok(P('w_rd2b'), String(t.rd2), C.green)]
         : [tok(P('w_byp'), String(t.aluRes), C.blue)],
     tables: [tb('MEM 階段：每個元件做了什麼', [
-      ['資料記憶體', isLw ? `Address=${t.addr}` : isSw ? `Address=${t.addr}、Write data=${t.rd2}` : '（沒有被使用）', isLw ? 'MemRead=1：依位址讀出資料' : isSw ? 'MemWrite=1：在時脈邊緣寫入' : '不讀也不寫，內容不變', isLw ? `Read data=${t.memData}` : isSw ? `Mem[${t.addr}]=${t.rd2}` : '—'],
-      ...(isLw || isSw ? [] : [['旁路線', `ALU 結果 ${t.aluRes}`, '直接跳過 MEM 去 WB 的 MUX', `${t.aluRes}`]]),
+      ['Data memory', isLw ? `Address=${t.addr}` : isSw ? `Address=${t.addr}、Write data=${t.rd2}` : '（沒有被使用）', isLw ? 'MemRead=1：依位址讀出資料' : isSw ? 'MemWrite=1：在 clock 邊緣寫入' : '不讀也不寫，內容不變', isLw ? `Read data=${t.memData}` : isSw ? `Mem[${t.addr}]=${t.rd2}` : '—'],
+      ...(isLw || isSw ? [] : [['Bypass 線', `ALU 結果 ${t.aluRes}`, '直接跳過 MEM 去 WB 的 MUX', `${t.aluRes}`]]),
     ])],
   });
 
@@ -186,13 +186,13 @@ export function singleSteps(t, { ctl = false, names = true } = {}) {
     move: s.RegWrite === '1' ? [tok(isLw ? P('w_mrd') : P('w_byp'), String(t.wbData), C.green), tok(P('w_wb'), String(t.wbData), C.green, { delay: 0.35 })] : [],
     tables: [tb('WB 階段：每個元件做了什麼', [
       ['MemtoReg MUX', `0: ALU=${t.aluRes}、1: Mem=${t.memData ?? '—'}`, s.MemtoReg === 'X' ? '值不重要 (don\'t care)' : `MemtoReg=${s.MemtoReg}`, s.RegWrite === '1' ? `${t.wbData}` : '—'],
-      ['Registers（寫）', s.RegWrite === '1' ? `Write reg=${r(t.wreg)}、Write data=${t.wbData}` : '（RegWrite=0）', s.RegWrite === '1' ? '時脈邊緣才真正寫入' : '暫存器不會被改', s.RegWrite === '1' ? `${r(t.wreg)} = ${t.wbData}` : '不變'],
+      ['Registers（寫）', s.RegWrite === '1' ? `Write reg=${r(t.wreg)}、Write data=${t.wbData}` : '（RegWrite=0）', s.RegWrite === '1' ? 'clock 邊緣才真正寫入' : '暫存器不會被改', s.RegWrite === '1' ? `${r(t.wreg)} = ${t.wbData}` : '不變'],
     ])],
   });
 
   /* 6. 下一個 PC */
   defs.push({
-    note: `<b>⑥ 決定下一個 PC</b>：<b>PCSrc = Branch AND Zero</b> = ${s.Branch} AND ${t.zero} = <b>${t.taken ? 1 : 0}</b> → ${t.taken ? `選<b>分支目標</b>，跳到 <code>${pcHex(t.brTarget)}</code>` : `選 <b>PC+4</b>，繼續執行 <code>${pcHex(t.pc4)}</code>`}。時脈邊緣一到，PC 被更新，下一個週期從新的位址開始。`,
+    note: `<b>⑥ 決定下一個 PC</b>：<b>PCSrc = Branch AND Zero</b> = ${s.Branch} AND ${t.zero} = <b>${t.taken ? 1 : 0}</b> → ${t.taken ? `選<b>分支目標</b>，跳到 <code>${pcHex(t.brTarget)}</code>` : `選 <b>PC+4</b>，繼續執行 <code>${pcHex(t.pc4)}</code>`}。clock 邊緣一到，PC 被更新，下一個週期從新的位址開始。`,
     now: ['w_and', 'w_pcn', ...(ctl ? ['c_branch'] : [])],
     comps: { and: 'now', pcsrc: 'now', pc: 'now' },
     sel: { pcsrc: t.taken ? 1 : 0 },

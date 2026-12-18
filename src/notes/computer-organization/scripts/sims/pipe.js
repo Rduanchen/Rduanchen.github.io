@@ -1,4 +1,4 @@
-/* 管線化 MIPS Datapath（教科書 Fig 4.41 + Forwarding / Hazard detection）：版面 */
+/* pipelined MIPS Datapath（教科書 Fig 4.41 + Forwarding / Hazard detection）：版面 */
 import { C, T, table } from '../engine.js';
 import { buildSteps, pathOf, draw } from './draw.js';
 import { hex, pcHex } from './mips.js';
@@ -136,7 +136,7 @@ export const PL = {
 export const stagePath = (...ids) => pathOf(PL, ...ids);
 export { draw, buildSteps };
 
-/* ---------- 把「某一個指令」在五個階段的動作畫在管線 datapath 上 ---------- */
+/* ---------- 把「某一個指令」在五個運算階段的動作畫在 pipeline datapath 上 ---------- */
 const tok = (path, label, color = C.blue, extra = {}) => ({ path, label, color, ...extra });
 
 export function pipeStageSteps(t, { names = true } = {}) {
@@ -145,33 +145,33 @@ export function pipeStageSteps(t, { names = true } = {}) {
   const R = (n) => '$' + (names ? ['zero', 'at', 'v0', 'v1', 'a0', 'a1', 'a2', 'a3', 't0', 't1', 't2'][n] ?? n : n);
   const st = (title, rows) => table(title, ['元件', '做了什麼'], rows);
   const defs = [
-    { o: { stage: 'IF' }, now: ['p_pc', 'p_pcadd', 'p_four', 'p_pc4', 'p_inst'], comps: { pc: 'now', im: 'now', add4: 'now', ifid: 'now' },
+    { o: { stage: 'IF' }, now: ['p_pc', 'p_pcadd', 'p_four', 'p_pc4', 'p_inst', 'p_pc4loop', 'p_pcn'], comps: { pc: 'now', im: 'now', add4: 'now', ifid: 'now', pcsrc: 'now' }, sel: { pcsrc: 0 },
       vals: { p_pc: pcHex(t.pc), p_pc4: pcHex(t.pc4), p_inst: hex(t.word) },
       move: [tok(P('p_pc'), pcHex(t.pc)), tok(P('p_pc4'), pcHex(t.pc4), C.green, { delay: 0.2 }), tok(P('p_inst'), hex(t.word), C.purple, { delay: 0.3 })],
-      note: `<b>IF（取指）</b>：用 PC 到指令記憶體取出 <code>${t.text}</code>，同時算 PC+4。clock 邊緣一到，<b>指令與 PC+4 被存進 IF/ID</b>，下一個週期這條指令就進入 ID 階段，而 IF 階段已經去抓下一條了。每個指令都一樣。`,
-      tables: [st('IF 階段', [['PC', `存 ${pcHex(t.pc)}`], ['指令記憶體', `讀出 ${hex(t.word)}`], ['Add', `${pcHex(t.pc)} + 4 = ${pcHex(t.pc4)}`], ['IF/ID', '存下指令、PC+4']])] },
+      note: `<b>IF（取指）</b>：用 PC 到 Instruction memory 取出 <code>${t.text}</code>，同時算 PC+4。PC+4 同時經 MUX 寫回 PC（預設不跳）。clock 邊緣一到，<b>指令與 PC+4 被存進 IF/ID</b>，下一個週期這條指令就進入 ID 階段，而 IF 階段已經去抓下一條了。每個指令都一樣。`,
+      tables: [st('IF 階段', [['PC', `存 ${pcHex(t.pc)}`], ['Instruction memory', `讀出 ${hex(t.word)}`], ['Add', `${pcHex(t.pc)} + 4 = ${pcHex(t.pc4)}`], ['IF/ID', '存下指令、PC+4']])] },
     { o: { stage: 'ID' }, now: ['p_rs', 'p_rt', 'p_imm', 'p_rd1', 'p_rd2', 'p_sx', 'p_rt2', 'p_rd', 'p_pc4b'], comps: { rf: 'now', sext: 'now', idex: 'now' },
       vals: { p_rs: `rs=${R(t.rs)}`, p_rt: `rt=${R(t.rt)}`, p_rd1: `${t.rd1}`, p_rd2: `${t.rd2}`, p_sx: isR ? '' : `${t.imm}` },
       move: [tok(P('p_rs'), R(t.rs)), tok(P('p_rt'), R(t.rt), C.blue, { delay: 0.1 }), tok(P('p_rd1'), String(t.rd1), C.green, { delay: 0.5 }), tok(P('p_rd2'), String(t.rd2), C.green, { delay: 0.55 })],
-      note: `<b>ID（解碼 / 讀暫存器）</b>：把 rs、rt 當編號讀出 <b>R[${R(t.rs)}] = ${t.rd1}</b>、<b>R[${R(t.rt)}] = ${t.rd2}</b>；立即值做符號擴充${isR ? '（R-type 用不到）' : ` → ${t.imm}`}。同時把 rt、rd 編號與 PC+4 一起往後送。結果在 clock 邊緣存進 <b>ID/EX</b>。`,
-      tables: [st('ID 階段', [['Registers', `讀出 ${t.rd1}、${t.rd2}`], ['Sign extend', isR ? '不使用' : `${t.imm}`], ['ID/EX', '存下 PC+4、兩個暫存器值、立即值、rt、rd']])] },
+      note: `<b>ID（解碼 / 讀暫存器）</b>：把 rs、rt 當編號讀出 <b>R[${R(t.rs)}] = ${t.rd1}</b>、<b>R[${R(t.rt)}] = ${t.rd2}</b>；immediate value做 Sign extend${isR ? '（R-type 用不到）' : ` → ${t.imm}`}。同時把 rt、rd 編號與 PC+4 一起往後送。結果在 clock 邊緣存進 <b>ID/EX</b>。`,
+      tables: [st('ID 階段', [['Registers', `讀出 ${t.rd1}、${t.rd2}`], ['Sign extend', isR ? '不使用' : `${t.imm}`], ['ID/EX', '存下 PC+4、兩個暫存器值、immediate value、rt、rd']])] },
     { o: { stage: 'EX' }, now: ['p_a_nf', 'p_b_nf', 'p_imm_alu', 'p_funct', 'p_ctl', 'p_alub', 'p_res', 'p_zero', 'p_pc4c', 'p_imm_sh', 'p_shl', 'p_badd', 'p_rtx', 'p_rdx', 'p_dest', 'p_sd_nf'], comps: { alu: 'now', alusrc: 'now', aluctl: 'now', shl: 'now', badd: 'now', regdst: 'now', exmem: 'now' },
       sel: { alusrc: t.sig.ALUSrc === '1' ? 1 : 0, regdst: t.sig.RegDst === 'X' ? 'X' : +t.sig.RegDst },
       vals: { p_alub: `B=${t.aluB}`, p_res: `ALU=${t.aluRes}`, p_zero: `Zero=${t.zero}`, p_badd: isBeq ? `目標=${pcHex(t.brTarget)}` : '' },
       move: [tok(P('p_a_nf'), String(t.rd1), C.green), tok(P('p_alub'), String(t.aluB), C.green, { delay: 0.2 }), tok(P('p_res'), String(t.aluRes), C.blue, { delay: 0.6 })],
       note: `<b>EX（執行）</b>：${isR ? `ALU 算 ${t.rd1} ${({ add: '+', sub: '−', and: '&', or: '|', slt: '<' })[t.op]} ${t.aluB} = <b>${t.aluRes}</b>` : isBeq ? `ALU 做 ${t.rd1} − ${t.aluB} = ${t.aluRes}，<b>Zero = ${t.zero}</b>；分支加法器算目標 <b>${pcHex(t.brTarget)}</b>` : `ALU 算位址 ${t.rd1} + ${t.imm} = <b>${t.aluRes}</b>`}。RegDst MUX 在 rt / rd 選出目的暫存器 ${t.sig.RegDst === 'X' ? '（不使用）' : R(t.wreg)}。結果存進 <b>EX/MEM</b>。`,
-      tables: [st('EX 階段', [['ALUSrc MUX', `選 ${t.sig.ALUSrc === '1' ? '立即值' : 'R[rt]'} = ${t.aluB}`], ['ALU', `${t.aluName}：結果 ${t.aluRes}、Zero ${t.zero}`], ['分支加法器', isBeq ? `PC+4 + 偏移×4 = ${pcHex(t.brTarget)}` : '（算了但不會被用）'], ['RegDst MUX', t.sig.RegDst === 'X' ? '不使用' : `選出目的暫存器 ${R(t.wreg)}`], ['EX/MEM', '存下分支目標、Zero、ALU 結果、要存的值、目的暫存器']])] },
+      tables: [st('EX 階段', [['ALUSrc MUX', `選 ${t.sig.ALUSrc === '1' ? 'immediate value' : 'R[rt]'} = ${t.aluB}`], ['ALU', `${t.aluName}：結果 ${t.aluRes}、Zero ${t.zero}`], ['分支加法器', isBeq ? `PC+4 + 偏移×4 = ${pcHex(t.brTarget)}` : '（算了但不會被用）'], ['RegDst MUX', t.sig.RegDst === 'X' ? '不使用' : `選出目的暫存器 ${R(t.wreg)}`], ['EX/MEM', '存下分支目標、Zero、ALU 結果、要存的值、目的暫存器']])] },
     { o: { stage: 'MEM' }, now: isLw ? ['p_res2', 'p_mrd', 'p_res3', 'p_dest2'] : isSw ? ['p_res2', 'p_wd', 'p_res3', 'p_dest2'] : ['p_res3', 'p_dest2', ...(isBeq ? ['p_zero2', 'p_btgt', 'p_and'] : [])], comps: { dmem: isLw || isSw ? 'now' : 'on', memwb: 'now', ...(isBeq ? { and: 'now', pcsrc: 'now' } : {}) },
       vals: isLw ? { p_res2: `位址 ${t.addr}`, p_mrd: `Mem=${t.memData}` } : isSw ? { p_res2: `位址 ${t.addr}`, p_wd: `寫入 ${t.rd2}` } : isBeq ? { p_zero2: `Zero=${t.zero}`, p_btgt: `${pcHex(t.brTarget)}` } : { p_res3: `${t.aluRes}` },
       move: isLw ? [tok(P('p_res2'), String(t.addr), C.blue), tok(P('p_mrd'), String(t.memData), C.green, { delay: 0.5 })] : isSw ? [tok(P('p_res2'), String(t.addr), C.blue), tok(P('p_wd'), String(t.rd2), C.green)] : isBeq ? [tok(P('p_zero2'), `Zero=${t.zero}`, C.red), tok(P('p_btgt'), pcHex(t.brTarget), C.teal, { delay: 0.3, dur: 2 })] : [tok(P('p_res3'), String(t.aluRes), C.blue)],
-      note: isLw ? `<b>MEM（存取記憶體）</b>：用 ALU 算出的位址 ${t.addr} 讀資料記憶體，取得 <b>${t.memData}</b>，存進 <b>MEM/WB</b>。` : isSw ? `<b>MEM（存取記憶體）</b>：用位址 ${t.addr} 把 <b>${t.rd2}</b> 寫進資料記憶體。sw 在這個階段完成它的主要工作。`
-        : isBeq ? `<b>MEM</b>：beq 不碰資料記憶體；在這個階段用 <b>Branch AND Zero</b> 決定要不要跳（本例 ${t.taken ? '成立，PC 改成 ' + pcHex(t.brTarget) : '不成立，PC 照常 +4'}）。<br>注意：分支結果要到第 4 個階段才知道，這就是 <b>Control Hazard</b> 的由來（4.6）。`
-          : `<b>MEM</b>：${t.op} 不需要資料記憶體，只是把 ALU 結果 <b>${t.aluRes}</b> 與目的暫存器編號原封不動往後傳，存進 <b>MEM/WB</b>。`,
-      tables: [st('MEM 階段', [['資料記憶體', isLw ? `讀 Mem[${t.addr}] = ${t.memData}` : isSw ? `寫 Mem[${t.addr}] ← ${t.rd2}` : '不使用'], ['MEM/WB', isLw ? '存下讀出的資料與目的暫存器' : '存下 ALU 結果與目的暫存器']])] },
+      note: isLw ? `<b>MEM（存取記憶體）</b>：用 ALU 算出的位址 ${t.addr} 讀 Data memory，取得 <b>${t.memData}</b>，存進 <b>MEM/WB</b>。` : isSw ? `<b>MEM（存取記憶體）</b>：用位址 ${t.addr} 把 <b>${t.rd2}</b> 寫進 Data memory。sw 在這個階段完成它的主要工作。`
+        : isBeq ? `<b>MEM</b>：beq 不讀寫 Data memory；在這個階段用 <b>Branch AND Zero</b> 決定要不要跳（本例 ${t.taken ? '成立，PC 改成 ' + pcHex(t.brTarget) : '不成立，PC 照常 +4'}）。<br>注意：分支結果要到第 4 個階段才知道，這就是 <b>Control Hazard</b> 的由來（4.6）。`
+          : `<b>MEM</b>：${t.op} 不需要 Data memory，只是把 ALU 結果 <b>${t.aluRes}</b> 與目的暫存器編號原封不動往後傳，存進 <b>MEM/WB</b>。`,
+      tables: [st('MEM 階段', [['Data memory', isLw ? `讀 Mem[${t.addr}] = ${t.memData}` : isSw ? `寫 Mem[${t.addr}] ← ${t.rd2}` : '不使用'], ['MEM/WB', isLw ? '存下讀出的資料與目的暫存器' : '存下 ALU 結果與目的暫存器']])] },
     { o: { stage: 'WB' }, now: t.regWrite ? [isLw ? 'p_m2w' : 'p_a2w', 'p_wb', 'p_wbreg'] : [], comps: t.regWrite ? { memtoreg: 'now', rf: 'now' } : {}, sel: { memtoreg: t.sig.MemtoReg === 'X' ? 'X' : +t.sig.MemtoReg },
       vals: t.regWrite ? { p_wb: `WB=${t.wbData}`, p_wbreg: `寫入 ${R(t.wreg)}` } : {},
       move: t.regWrite ? [tok(P(isLw ? 'p_m2w' : 'p_a2w', 'p_wb'), String(t.wbData), C.green)] : [],
-      note: t.regWrite ? `<b>WB（寫回）</b>：MemtoReg MUX 選 ${isLw ? '記憶體資料' : 'ALU 結果'} = <b>${t.wbData}</b>，連同目的暫存器編號 ${R(t.wreg)} 一起<b>送回 Register file</b>，在 clock 邊緣寫入。<br>注意：寫回的值要「繞一大圈」回到最左邊的暫存器，所以編號也必須一路帶著走。` : `<b>WB（寫回）</b>：${isSw ? 'sw' : 'beq'} 沒有東西要寫回暫存器，這個階段什麼都不做（但這條指令仍然「佔著」第 5 個週期）。`,
+      note: t.regWrite ? `<b>WB（寫回）</b>：MemtoReg MUX 選 ${isLw ? '記憶體資料' : 'ALU 結果'} = <b>${t.wbData}</b>，連同目的暫存器編號 ${R(t.wreg)} 一起<b>送回 Register File</b>，在 clock 邊緣寫入。<br>注意：寫回的值要「繞一大圈」回到最左邊的暫存器，所以編號也必須一路帶著走。` : `<b>WB（寫回）</b>：${isSw ? 'sw' : 'beq'} 沒有東西要寫回暫存器，這個階段什麼都不做（但這條指令仍然「佔著」第 5 個週期）。`,
       tables: [st('WB 階段', [['MemtoReg MUX', t.regWrite ? `選 ${isLw ? '記憶體資料' : 'ALU 結果'} = ${t.wbData}` : '輸出不使用'], ['Registers', t.regWrite ? `${R(t.wreg)} ← ${t.wbData}` : '不寫入']])] },
   ];
   return buildSteps(PL, defs, {});

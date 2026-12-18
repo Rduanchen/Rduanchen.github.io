@@ -3,7 +3,7 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 
 const pages = [
 	{ slug: 'single', no: '第一階段', color: 'var(--data)', title: '單週期處理器', ask: '一條指令在 CPU 裡怎麼走？誰控制它？', slides: '12–91', sub: '4.1、4.3、4.4｜先備知識及考點', items: ['MIPS 指令格式', 'Datapath 元件與資料流', 'Control Signals', 'Critical Path'] },
-	{ slug: 'pipeline', no: '第二階段', color: 'var(--good)', title: '管線化處理器', ask: '為什麼管線更快？暫存器存什麼？', slides: '92–181', sub: '4.5、4.6｜核心考點', items: ['五級 Pipeline', 'Pipeline Registers', 'Pipeline 效能與週期計算', 'Cycle-by-cycle Datapath'] },
+	{ slug: 'pipeline', no: '第二階段', color: 'var(--good)', title: 'Pipelined 處理器', ask: '為什麼 pipeline 更快？暫存器存什麼？', slides: '92–181', sub: '4.5、4.6｜核心考點', items: ['五級 Pipeline', 'Pipeline Registers', 'Pipeline 效能與週期計算', 'Cycle-by-cycle Datapath'] },
 	{ slug: 'datahazard', no: '第三階段', color: 'var(--warn)', title: '解決 Data Hazard', ask: '資料還沒算好，下一條指令怎麼辦？', slides: '103–108、185–230', sub: '4.7｜最高優先級', items: ['RAW、WAR、WAW', 'Forwarding', 'Load-use Hazard', 'Hazard Detection、Stall', 'Forwarding Hardware Logic'] },
 	{ slug: 'controlhazard', no: '第四階段', color: 'var(--ctrl)', title: '控制流程與例外', ask: '分支結果還不知道，要先取哪一條？', slides: '109–113、231–251', sub: '4.8、4.9｜期末考重要考點', items: ['Control Hazard', 'Branch Prediction', 'Flush 與 Branch Penalty', 'Exception Handling'] },
 ];
@@ -12,7 +12,7 @@ const pages = [
 <Layout title="首頁">
 <main class="home">
 	<h1>計算機組織</h1>
-	<p class="lead">以 MIPS 為例，把 CPU 資料路徑、控制、管線與危障全部做成可以一步一步播放的動畫。依四個學習階段組織，每個段落都標了對應的講義投影片頁碼（CA04 The Processor）。</p>
+	<p class="lead">以 MIPS 為例，把 CPU 資料路徑、控制、pipeline 與 hazard 全部做成可以一步一步播放的動畫。依四個學習階段組織，每個段落都標了對應的講義投影片頁碼（CA04 The Processor）。</p>
 	<div class="grid">
 		{pages.map((p) => (
 			<a class="card" href={`/notes/computer-organization/${p.slug}`} style={`--c:${p.color}`}>

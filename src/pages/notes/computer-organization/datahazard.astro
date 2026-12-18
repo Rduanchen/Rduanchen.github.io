@@ -5,7 +5,7 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 <Layout title="第三階段：解決 Data Hazard">
 <h1>第三階段：解決 Data Hazard</h1>
 <p>對應講義 CA04：4.7（Hazards，投影片 103–108；Data Hazards: Forwarding vs. Stalling，投影片 185–230）。內容：RAW／WAR／WAW、Forwarding、Load-use Hazard、Hazard Detection 與 Stall、Forwarding 硬體邏輯。</p>
-<p><b>危障 (Hazard)</b>：下一條指令<b>不能</b>在下一個 clock 照常執行的情況。三大類：<b>Structure</b>、<b>Data</b>、<b>Control</b>；本頁處理前兩類，Control hazard 在<a href="/notes/computer-organization/controlhazard">第四階段</a>。</p>
+<p><b>hazard (Hazard)</b>：下一條指令<b>不能</b>在下一個 clock 照常執行的情況。三大類：<b>Structure</b>、<b>Data</b>、<b>Control</b>；本頁處理前兩類，Control hazard 在<a href="/notes/computer-organization/controlhazard">第四階段</a>。</p>
 <section class="topic" id="g-struct">
 <h2>1. Structure Hazard：搶同一個硬體 <small>投影片 104</small></h2>
 <p><b>要解決的核心問題</b></p>
@@ -24,28 +24,29 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 <div class="sim" data-sim="hz-struct"></div>
 <h4 id="struct-1">1.1.1 怎麼解決</h4>
 <ul>
-<li><b>分開指令記憶體與資料記憶體</b>（實務上是分開的 I-cache 與 D-cache）—— 這就是 MIPS 管線 datapath 有兩個記憶體的原因</li>
-<li>暫存器檔也有類似問題：WB 要寫、ID 要讀。解法：<b>前半個週期寫、後半個週期讀</b></li>
+<li><b>分開 Instruction memory 與 Data memory</b>（實務上是分開的 I-cache 與 D-cache）—— 這就是 MIPS pipeline datapath 有兩個記憶體的原因</li>
+<li>Register File也有類似問題：WB 要寫、ID 要讀。解法：<b>前半個週期寫、後半個週期讀</b></li>
 <li>不分開就只能 stall，每次 lw/sw 都拖慢一個週期</li>
 </ul>
-<div class="exam"><ul><li>說明為什麼管線化 datapath 需要分離的指令／資料記憶體。</li><li>舉出另一個可能的結構危障（暫存器檔的讀寫）。</li></ul></div>
+<div class="exam"><ul><li>說明為什麼 pipelined datapath 需要分離的指令／Data memory。</li><li>舉出另一個可能的結構 hazard（Register File的讀寫）。</li></ul></div>
 
 <h3 id="sum-struct">1.2 Summary</h3>
 <ul>
-<li>結構危障 = 硬體資源衝突；解法是增加資源或 stall</li>
+<li>結構 hazard = 硬體資源衝突；解法是增加資源或 stall</li>
 </ul>
 </section>
 
 <section class="topic" id="g-data">
 <h2>2. Data Hazard：資料還沒準備好 <small>投影片 105–108、185–230</small></h2>
+<blockquote><b>Data Hazard：下一條指令在執行之前，它需要的資料還沒有準備好。</b></blockquote>
 <p><b>要解決的核心問題</b></p>
 <ul>
 <li>哪一種資料相依真的會出事？</li>
 <li>怎麼處理：stall、forwarding、再加上偵測（detection）</li>
 </ul>
 
-<h3 id="types">2.1 三種資料危障 <small>投影片 186–187</small></h3>
-<blockquote><b>RAW、WAR、WAW —— 但在 MIPS 五階段管線中，只有 RAW 會實際發生。</b></blockquote>
+<h3 id="types">2.1 三種資料 hazard <small>投影片 186–187</small></h3>
+<blockquote><b>RAW、WAR、WAW —— 但在 MIPS 五階段 pipeline 中，只有 RAW 會實際發生。</b></blockquote>
 <div class="sim" data-sim="hz-types"></div>
 <h4 id="types-1">2.1.1 為什麼只有 RAW 要處理</h4>
 <ul>
@@ -63,9 +64,9 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 <li><b>add</b> 在 sub 的 WB 同一個週期讀 → 前半寫、後半讀，沒問題</li>
 <li><b>sw</b> 更晚，沒問題</li>
 </ul>
-<div class="exam"><ul><li>在管線時序圖上，標出哪些相依是 hazard（要距離 ≤ 2 條指令且是 RAW）。</li></ul></div>
+<div class="exam"><ul><li>在 pipeline 時序圖上，標出哪些相依是 hazard（要距離 ≤ 2 條指令且是 RAW）。</li></ul></div>
 
-<h3 id="stall">2.3 解法一：Stall（暫停） <small>投影片 191、210–212</small></h3>
+<h3 id="stall">2.3 解法一：Stall <small>投影片 191、210–212</small></h3>
 <blockquote><b>讓後面的指令等到前面的結果寫好再繼續。</b></blockquote>
 <h4 id="stall-1">2.3.1 時序圖</h4>
 <div class="sim" data-sim="hz-stall"></div>
@@ -77,8 +78,8 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 <li>軟體方式：編譯器重新排列不相依的指令填入，不行才插 nop</li>
 </ul>
 
-<h3 id="fwd">2.4 解法二：Forwarding（旁路 / Bypassing） <small>投影片 189–190、192–196</small></h3>
-<blockquote><b>不要等寫回暫存器：結果在 ALU 算出來之後，直接從管線暫存器拿給下一條指令的 ALU。</b></blockquote>
+<h3 id="fwd">2.4 解法二：Forwarding (Bypassing) <small>投影片 189–190、192–196</small></h3>
+<blockquote><b>不要等寫回暫存器：結果在 ALU 算出來之後，直接從 Pipeline Register 拿給下一條指令的 ALU。</b></blockquote>
 <h4 id="fwd-1">2.4.1 如何運作</h4>
 <ul>
 <li>sub 的結果在 <b>EX 結束</b>時已經存進 <b>EX/MEM</b>，一個 clock 後存進 <b>MEM/WB</b></li>
@@ -91,7 +92,7 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 <div class="sim" data-sim="hz-fwd-dp"></div>
 <div class="scroll"><table>
 <tr><th>Mux 控制</th><th>來源</th><th>說明</th></tr>
-<tr><td><code>ForwardA = 00</code></td><td>ID/EX</td><td>第一個運算元來自暫存器檔（沒有 RAW）</td></tr>
+<tr><td><code>ForwardA = 00</code></td><td>ID/EX</td><td>第一個運算元來自Register File（沒有 RAW）</td></tr>
 <tr><td><code>ForwardA = 10</code></td><td>EX/MEM</td><td>第一個運算元用<b>前一條</b>指令的 ALU 結果</td></tr>
 <tr><td><code>ForwardA = 01</code></td><td>MEM/WB</td><td>第一個運算元用<b>前前一條</b>指令的結果（ALU 或記憶體資料）</td></tr>
 <tr><td><code>ForwardB = 00 / 10 / 01</code></td><td>同上</td><td>第二個運算元</td></tr>
@@ -99,31 +100,106 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 <div class="exam"><ul><li>畫出 forwarding 的硬體：兩個 3-to-1 MUX、Forwarding unit、輸入 ID/EX.Rs/Rt、EX/MEM.Rd、MEM/WB.Rd。</li><li>ForwardA=10 與 01 各代表什麼？</li></ul></div>
 
 <h3 id="detect">2.5 偵測（Detection）怎麼運作 <small>投影片 193、196–200、209</small></h3>
-<blockquote><b>硬體要自己判斷「什麼時候要 forward、什麼時候要 stall」。偵測分兩種：Forwarding 的偵測（EX／MEM hazard）與 Load-use 的偵測。</b></blockquote>
-<h4 id="detect-1">2.5.1 偵測一：要不要 forward（在 EX 階段）</h4>
+<blockquote><b>硬體要自己判斷「什麼時候要 forward、什麼時候要 stall」。偵測分兩種：Forwarding 的偵測（EX／MEM hazard，本節）與 Load-use 的偵測（下一節 2.6，一定要 stall 1 個 cycle）。</b></blockquote>
+<h4 id="detect-1">2.5.1 偵測一：要不要 forward（EX hazard 與 MEM hazard）</h4>
 <ul>
-<li><b>EX hazard</b>：前一條指令的結果在 EX/MEM
-<ul><li>1a：<code>EX/MEM.RegisterRd = ID/EX.RegisterRs</code></li><li>1b：<code>EX/MEM.RegisterRd = ID/EX.RegisterRt</code></li></ul></li>
-<li><b>MEM hazard</b>：前前一條指令的結果在 MEM/WB
-<ul><li>2a：<code>MEM/WB.RegisterRd = ID/EX.RegisterRs</code></li><li>2b：<code>MEM/WB.RegisterRd = ID/EX.RegisterRt</code></li></ul></li>
-<li>還要加上：<b>RegWrite = 1</b>，且 <b>Rd ≠ $0</b></li>
-<li><b>雙重 hazard</b>：兩個都符合時，要用<b>最新的（EX/MEM）</b>，所以 MEM hazard 要再加「EX hazard 不成立」</li>
+<li><b>EX hazard</b>：前一條指令的結果在 EX/MEM（隔 1 個指令）</li>
+<li><b>MEM hazard</b>：前前一條指令的結果在 MEM/WB（隔 2 個指令）</li>
+<li>兩者都要先確認：<b>RegWrite = 1</b>（那條指令真的會寫暫存器），且 <b>Rd ≠ $0</b>（$0 永遠是 0，不能被 forward）</li>
+</ul>
+<p><b>EX hazard 的完整 code</b>（比對 EX/MEM）：</p>
+<pre style="background:var(--node);border-radius:8px;padding:10px 14px;overflow-x:auto;font:13px/1.55 var(--mono);margin:8px 0"><code>if ( EX/MEM.RegWrite
+     and (EX/MEM.RegisterRd != 0)
+     and (EX/MEM.RegisterRd == ID/EX.RegisterRs) )
+    ForwardA = 10
+
+if ( EX/MEM.RegWrite
+     and (EX/MEM.RegisterRd != 0)
+     and (EX/MEM.RegisterRd == ID/EX.RegisterRt) )
+    ForwardB = 10</code></pre>
+
+<p><b>MEM hazard 的完整 code</b>（比對 MEM/WB，<b>多了一段「not EX hazard」</b>）：</p>
+<pre style="background:var(--node);border-radius:8px;padding:10px 14px;overflow-x:auto;font:13px/1.55 var(--mono);margin:8px 0"><code>if ( MEM/WB.RegWrite
+     and (MEM/WB.RegisterRd != 0)
+     and not ( EX/MEM.RegWrite                       // 不是 EX hazard：
+               and (EX/MEM.RegisterRd != 0)          // 更近的那條指令
+               and (EX/MEM.RegisterRd == ID/EX.RegisterRs) )   // 沒有寫同一個暫存器
+     and (MEM/WB.RegisterRd == ID/EX.RegisterRs) )
+    ForwardA = 01
+
+if ( MEM/WB.RegWrite
+     and (MEM/WB.RegisterRd != 0)
+     and not ( EX/MEM.RegWrite
+               and (EX/MEM.RegisterRd != 0)
+               and (EX/MEM.RegisterRd == ID/EX.RegisterRt) )   // Rt 版本
+     and (MEM/WB.RegisterRd == ID/EX.RegisterRt) )
+    ForwardB = 01</code></pre>
+
+<h5>怎麼背</h5>
+<ul>
+<li><b>每一個 if 都是「三件事 ＋ 一個比對」</b>：<code>RegWrite</code>、<code>Rd ≠ 0</code>、（只有 MEM 才有）<code>not EX hazard</code>、最後 <code>Rd == ID/EX.Rs（或 Rt）</code></li>
+<li><b>EX 與 MEM 的 code 幾乎一樣</b>：把 <code>EX/MEM</code> 換成 <code>MEM/WB</code>、<code>10</code> 換成 <code>01</code>，再<b>多插一段 not ( ... )</b></li>
+<li>這段 <code>not ( ... )</code> 的內容，<b>就是把 EX hazard 的條件原封不動搬進來</b>（RegWrite、Rd ≠ 0、Rd == Rs/Rt），不用另外記</li>
+<li><b>Rs 對 ForwardA、Rt 對 ForwardB</b>；<b>10 是近的（EX/MEM）、01 是遠的（MEM/WB）</b></li>
+<li>順序口訣：<b>先寫 RegWrite → 再寫 Rd ≠ 0 → （MEM 才有）排除 EX → 最後比 Rs / Rt</b></li>
+</ul>
+<h5>為什麼 MEM hazard 要排除 EX hazard 的訊號？</h5>
+<ul>
+<li>當<b>兩條前面的指令都寫了同一個暫存器</b>時，EX/MEM 與 MEM/WB 會<b>同時</b>比對成功，但兩個值<b>不一樣</b>：EX/MEM 是<b>較新的</b>，MEM/WB 是<b>舊的（已經被覆蓋的）</b>。要用的是「最近一次寫入」，也就是 EX/MEM。</li>
+<li>例：<code>add $1,$1,$2</code>；<code>add $1,$1,$3</code>；<code>add $1,$1,$4</code>。第 3 條在 EX 時，第 2 條的結果在 EX/MEM、第 1 條的結果在 MEM/WB，兩個的 Rd 都是 $1。若 MEM hazard 不排除 EX hazard，就會同時得到 <code>10</code> 與 <code>01</code>，可能選到<b>舊的那個值而算錯</b>。</li>
+<li>所以 MEM hazard 的條件要加上「<b>EX hazard 沒有成立</b>」：只要 EX/MEM 已經能提供（同一個暫存器、會寫入、不是 $0），就<b>讓 EX hazard 優先</b>，MEM hazard 閉嘴。這樣 ForwardA／ForwardB 一次只會是 00、10、01 其中一個。</li>
+<li><b>注意 not ( ... ) 裡要把三個條件都寫齊</b>：如果只寫 <code>not EX/MEM.RegWrite</code>，那當 EX/MEM 寫的是<b>別的暫存器</b>時，也會誤把正確的 MEM hazard 擋掉，該 forward 的卻沒 forward。</li>
 </ul>
 <p>選擇情境，看比對結果：</p>
 <div class="sim" data-sim="hz-detect"></div>
-<h4 id="detect-2">2.5.2 偵測二：Load-use（在 ID 階段）</h4>
-<ul>
-<li>lw 的結果到 <b>MEM 結束</b>才有，緊接的指令在 EX 開始就要用 → <b>必須 stall 一個週期</b>，再 forward</li>
-<li>條件：<code>ID/EX.MemRead ∧ ((ID/EX.RegisterRt = IF/ID.RegisterRs) ∨ (ID/EX.RegisterRt = IF/ID.RegisterRt))</code></li>
-<li>動作：<b>PCWrite = 0、IF/ID.Write = 0、ID/EX 控制訊號 = 0</b></li>
-</ul>
-<div class="exam"><ul><li>寫出 EX hazard、MEM hazard、load-use hazard 的偵測條件。</li><li>為什麼 lw 後面緊接的指令一定要 stall 一個週期？</li></ul></div>
+<div class="exam"><ul><li>寫出 EX hazard、MEM hazard 的偵測條件，ForwardA 與 ForwardB 各兩個 if。</li><li>為什麼 MEM hazard 的條件裡要有 not（EX hazard）？舉一個三條指令都寫同一個暫存器的例子。</li></ul></div>
 
-<h3 id="combined">2.6 Forwarding ＋ Detection 一起用 <small>投影片 203–219</small></h3>
+<h3 id="loaduse">2.6 Load-use Hazard：一定要 stall 1 個 cycle <small>投影片 196–200、209</small></h3>
+<blockquote><b>Load-use hazard：lw 後面「緊接著」的指令要用 lw 載入的暫存器。即使有 forwarding，也一定要 stall 1 個 cycle。</b></blockquote>
+<h4 id="loaduse-1">2.6.1 為什麼一定要 stall 1 個 cycle</h4>
+<ul>
+<li><code>lw</code> 的資料要到 <b>MEM 階段結束</b>才從 Data memory 讀出來（第 4 個 cycle 的尾巴）</li>
+<li>緊接著的指令在 <b>EX 階段開始</b>（同樣是第 4 個 cycle）就要用到這個值</li>
+<li>資料在 cycle 4 的<b>尾端</b>才有，卻在 cycle 4 的<b>開頭</b>就要用 → forwarding 的線只能往<b>後面</b>的時間送，<b>不能回到過去</b>，所以來不及</li>
+<li>只要讓後面的指令<b>晚一個 cycle</b> 進 EX，下個 cycle 資料就在 MEM/WB 了，這時 forward 就來得及</li>
+<li>對照：ALU 指令的結果在 <b>EX 結束</b>就有，緊接著的指令下一個 cycle 的 EX 就能拿到，所以<b>不需要 stall</b></li>
+</ul>
+<p><b>圖一：只有 forwarding、沒有 stall</b>（lw 的資料在 CC4 結束才產生，但下一條在 CC4 開頭就要用，forwarding 的箭頭得「回到過去」）</p>
+<div class="scroll"><svg viewBox="0 0 776 226" style="width:100%;min-width:680px;height:auto;display:block" role="img"><text x="238.0" y="32.0" text-anchor="middle" style="font-size:12px;font-weight:700;fill:var(--ink2)">CC 1</text><line x1="190" y1="42" x2="190" y2="196" style="stroke:var(--rule);stroke-width:1"/><text x="334.0" y="32.0" text-anchor="middle" style="font-size:12px;font-weight:700;fill:var(--ink2)">CC 2</text><line x1="286" y1="42" x2="286" y2="196" style="stroke:var(--rule);stroke-width:1"/><text x="430.0" y="32.0" text-anchor="middle" style="font-size:12px;font-weight:700;fill:var(--ink2)">CC 3</text><line x1="382" y1="42" x2="382" y2="196" style="stroke:var(--rule);stroke-width:1"/><text x="526.0" y="32.0" text-anchor="middle" style="font-size:12px;font-weight:700;fill:var(--ink2)">CC 4</text><line x1="478" y1="42" x2="478" y2="196" style="stroke:var(--rule);stroke-width:1"/><text x="622.0" y="32.0" text-anchor="middle" style="font-size:12px;font-weight:700;fill:var(--ink2)">CC 5</text><line x1="574" y1="42" x2="574" y2="196" style="stroke:var(--rule);stroke-width:1"/><text x="718.0" y="32.0" text-anchor="middle" style="font-size:12px;font-weight:700;fill:var(--ink2)">CC 6</text><line x1="670" y1="42" x2="670" y2="196" style="stroke:var(--rule);stroke-width:1"/><text x="178" y="75.0" text-anchor="end" style="font-size:12.5px;font-weight:700;font-family:var(--mono);fill:var(--ink)">lw  $2, 20($1)</text><text x="178" y="125.0" text-anchor="end" style="font-size:12.5px;font-weight:700;font-family:var(--mono);fill:var(--ink)">and $4, $2, $5</text><rect x="193" y="51" width="90" height="40" rx="6" style="fill:#2f6fed;opacity:.9"/><text x="238.0" y="75.0" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#fff">IF</text><rect x="289" y="51" width="90" height="40" rx="6" style="fill:#8b5cf6;opacity:.9"/><text x="334.0" y="75.0" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#fff">ID</text><rect x="385" y="51" width="90" height="40" rx="6" style="fill:#1d9a6c;opacity:.9"/><text x="430.0" y="75.0" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#fff">EX</text><rect x="481" y="51" width="90" height="40" rx="6" style="fill:#c98a0a;opacity:.9"/><text x="526.0" y="75.0" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#fff">MEM</text><rect x="577" y="51" width="90" height="40" rx="6" style="fill:#d0478f;opacity:.9"/><text x="622.0" y="75.0" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#fff">WB</text><rect x="289" y="101" width="90" height="40" rx="6" style="fill:#2f6fed;opacity:.9"/><text x="334.0" y="125.0" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#fff">IF</text><rect x="385" y="101" width="90" height="40" rx="6" style="fill:#8b5cf6;opacity:.9"/><text x="430.0" y="125.0" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#fff">ID</text><rect x="481" y="101" width="90" height="40" rx="6" style="fill:#1d9a6c;opacity:.9"/><text x="526.0" y="125.0" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#fff">EX</text><rect x="577" y="101" width="90" height="40" rx="6" style="fill:#c98a0a;opacity:.9"/><text x="622.0" y="125.0" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#fff">MEM</text><rect x="673" y="101" width="90" height="40" rx="6" style="fill:#d0478f;opacity:.9"/><text x="718.0" y="125.0" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#fff">WB</text><line x1="481" y1="44" x2="481" y2="154" style="stroke:#d64545;stroke-width:2;stroke-dasharray:5 4"/><line x1="571" y1="44" x2="571" y2="154" style="stroke:#c98a0a;stroke-width:2;stroke-dasharray:5 4"/><line x1="571" y1="83.0" x2="487" y2="111.0" style="stroke:#d64545;stroke-width:3;"/><polygon points="487,111.0 496.0,111.9 493.6,104.9" style="fill:#d64545"/><rect x="285.0" y="169" width="482" height="22" rx="5" style="fill:var(--card);stroke:#d64545;stroke-width:1.6"/><text x="526.0" y="184.0" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#d64545">✗ 來不及：資料 CC4 結束才有，但 CC4 開頭就要用</text><text x="481.0" y="208.0" text-anchor="end" style="font-size:11px;font-weight:700;fill:#d64545">and 的 EX 開始（需要 $2）</text><text x="579.0" y="208.0" text-anchor="start" style="font-size:11px;font-weight:700;fill:#c98a0a">lw 的 MEM 結束（$2 才出現）</text></svg></div>
+<h4 id="loaduse-2">2.6.2 時序：<code>lw $2,20($1)</code>、<code>and $4,$2,$5</code></h4>
+<p><b>圖二：stall 1 個 cycle 之後</b>（and 在 CC4 多停一拍，EX 階段是 bubble；CC5 進 EX 時資料已在 MEM/WB，forwarding 就來得及）</p>
+<div class="scroll"><svg viewBox="0 0 872 236" style="width:100%;min-width:680px;height:auto;display:block" role="img"><text x="238.0" y="32.0" text-anchor="middle" style="font-size:12px;font-weight:700;fill:var(--ink2)">CC 1</text><line x1="190" y1="42" x2="190" y2="206" style="stroke:var(--rule);stroke-width:1"/><text x="334.0" y="32.0" text-anchor="middle" style="font-size:12px;font-weight:700;fill:var(--ink2)">CC 2</text><line x1="286" y1="42" x2="286" y2="206" style="stroke:var(--rule);stroke-width:1"/><text x="430.0" y="32.0" text-anchor="middle" style="font-size:12px;font-weight:700;fill:var(--ink2)">CC 3</text><line x1="382" y1="42" x2="382" y2="206" style="stroke:var(--rule);stroke-width:1"/><text x="526.0" y="32.0" text-anchor="middle" style="font-size:12px;font-weight:700;fill:var(--ink2)">CC 4</text><line x1="478" y1="42" x2="478" y2="206" style="stroke:var(--rule);stroke-width:1"/><text x="622.0" y="32.0" text-anchor="middle" style="font-size:12px;font-weight:700;fill:var(--ink2)">CC 5</text><line x1="574" y1="42" x2="574" y2="206" style="stroke:var(--rule);stroke-width:1"/><text x="718.0" y="32.0" text-anchor="middle" style="font-size:12px;font-weight:700;fill:var(--ink2)">CC 6</text><line x1="670" y1="42" x2="670" y2="206" style="stroke:var(--rule);stroke-width:1"/><text x="814.0" y="32.0" text-anchor="middle" style="font-size:12px;font-weight:700;fill:var(--ink2)">CC 7</text><line x1="766" y1="42" x2="766" y2="206" style="stroke:var(--rule);stroke-width:1"/><text x="178" y="75.0" text-anchor="end" style="font-size:12.5px;font-weight:700;font-family:var(--mono);fill:var(--ink)">lw  $2, 20($1)</text><text x="178" y="125.0" text-anchor="end" style="font-size:12.5px;font-weight:700;font-family:var(--mono);fill:var(--ink)">and $4, $2, $5</text><text x="178" y="175.0" text-anchor="end" style="font-size:12.5px;font-weight:700;font-family:var(--mono);fill:var(--ink)">（bubble）</text><rect x="193" y="51" width="90" height="40" rx="6" style="fill:#2f6fed;opacity:.9"/><text x="238.0" y="75.0" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#fff">IF</text><rect x="289" y="51" width="90" height="40" rx="6" style="fill:#8b5cf6;opacity:.9"/><text x="334.0" y="75.0" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#fff">ID</text><rect x="385" y="51" width="90" height="40" rx="6" style="fill:#1d9a6c;opacity:.9"/><text x="430.0" y="75.0" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#fff">EX</text><rect x="481" y="51" width="90" height="40" rx="6" style="fill:#c98a0a;opacity:.9"/><text x="526.0" y="75.0" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#fff">MEM</text><rect x="577" y="51" width="90" height="40" rx="6" style="fill:#d0478f;opacity:.9"/><text x="622.0" y="75.0" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#fff">WB</text><rect x="289" y="101" width="90" height="40" rx="6" style="fill:#2f6fed;opacity:.9"/><text x="334.0" y="125.0" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#fff">IF</text><rect x="385" y="101" width="90" height="40" rx="6" style="fill:#8b5cf6;opacity:.9"/><text x="430.0" y="125.0" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#fff">ID</text><rect x="481" y="101" width="90" height="40" rx="6" style="fill:#7b8794;opacity:.55"/><text x="526.0" y="125.0" text-anchor="middle" style="font-size:11px;font-weight:700;fill:#fff">ID (stall)</text><rect x="577" y="101" width="90" height="40" rx="6" style="fill:#1d9a6c;opacity:.9"/><text x="622.0" y="125.0" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#fff">EX</text><rect x="673" y="101" width="90" height="40" rx="6" style="fill:#c98a0a;opacity:.9"/><text x="718.0" y="125.0" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#fff">MEM</text><rect x="769" y="101" width="90" height="40" rx="6" style="fill:#d0478f;opacity:.9"/><text x="814.0" y="125.0" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#fff">WB</text><rect x="481" y="151" width="90" height="40" rx="6" style="fill:none;stroke:var(--ink2);stroke-width:1.5;stroke-dasharray:4 3"/><text x="526.0" y="175.0" text-anchor="middle" style="font-size:11px;font-weight:700;fill:var(--ink2)">bubble</text><line x1="571" y1="83.0" x2="607" y2="111.0" style="stroke:#1d9a6c;stroke-width:3;"/><polygon points="607,111.0 602.8,103.1 598.3,108.9" style="fill:#1d9a6c"/><rect x="375.0" y="195" width="494" height="22" rx="5" style="fill:var(--card);stroke:#1d9a6c;stroke-width:1.6"/><text x="622.0" y="210.0" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#1d9a6c">✓ CC5：MEM/WB → ALU（ForwardA = 01），資料已經就緒</text><text x="526.0" y="175.0" text-anchor="middle" style="font-size:11px;font-weight:700;fill:var(--ink)"></text></svg></div>
+<div class="scroll"><table>
+<tr><th>指令</th><th>CC1</th><th>CC2</th><th>CC3</th><th>CC4</th><th>CC5</th><th>CC6</th><th>CC7</th></tr>
+<tr><td><code>lw $2,20($1)</code></td><td>IF</td><td>ID</td><td>EX</td><td>MEM<br><small>（資料在這個 cycle 尾端才有）</small></td><td>WB</td><td></td><td></td></tr>
+<tr><td><code>and $4,$2,$5</code></td><td></td><td>IF</td><td>ID<br><small>（偵測到 load-use）</small></td><td><b>ID（stall）</b><br><small>EX 階段是 bubble</small></td><td>EX<br><small>MEM/WB → ForwardA = 01</small></td><td>MEM</td><td>WB</td></tr>
+</table></div>
+<ul>
+<li>沒有 stall 的話，and 會在 CC4 進 EX，但 lw 的資料要到 CC4 尾端才有 → 拿到<b>舊的 $2</b>，結果錯</li>
+<li>stall 之後，and 在 CC5 進 EX，lw 已在 WB，資料在 MEM/WB，用 <b>forwarding（ForwardA = 01）</b>就能拿到</li>
+<li>代價：<b>總共多 1 個 cycle</b>（這個 stall 無法被 forwarding 省掉）</li>
+</ul>
+<h4 id="loaduse-3">2.6.3 偵測條件與動作（在 ID 階段）</h4>
+<ul>
+<li>偵測時機：<code>lw</code> 在 <b>ID/EX</b>（正在 EX）、後面那一條在 <b>IF/ID</b>（正在 ID）時比對</li>
+</ul>
+<pre style="background:var(--node);border-radius:8px;padding:10px 14px;overflow-x:auto;font:13px/1.55 var(--mono);margin:8px 0"><code>if ( ID/EX.MemRead                                  // 前一條是 lw
+     and ( (ID/EX.RegisterRt == IF/ID.RegisterRs)    // lw 的目的暫存器 Rt
+        or (ID/EX.RegisterRt == IF/ID.RegisterRt) ) )  //   被下一條當來源
+    stall</code></pre>
+
+<ul>
+<li>動作（stall 的三件事）：<b>PCWrite = 0</b>（PC 不更新，IF 重抓同一條）、<b>IF/ID.Write = 0</b>（IF/ID 保持，ID 重做同一條）、<b>ID/EX 控制訊號 = 0</b>（送一個 bubble 進 EX）</li>
+<li><b>怎麼背</b>：「<b>前一條是 lw（MemRead）</b>，而它的 <b>Rt</b> 被後一條的 <b>Rs 或 Rt</b> 用到」；動作三個都是<b>停住</b>（PC、IF/ID）＋<b>清零</b>（ID/EX 控制）</li>
+<li>為什麼用 <b>Rt</b>：lw 的目的暫存器是 Rt（I-type 格式）</li>
+</ul>
+<div class="exam"><ul><li>為什麼 lw 後面緊接的指令一定要 stall 一個 cycle？（資料在 MEM 結束才有，EX 開始就要用，forwarding 不能回到過去。）</li><li>寫出 load-use 的偵測條件與三個 stall 動作。</li></ul></div>
+
+<h3 id="combined">2.7 Forwarding ＋ Detection 一起用 <small>投影片 203–219</small></h3>
 <blockquote><b>一般 ALU 相依 → forwarding 搞定；load-use → 先 stall 一個週期再 forwarding。</b></blockquote>
-<h4 id="combined-1">2.6.1 搭配 Datapath（含兩個偵測單元）</h4>
+<h4 id="combined-1">2.7.1 搭配 Datapath（含兩個偵測單元）</h4>
 <div class="sim" data-sim="hz-loaduse"></div>
-<h4 id="combined-2">2.6.2 完整時序圖</h4>
+<h4 id="combined-2">2.7.2 完整時序圖</h4>
 <div class="sim" data-sim="hz-combined"></div>
 <div class="scroll"><table>
 <tr><th>單元</th><th>位置</th><th>偵測</th><th>動作</th></tr>
@@ -134,11 +210,133 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 <li><b>Stall 會降低效能</b>，但為了正確性必須做；編譯器可以重排指令避免 load-use（把不相依的指令塞在中間）</li>
 </ul>
 
-<h3 id="sum-data">2.7 Summary</h3>
+<h3 id="cycles">2.8 補充：多花了幾個 clock cycle 怎麼算</h3>
+<blockquote><b>總 clock cycle ＝ (n + 4) ＋ stall 的總拍數。</b>(n + 4) 是沒有任何 hazard 的理想值（5 階段，見<a href="/notes/computer-organization/pipeline#perf-3">第二階段 3.1.3</a>）。</blockquote>
+<ul>
+<li><b>多花的 cycle ＝ stall 的拍數總和</b>。硬體 stall 的 bubble 與編譯器插入的 nop，每一個都多花 1 個 clock</li>
+<li>以「平均每條指令」來看：<b>CPI ＝ 1 ＋ Σ（該類相依所佔比例 × 該類 stall 拍數）</b></li>
+<li><b>stall 佔總時間的比例 ＝ extra CPI ÷ 總 CPI</b></li>
+</ul>
+<h4 id="cycles-1">2.8.1 每一組 RAW 要 stall 幾拍</h4>
+<p>假設 Register File 前半週期寫、後半週期讀（所以 producer 在 WB 的同一個 clock，consumer 就能在 ID 讀到）。</p>
+<div class="scroll"><table>
+<tr><th>相依情況（producer → consumer）</th><th>沒有 forwarding</th><th>有 forwarding + detection</th></tr>
+<tr><td>ALU 指令 → 緊接著的下一條（距離 1）</td><td class="c">2</td><td class="c">0</td></tr>
+<tr><td>ALU 指令 → 隔一條（距離 2）</td><td class="c">1</td><td class="c">0</td></tr>
+<tr><td>lw → 緊接著的下一條（距離 1）</td><td class="c">2</td><td class="c"><b>1</b>（load-use）</td></tr>
+<tr><td>lw → 隔一條（距離 2）</td><td class="c">1</td><td class="c">0</td></tr>
+<tr><td>距離 ≥ 3</td><td class="c">0</td><td class="c">0</td></tr>
+</table></div>
+<ul>
+<li>沒有 forwarding：consumer 的 ID 必須等到 producer 的 WB，所以 <b>stall 拍數 ＝ 3 − 距離</b>（距離 1 → 2 拍、距離 2 → 1 拍）</li>
+<li>有 forwarding：只剩 <b>load-use</b> 要 stall 1 拍（lw 的資料到 MEM 結束才有，趕不上下一條的 EX）</li>
+</ul>
+<h4 id="cycles-2">2.8.2 計算步驟</h4>
+<ol>
+<li>列出所有 <b>RAW</b>（每個來源暫存器，只看<b>最近一條</b>寫入它的指令）；WAR、WAW 在 MIPS 不會出事，不用算</li>
+<li>算出每一對的<b>距離</b>，查上表得到 stall 拍數</li>
+<li>同一條指令有好幾個相依時，只取<b>需要等最久的那一個</b>；而且前面已經 stall 過，後面的距離就被拉長了，<b>不要重複計算</b></li>
+<li>總 cycle ＝ (n + 4) ＋ stall 總和</li>
+</ol>
+<h4 id="cycles-3">2.8.3 範例（5 條指令）</h4>
+<p><code>I1: lw r2,0(r1)</code>；<code>I2: add r4,r2,r3</code>；<code>I3: sub r2,r5,r6</code>；<code>I4: sw r4,4(r2)</code>；<code>I5: or r3,r2,r4</code></p>
+<div class="scroll"><table>
+<tr><th>RAW（producer → consumer）</th><th>暫存器</th><th>距離</th><th>沒有 forwarding</th><th>有 forwarding + detection</th></tr>
+<tr><td>(I1, I2)</td><td>r2</td><td class="c">1</td><td class="c">2</td><td class="c">1（load-use）</td></tr>
+<tr><td>(I3, I4)</td><td>r2</td><td class="c">1</td><td class="c">2</td><td class="c">0</td></tr>
+<tr><td>(I2, I4)、(I2, I5)、(I3, I5)</td><td>r4、r2</td><td class="c">≥ 2</td><td class="c">0（前面 stall 後距離已被拉長）</td><td class="c">0</td></tr>
+<tr><td colspan="3"><b>stall 總拍數</b></td><td class="c"><b>4</b></td><td class="c"><b>1</b></td></tr>
+<tr><td colspan="3"><b>總 clock cycle ＝ (5 + 4) ＋ stall</b></td><td class="c"><b>13</b></td><td class="c"><b>10</b></td></tr>
+</table></div>
+
+<h3 id="sum-data">2.9 Summary</h3>
 <ul>
 <li>MIPS 只有 RAW 會實際發生</li>
-<li>Stall 簡單但慢；Forwarding 從管線暫存器直接取值；load-use 需要 stall 1 拍 + forwarding</li>
+<li>Stall 簡單但慢；Forwarding 從 Pipeline Register 直接取值；load-use 需要 stall 1 拍 + forwarding</li>
 <li>兩個單元：Forwarding unit（EX）、Hazard detection unit（ID）</li>
+<li>多花的 cycle ＝ stall 拍數；總 cycle ＝ (n + 4) ＋ stall；CPI ＝ 1 ＋ Σ（比例 × stall 拍數）</li>
+</ul>
+</section>
+
+<section class="topic" id="g-compare">
+<h2>3. 比較：有沒有 Forwarding、Detection，cycle 差多少 <small>練習：Quiz 4</small></h2>
+<p><b>要解決的核心問題</b></p>
+<ul>
+<li>同一段程式，在三種硬體下各要幾個 clock cycle？</li>
+<li>以平均 CPI 來看，forwarding ＋ detection 到底省多少？</li>
+</ul>
+
+<h3 id="cmp-hw">3.1 三種硬體的差別</h3>
+<div class="scroll"><table>
+<tr><th>硬體</th><th>ALU 相依</th><th>lw 相依（load-use）</th><th>代價</th></tr>
+<tr><td>沒有 forwarding</td><td>stall 1～2 拍</td><td>stall 1～2 拍</td><td>最慢（靠 stall 或編譯器插 nop）</td></tr>
+<tr><td>只有 forwarding（沒有 detection）</td><td>不用 stall</td><td>硬體不會停，<b>必須由編譯器插 nop</b>，否則 consumer 讀到舊值、結果錯誤</td><td>要靠軟體；不插就不正確</td></tr>
+<tr><td>forwarding ＋ detection</td><td>不用 stall</td><td>硬體自動 stall <b>1 拍</b></td><td>只剩 load-use 的 1 拍</td></tr>
+</table></div>
+
+<h3 id="cmp-seq">3.2 同一段程式的 cycle 數</h3>
+<h4 id="cmp-seq-1">3.2.1 5 條指令（見 2.8.3）</h4>
+<div class="scroll"><table>
+<tr><th>硬體</th><th>stall 拍數</th><th>總 cycle ＝ 9 ＋ stall</th></tr>
+<tr><td>理想（沒有任何 hazard）</td><td class="c">0</td><td class="c">9</td></tr>
+<tr><td>沒有 forwarding</td><td class="c">4（I1–I2 之間 2 個 nop、I3–I4 之間 2 個 nop）</td><td class="c"><b>13</b></td></tr>
+<tr><td>只有 forwarding，編譯器補 nop</td><td class="c">1（I1–I2 之間 1 個 nop）</td><td class="c"><b>10</b></td></tr>
+<tr><td>只有 forwarding，沒補 nop</td><td class="c">0</td><td class="c">9，但 I2 讀到 I1 載入前的舊 r2，<b>結果錯誤</b></td></tr>
+<tr><td>forwarding ＋ detection</td><td class="c">1（硬體自動 stall）</td><td class="c"><b>10</b></td></tr>
+</table></div>
+<h4 id="cmp-seq-2">3.2.2 8 條指令</h4>
+<p><code>I1: add $s1,$t1,$t2</code>；<code>I2: sub $s1,$s1,$s2</code>；<code>I3: lw $s2,0($s1)</code>；<code>I4: add $t1,$s1,$s2</code>；<code>I5: sub $t3,$t2,$s2</code>；<code>I6: sw $s1,0($t3)</code>；<code>I7: or $t4,$t2,$s2</code>；<code>I8: add $t1,$s2,$s1</code></p>
+<div class="scroll"><table>
+<tr><th>需要 stall 的相依</th><th>暫存器</th><th>距離</th><th>沒有 forwarding</th><th>forwarding ＋ detection</th></tr>
+<tr><td>(I1, I2)</td><td>$s1</td><td class="c">1</td><td class="c">2</td><td class="c">0</td></tr>
+<tr><td>(I2, I3)</td><td>$s1</td><td class="c">1</td><td class="c">2</td><td class="c">0</td></tr>
+<tr><td>(I3, I4)</td><td>$s2</td><td class="c">1</td><td class="c">2</td><td class="c"><b>1</b>（load-use）</td></tr>
+<tr><td>(I5, I6)</td><td>$t3</td><td class="c">1</td><td class="c">2</td><td class="c">0</td></tr>
+<tr><td colspan="3"><b>stall 總拍數</b></td><td class="c"><b>8</b></td><td class="c"><b>1</b></td></tr>
+<tr><td colspan="3"><b>總 clock cycle ＝ (8 + 4) ＋ stall</b></td><td class="c"><b>20</b></td><td class="c"><b>13</b></td></tr>
+</table></div>
+<ul>
+<li>其餘相依（例如 (I2, I4)、(I3, I5)）距離已被前面的 stall 拉長，或是 forwarding 能直接解決，不再額外 stall</li>
+<li>沒有 forwarding 的 20 個 cycle 是用上面的規則推算出的結果；考卷原題只問了 forwarding ＋ detection 的 13 個 cycle</li>
+</ul>
+
+<h3 id="cmp-cpi">3.3 用 CPI 比較（長指令序列）</h3>
+<p>假設指令中各種 RAW 的比例如下（基本 CPI ＝ 1，忽略 pipeline 填滿與清空）：</p>
+<div class="scroll"><table>
+<tr><th>相依類型</th><th>比例</th><th>沒有 forwarding：stall</th><th>貢獻</th><th>forwarding ＋ detection：stall</th><th>貢獻</th></tr>
+<tr><td>EX 結果給下一條（EX to 1st）</td><td class="c">10%</td><td class="c">2</td><td class="c">0.20</td><td class="c">0</td><td class="c">0</td></tr>
+<tr><td>lw 結果給下一條（MEM to 1st）</td><td class="c">15%</td><td class="c">2</td><td class="c">0.30</td><td class="c">1</td><td class="c">0.15</td></tr>
+<tr><td>EX 結果給隔一條（EX to 2nd）</td><td class="c">10%</td><td class="c">1</td><td class="c">0.10</td><td class="c">0</td><td class="c">0</td></tr>
+<tr><td>lw 結果給隔一條（MEM to 2nd）</td><td class="c">10%</td><td class="c">1</td><td class="c">0.10</td><td class="c">0</td><td class="c">0</td></tr>
+<tr><td>EX to 1st 且 MEM to 2nd（同一條指令兩種都有）</td><td class="c">5%</td><td class="c">2</td><td class="c">0.10</td><td class="c">0</td><td class="c">0</td></tr>
+<tr><td>其他 RAW</td><td class="c">10%</td><td class="c">0</td><td class="c">0</td><td class="c">0</td><td class="c">0</td></tr>
+<tr><td colspan="3"><b>extra CPI（合計）</b></td><td class="c"><b>0.80</b></td><td></td><td class="c"><b>0.15</b></td></tr>
+</table></div>
+<ul>
+<li>「EX to 1st 且 MEM to 2nd」：沒有 forwarding 時，為了等 1st 的相依已經 stall 2 拍，2nd 的相依也跟著被滿足，<b>不重複算</b>；有 forwarding 時兩種都可以 forward，不用 stall</li>
+</ul>
+<div class="scroll"><table>
+<tr><th>硬體</th><th>extra CPI</th><th>總 CPI ＝ 1 ＋ extra</th><th>stall 佔 cycle 的比例 ＝ extra ÷ CPI</th></tr>
+<tr><td>沒有 forwarding</td><td class="c">0.80</td><td class="c"><b>1.80</b></td><td class="c">0.80 ÷ 1.80 ＝ <b>44.44%</b></td></tr>
+<tr><td>forwarding ＋ detection</td><td class="c">0.15</td><td class="c"><b>1.15</b></td><td class="c">0.15 ÷ 1.15 ＝ <b>13.04%</b></td></tr>
+</table></div>
+<ul>
+<li>clock cycle 時間相同時，forwarding ＋ detection 比沒有 forwarding <b>快 1.80 ÷ 1.15 ≈ 1.57 倍</b></li>
+<li>剩下的 0.15 全部來自 load-use，也就是 forwarding 救不了的那一拍</li>
+</ul>
+
+<div class="exam"><ul>
+<li>給一段指令，分別算沒有 forwarding、有 forwarding ＋ detection 的 stall 拍數與總 cycle（<b>(n + 4) ＋ stall</b>）。</li>
+<li>給各類相依的比例，算 extra CPI、總 CPI 與 stall 佔的百分比。</li>
+<li>說明為什麼只有 forwarding、沒有 detection 時，load-use 仍然會出錯。</li>
+</ul></div>
+
+<h3 id="sum-compare">3.4 Summary</h3>
+<ul>
+<li>沒有 forwarding：距離 1 要 stall 2 拍、距離 2 要 1 拍（stall ＝ 3 − 距離）</li>
+<li>forwarding ＋ detection：只剩 load-use 的 1 拍</li>
+<li>只有 forwarding 沒有 detection：load-use 要靠編譯器插 nop，否則結果錯誤</li>
+<li>總 cycle ＝ (n + 4) ＋ stall；CPI ＝ 1 ＋ Σ（比例 × stall）</li>
 </ul>
 </section>
 

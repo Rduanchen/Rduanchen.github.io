@@ -1,4 +1,4 @@
-/* 管線時序圖（Multi-clock-cycle pipeline diagram）：排程計算 + 繪圖 */
+/* pipeline 時序圖（Multi-clock-cycle pipeline diagram）：排程計算 + 繪圖 */
 import { C, T } from '../engine.js';
 import { badge, textW } from './draw.js';
 

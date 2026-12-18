@@ -2,26 +2,26 @@
 import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 ---
 
-<Layout title="第二階段：管線化處理器">
-<h1>第二階段：管線化處理器</h1>
-<p>對應講義 CA04：4.5、4.6（An Overview of Pipelining、Pipelined Datapath and Control，投影片 92–181）。內容：五級 Pipeline、Pipeline Registers、Pipeline 效能與週期計算、Cycle-by-cycle Datapath。管線暫存器一節<b>先不討論</b> Hazard、控制訊號與 Forwarding。</p>
+<Layout title="第二階段：Pipelined 處理器">
+<h1>第二階段：Pipelined 處理器</h1>
+<p>對應講義 CA04：4.5、4.6（An Overview of Pipelining、Pipelined Datapath and Control，投影片 92–181）。內容：五級 Pipeline、Pipeline Registers、Pipeline 效能與週期計算、Cycle-by-cycle Datapath。Pipeline Register 一節<b>先不討論</b> Hazard、控制訊號與 Forwarding。</p>
 <section class="topic" id="g-idea">
-<h2>1. 為什麼要用管線 <small>投影片 88、93–97</small></h2>
+<h2>1. 為什麼要用 pipeline <small>投影片 88、93–97</small></h2>
 <p><b>要解決的核心問題</b></p>
 <ul>
 <li>單週期的 clock 被最慢的指令拖慢，有什麼更好的做法？</li>
-<li>管線、單週期、多週期三種做法在時間軸上差在哪？</li>
+<li>pipeline、單週期、多週期三種做法在時間軸上差在哪？</li>
 </ul>
 
 <h3 id="laundry">1.1 洗衣店比喻 <small>投影片 93–95</small></h3>
 <blockquote><b>不要等第一批衣服全部洗完才開始洗第二批：洗好的衣服進烘衣機，洗衣機馬上換下一批。</b></blockquote>
 <ul>
 <li>每個步驟（洗、烘、摺、收）使用<b>不同的設備</b>，所以可以同時進行</li>
-<li>管線<b>不會讓單一批衣服更快洗完</b>，但是整體處理量（throughput）變大</li>
+<li>pipeline<b>不會讓單一批衣服更快洗完</b>，但是整體處理量（throughput）變大</li>
 <li>速度受<b>最慢的那個步驟</b>限制；步驟時間不平均就有浪費</li>
 </ul>
 
-<h3 id="modes">1.2 單週期 vs 多週期 vs 管線 <small>投影片 100、134</small></h3>
+<h3 id="modes">1.2 單週期 vs 多週期 vs pipeline <small>投影片 100、134</small></h3>
 <blockquote><b>用同樣三條指令（lw、sw、add），看三種做法的時間軸。</b></blockquote>
 <ul>
 <li>階段時間：IF 200 ps、ID 100 ps、EX 200 ps、MEM 200 ps、WB 100 ps</li>
@@ -29,46 +29,46 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 </ul>
 <div class="sim" data-sim="pl-modes"></div>
 <div class="scroll"><table>
-<tr><th></th><th>單週期</th><th>多週期</th><th>管線</th></tr>
+<tr><th></th><th>單週期</th><th>多週期</th><th>pipeline</th></tr>
 <tr><td><b>一個 clock 做什麼</b></td><td>一整條指令</td><td>一條指令的一個步驟</td><td>五條指令各一個階段</td></tr>
-<tr><td><b>時脈週期</b></td><td>最慢<b>指令</b></td><td>最慢<b>步驟</b></td><td>最慢<b>階段</b></td></tr>
+<tr><td><b>clock cycle</b></td><td>最慢<b>指令</b></td><td>最慢<b>步驟</b></td><td>最慢<b>階段</b></td></tr>
 <tr><td><b>CPI</b></td><td>1</td><td>4～5</td><td>理想 1</td></tr>
 <tr><td><b>同時有幾條指令在執行</b></td><td>1</td><td>1</td><td>最多 5</td></tr>
-<tr><td><b>需要的額外硬體</b></td><td>—</td><td>暫存器保存中間結果</td><td>管線暫存器、分開的指令/資料記憶體</td></tr>
+<tr><td><b>需要的額外硬體</b></td><td>—</td><td>暫存器保存中間結果</td><td>Pipeline Register、分開的指令/Data memory</td></tr>
 </table></div>
 <div class="exam"><ul>
-<li>為什麼管線的 CPI 理想上是 1？（每個 clock 都有一條指令完成。）</li>
-<li>多週期與管線的差別：管線每個階段<b>同時</b>各處理一條指令。</li>
+<li>為什麼 pipeline 的 CPI 理想上是 1？（每個 clock 都有一條指令完成。）</li>
+<li>多週期與 pipeline 的差別：pipeline 每個階段<b>同時</b>各處理一條指令。</li>
 </ul></div>
 
 <h3 id="sum-idea">1.3 Summary</h3>
 <ul>
-<li>管線把指令切段，各段同時處理不同指令</li>
+<li>pipeline 把指令切段，各段同時處理不同指令</li>
 <li>clock 週期 = 最慢階段；提升吞吐量，不縮短單一指令的延遲</li>
 </ul>
 </section>
 
 <section class="topic" id="g-stages">
-<h2>2. 五個階段 <small>投影片 96、135</small></h2>
+<h2>2. 五個運算階段 <small>投影片 96、135</small></h2>
 <p><b>要解決的核心問題</b></p>
 <ul>
-<li>MIPS 管線的 5 個階段分別做什麼？</li>
+<li>MIPS pipeline 的 5 個階段分別做什麼？</li>
 <li>add、lw、sw、beq 在每個階段各做什麼？有沒有「沒事做」的階段？</li>
 </ul>
 
 <h3 id="five">2.1 IF → ID → EX → MEM → WB</h3>
 <blockquote><b>切成五段是因為單週期 datapath 的元件本來就是依序出現的。</b></blockquote>
 <ol>
-<li><b>IF</b>：從指令記憶體取指令</li>
+<li><b>IF</b>：從 Instruction memory 取指令</li>
 <li><b>ID</b>：解碼並讀暫存器</li>
 <li><b>EX</b>：執行運算或計算位址（ALU）</li>
-<li><b>MEM</b>：讀寫資料記憶體</li>
+<li><b>MEM</b>：讀寫 Data memory</li>
 <li><b>WB</b>：把結果寫回暫存器</li>
 </ol>
 <p>選擇一條指令，按「下一步」，看它流過哪些元件：</p>
 <div class="sim" data-sim="pl-stages"></div>
 
-<h4 id="five-1">2.1.1 四個指令 × 五個階段</h4>
+<h4 id="five-1">2.1.1 四個指令 × 五個運算階段</h4>
 <div class="scroll"><table>
 <tr><th>階段</th><th>add $t0,$t1,$t2</th><th>lw $t0,8($t1)</th><th>sw $t2,12($t1)</th><th>beq $t1,$t2,3</th></tr>
 <tr><td><b>IF</b></td><td colspan="4" class="c">取指令、PC+4（四個都一樣）</td></tr>
@@ -78,16 +78,16 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 <tr><td><b>WB</b></td><td>寫 $t0 ← ALU 結果</td><td>寫 $t0 ← 記憶體資料</td><td>（不用）</td><td>（不用）</td></tr>
 </table></div>
 <ul>
-<li>lw 是<b>唯一五個階段都有事做</b>的指令</li>
-<li>即使某階段沒事做（例如 add 的 MEM），這條指令仍然<b>要經過那個階段</b>，為了讓所有指令一樣長，避免兩條指令搶用同一個階段（結構危障）</li>
-<li>R-type 的 WB 是第 5 階段，但多週期實作是第 4 個步驟 —— 管線把所有指令的寫回統一在第 5 階段</li>
+<li>lw 是<b>唯一五個運算階段都有事做</b>的指令</li>
+<li>即使某階段沒事做（例如 add 的 MEM），這條指令仍然<b>要經過那個階段</b>，目的是讓所有指令一樣長，避免兩條指令搶用同一個階段（結構 hazard）</li>
+<li>R-type 的 WB 是第 5 階段，但多週期實作是第 4 個步驟 —— pipeline 把所有指令的寫回統一在第 5 階段</li>
 </ul>
 <div class="exam"><ul>
 <li>每個階段使用到哪些元件；哪些指令在哪些階段「沒事做」。</li>
 <li>為什麼 R-type 也要經過 MEM 階段？</li>
 </ul></div>
 
-<h3 id="isa">2.2 ISA 對管線的幫助 <small>投影片 102</small></h3>
+<h3 id="isa">2.2 ISA 對 pipeline 的幫助 <small>投影片 102</small></h3>
 <ul>
 <li>所有指令<b>長度相同</b>（32 bit）→ IF、ID 很容易做</li>
 <li>只有<b>少數指令格式</b>，rs、rt 位置固定 → 解碼的同時就可以讀暫存器</li>
@@ -98,7 +98,7 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 <h3 id="sum-stages">2.3 Summary</h3>
 <ul>
 <li>IF ID EX MEM WB；lw 全部用到，其他指令有些階段只是路過</li>
-<li>管線友善的 ISA：固定長度、格式少、對齊</li>
+<li>pipeline 友善的 ISA：固定長度、格式少、對齊</li>
 </ul>
 </section>
 
@@ -106,75 +106,120 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 <h2>3. 效能怎麼算 <small>投影片 98–101</small></h2>
 <p><b>要解決的核心問題</b></p>
 <ul>
-<li>管線到底快多少？怎麼算？</li>
-<li>為什麼只執行一條指令時，管線反而可能比較慢？</li>
+<li>pipeline 到底快多少？怎麼算？</li>
+<li>為什麼只執行一條指令時，pipeline 反而可能比較慢？</li>
 </ul>
 
-<h3 id="perf">3.1 效能動畫 <small>投影片 98–99</small></h3>
-<blockquote><b>管線的總時間 = (n + 階段數 − 1) × 週期；單週期的總時間 = n × 週期。</b></blockquote>
-<div class="sim" data-sim="pl-perf"></div>
-<h4 id="perf-1">3.1.1 公式整理</h4>
+<h3 id="perf">3.1 怎麼算 pipeline 的總時間 <small>投影片 98–99</small></h3>
+<blockquote><b>pipeline 的總時間 = (n + 階段數 − 1) × 週期；單週期的總時間 = n × 週期。</b></blockquote>
+
+<h4 id="perf-1">3.1.1 先量每個指令要多久</h4>
+<div class="scroll"><table>
+<tr><th>指令</th><th>IF</th><th>暫存器讀</th><th>ALU</th><th>記憶體</th><th>暫存器寫</th><th>總時間</th></tr>
+<tr><td>lw</td><td>200</td><td>100</td><td>200</td><td>200</td><td>100</td><td><b>800</b></td></tr>
+<tr><td>sw</td><td>200</td><td>100</td><td>200</td><td>200</td><td>—</td><td>700</td></tr>
+<tr><td>R-format</td><td>200</td><td>100</td><td>200</td><td>—</td><td>100</td><td>600</td></tr>
+<tr><td>beq</td><td>200</td><td>100</td><td>200</td><td>—</td><td>—</td><td>500</td></tr>
+</table></div>
+<ul>
+<li><b>單週期</b>：clock 要照最慢的「<b>指令</b>」→ lw = <b>800 ps</b></li>
+<li><b>pipeline</b>：clock 只要照最慢的「<b>階段</b>」→ <b>200 ps</b>（ID、WB 雖然只要 100 ps，也得等 200 ps）</li>
+</ul>
+
+<h4 id="perf-2">3.1.2 範例：執行 3 條指令</h4>
+<div class="scroll"><svg viewBox="0 0 780 218" style="width:100%;min-width:640px;height:auto;display:block" role="img"><text x="10" y="22" text-anchor="start" style="font-size:13px;font-weight:700;fill:var(--ink)">單週期</text><text x="10" y="122" text-anchor="start" style="font-size:13px;font-weight:700;fill:var(--ink)">pipeline</text><rect x="96.0" y="30" width="184.7" height="32" rx="4" style="fill:#7b8794;opacity:.88"/><text x="188.3" y="50.0" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#fff">I1  800 ps</text><rect x="282.7" y="30" width="184.7" height="32" rx="4" style="fill:#7b8794;opacity:.88"/><text x="375.0" y="50.0" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#fff">I2  800 ps</text><rect x="469.3" y="30" width="184.7" height="32" rx="4" style="fill:#7b8794;opacity:.88"/><text x="561.7" y="50.0" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#fff">I3  800 ps</text><rect x="96.0" y="112" width="44.7" height="18" rx="4" style="fill:#2f6fed;opacity:.88"/><text x="118.3" y="125.0" text-anchor="middle" style="font-size:10px;font-weight:700;fill:#fff">IF</text><rect x="142.7" y="112" width="44.7" height="18" rx="4" style="fill:#8b5cf6;opacity:.88"/><text x="165.0" y="125.0" text-anchor="middle" style="font-size:10px;font-weight:700;fill:#fff">ID</text><rect x="189.3" y="112" width="44.7" height="18" rx="4" style="fill:#1d9a6c;opacity:.88"/><text x="211.7" y="125.0" text-anchor="middle" style="font-size:10px;font-weight:700;fill:#fff">EX</text><rect x="236.0" y="112" width="44.7" height="18" rx="4" style="fill:#c98a0a;opacity:.88"/><text x="258.3" y="125.0" text-anchor="middle" style="font-size:10px;font-weight:700;fill:#fff">MEM</text><rect x="282.7" y="112" width="44.7" height="18" rx="4" style="fill:#d0478f;opacity:.88"/><text x="305.0" y="125.0" text-anchor="middle" style="font-size:10px;font-weight:700;fill:#fff">WB</text><rect x="142.7" y="134" width="44.7" height="18" rx="4" style="fill:#2f6fed;opacity:.88"/><text x="165.0" y="147.0" text-anchor="middle" style="font-size:10px;font-weight:700;fill:#fff">IF</text><rect x="189.3" y="134" width="44.7" height="18" rx="4" style="fill:#8b5cf6;opacity:.88"/><text x="211.7" y="147.0" text-anchor="middle" style="font-size:10px;font-weight:700;fill:#fff">ID</text><rect x="236.0" y="134" width="44.7" height="18" rx="4" style="fill:#1d9a6c;opacity:.88"/><text x="258.3" y="147.0" text-anchor="middle" style="font-size:10px;font-weight:700;fill:#fff">EX</text><rect x="282.7" y="134" width="44.7" height="18" rx="4" style="fill:#c98a0a;opacity:.88"/><text x="305.0" y="147.0" text-anchor="middle" style="font-size:10px;font-weight:700;fill:#fff">MEM</text><rect x="329.3" y="134" width="44.7" height="18" rx="4" style="fill:#d0478f;opacity:.88"/><text x="351.7" y="147.0" text-anchor="middle" style="font-size:10px;font-weight:700;fill:#fff">WB</text><rect x="189.3" y="156" width="44.7" height="18" rx="4" style="fill:#2f6fed;opacity:.88"/><text x="211.7" y="169.0" text-anchor="middle" style="font-size:10px;font-weight:700;fill:#fff">IF</text><rect x="236.0" y="156" width="44.7" height="18" rx="4" style="fill:#8b5cf6;opacity:.88"/><text x="258.3" y="169.0" text-anchor="middle" style="font-size:10px;font-weight:700;fill:#fff">ID</text><rect x="282.7" y="156" width="44.7" height="18" rx="4" style="fill:#1d9a6c;opacity:.88"/><text x="305.0" y="169.0" text-anchor="middle" style="font-size:10px;font-weight:700;fill:#fff">EX</text><rect x="329.3" y="156" width="44.7" height="18" rx="4" style="fill:#c98a0a;opacity:.88"/><text x="351.7" y="169.0" text-anchor="middle" style="font-size:10px;font-weight:700;fill:#fff">MEM</text><rect x="376.0" y="156" width="44.7" height="18" rx="4" style="fill:#d0478f;opacity:.88"/><text x="398.3" y="169.0" text-anchor="middle" style="font-size:10px;font-weight:700;fill:#fff">WB</text><line x1="656.0" y1="24" x2="656.0" y2="68" style="stroke:#d64545;stroke-width:2"/><rect x="620.0" y="70" width="72" height="22" rx="11" style="fill:#d64545"/><text x="656.0" y="86" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#fff">2400 ps</text><line x1="422.7" y1="108" x2="422.7" y2="182" style="stroke:#1d9a6c;stroke-width:2"/><rect x="386.7" y="186" width="72" height="22" rx="11" style="fill:#1d9a6c"/><text x="422.7" y="202" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#fff">1400 ps</text><text x="119.3" y="104" text-anchor="middle" style="font-size:10px;fill:var(--ink2)">CC1</text><text x="166.0" y="104" text-anchor="middle" style="font-size:10px;fill:var(--ink2)">CC2</text><text x="212.7" y="104" text-anchor="middle" style="font-size:10px;fill:var(--ink2)">CC3</text><text x="259.3" y="104" text-anchor="middle" style="font-size:10px;fill:var(--ink2)">CC4</text><text x="306.0" y="104" text-anchor="middle" style="font-size:10px;fill:var(--ink2)">CC5</text><text x="352.7" y="104" text-anchor="middle" style="font-size:10px;fill:var(--ink2)">CC6</text><text x="399.3" y="104" text-anchor="middle" style="font-size:10px;fill:var(--ink2)">CC7</text></svg></div>
+<div class="scroll"><table>
+<tr><th>設計</th><th>算式</th><th>總時間</th></tr>
+<tr><td>單週期</td><td>n × 800 = 3 × 800</td><td><b>2400 ps</b></td></tr>
+<tr><td>pipeline</td><td>(n + 4) × 200 = (3 + 4) × 200</td><td><b>1400 ps</b></td></tr>
+<tr><td>加速比</td><td>2400 ÷ 1400</td><td><b>≈ 1.7 倍</b></td></tr>
+</table></div>
+<ul>
+<li>(n + 4) 的來源：第一條指令要 <b>5 個週期</b>才做完（= 填滿 pipeline 的 4 個週期 + 1），之後<b>每個週期完成一條</b>，所以再多 n − 1 個週期</li>
+<li>即 5 + (n − 1) = n + 4</li>
+</ul>
+
+<h4 id="perf-3">3.1.3 公式整理</h4>
 <div class="scroll"><table>
 <tr><th>設計</th><th>n 條指令的總時間</th><th>本例（n=3）</th></tr>
 <tr><td>單週期</td><td>n × T<sub>c</sub>（T<sub>c</sub> = 800 ps）</td><td>3 × 800 = 2400 ps</td></tr>
-<tr><td>管線（5 階段）</td><td>(n + 4) × T<sub>stage</sub>（T<sub>stage</sub> = 200 ps）</td><td>7 × 200 = 1400 ps</td></tr>
+<tr><td>pipeline（5 階段）</td><td>(n + 4) × T<sub>stage</sub>（T<sub>stage</sub> = 200 ps）</td><td>7 × 200 = 1400 ps</td></tr>
 </table></div>
 <ul>
 <li>若所有階段<b>一樣長</b>：每條指令的間隔 = 單週期時間 ÷ 階段數，加速比 ≈ 階段數</li>
-<li>階段<b>不平衡</b>：管線速率被最長的階段限制</li>
+<li>階段<b>不平衡</b>：pipeline 速率被最長的階段限制</li>
 </ul>
-<h4 id="perf-2">3.1.2 為什麼單一指令更慢？</h4>
+
+<h4 id="perf-4">3.1.4 n 越大，加速比越高</h4>
+<div class="scroll"><table>
+<tr><th>指令數 n</th><th>單週期 (n × 800)</th><th>pipeline ((n + 4) × 200)</th><th>加速比</th></tr>
+<tr><td>1</td><td>800 ps</td><td>1,000 ps</td><td>0.80</td></tr>
+<tr><td>2</td><td>1,600 ps</td><td>1,200 ps</td><td>1.33</td></tr>
+<tr><td>3</td><td>2,400 ps</td><td>1,400 ps</td><td>1.71</td></tr>
+<tr><td>5</td><td>4,000 ps</td><td>1,800 ps</td><td>2.22</td></tr>
+<tr><td>10</td><td>8,000 ps</td><td>2,800 ps</td><td>2.86</td></tr>
+<tr><td>100</td><td>80,000 ps</td><td>20,800 ps</td><td>3.85</td></tr>
+<tr><td>1,000</td><td>800,000 ps</td><td>200,800 ps</td><td>3.98</td></tr>
+<tr><td>1,000,000</td><td>800,000,000 ps</td><td>200,000,800 ps</td><td>4.00</td></tr>
+</table></div>
 <ul>
-<li>單週期一條 lw 只要 800 ps；管線一條 lw 要經過 5 個 200 ps 的階段 = <b>1000 ps</b></li>
-<li>管線<b>不減少單一指令的延遲 (latency)</b>，只增加吞吐量 (throughput)</li>
-<li>實務上還有管線暫存器的設定時間等額外延遲，單一指令只會更慢</li>
+<li>n 越大，多出來的 4 個「填滿 pipeline」的週期就越不重要</li>
+<li><b>為什麼極限是 4 而不是 5？</b>理論上 k 個階段最多加速 k 倍，前提是<b>每個階段一樣長</b>。這裡階段是 200/100/200/200/100（不平衡），週期被最慢的 200 ps 綁住，極限 = 800 ÷ 200 = <b>4 倍</b>；若五個運算階段都剛好 160 ps，才會是 800 ÷ 160 = 5 倍</li>
+</ul>
+
+<h4 id="perf-5">3.1.5 為什麼單一指令 pipeline 更慢？</h4>
+<div class="scroll"><svg viewBox="0 0 780 174" style="width:100%;min-width:640px;height:auto;display:block" role="img"><text x="10" y="22" text-anchor="start" style="font-size:13px;font-weight:700;fill:var(--ink)">單週期</text><text x="10" y="122" text-anchor="start" style="font-size:13px;font-weight:700;fill:var(--ink)">pipeline</text><rect x="96.0" y="30" width="446.0" height="32" rx="4" style="fill:#7b8794;opacity:.88"/><text x="319.0" y="50.0" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#fff">I1  800 ps</text><rect x="96.0" y="112" width="110.0" height="18" rx="4" style="fill:#2f6fed;opacity:.88"/><text x="151.0" y="125.0" text-anchor="middle" style="font-size:10px;font-weight:700;fill:#fff">IF</text><rect x="208.0" y="112" width="110.0" height="18" rx="4" style="fill:#8b5cf6;opacity:.88"/><text x="263.0" y="125.0" text-anchor="middle" style="font-size:10px;font-weight:700;fill:#fff">ID</text><rect x="320.0" y="112" width="110.0" height="18" rx="4" style="fill:#1d9a6c;opacity:.88"/><text x="375.0" y="125.0" text-anchor="middle" style="font-size:10px;font-weight:700;fill:#fff">EX</text><rect x="432.0" y="112" width="110.0" height="18" rx="4" style="fill:#c98a0a;opacity:.88"/><text x="487.0" y="125.0" text-anchor="middle" style="font-size:10px;font-weight:700;fill:#fff">MEM</text><rect x="544.0" y="112" width="110.0" height="18" rx="4" style="fill:#d0478f;opacity:.88"/><text x="599.0" y="125.0" text-anchor="middle" style="font-size:10px;font-weight:700;fill:#fff">WB</text><line x1="544.0" y1="24" x2="544.0" y2="68" style="stroke:#d64545;stroke-width:2"/><rect x="512.0" y="70" width="64" height="22" rx="11" style="fill:#d64545"/><text x="544.0" y="86" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#fff">800 ps</text><line x1="656.0" y1="108" x2="656.0" y2="138" style="stroke:#1d9a6c;stroke-width:2"/><rect x="620.0" y="142" width="72" height="22" rx="11" style="fill:#1d9a6c"/><text x="656.0" y="158" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#fff">1000 ps</text><text x="152.0" y="104" text-anchor="middle" style="font-size:10px;fill:var(--ink2)">CC1</text><text x="264.0" y="104" text-anchor="middle" style="font-size:10px;fill:var(--ink2)">CC2</text><text x="376.0" y="104" text-anchor="middle" style="font-size:10px;fill:var(--ink2)">CC3</text><text x="488.0" y="104" text-anchor="middle" style="font-size:10px;fill:var(--ink2)">CC4</text><text x="600.0" y="104" text-anchor="middle" style="font-size:10px;fill:var(--ink2)">CC5</text></svg></div>
+<ul>
+<li>單週期一條 lw 只要 800 ps；pipeline 一條 lw 要經過 5 個 200 ps 的階段 = <b>1000 ps</b>（公式：(1 + 4) × 200）</li>
+<li>pipeline<b>不減少單一指令的延遲 (latency)</b>，只增加吞吐量 (throughput)</li>
+<li>實務上還有 Pipeline Register 的設定時間等額外延遲，單一指令只會更慢</li>
 </ul>
 <div class="exam"><ul>
-<li>給各階段時間，算單週期與管線執行 n 條指令的總時間與加速比（<b>一定會考</b>）。</li>
-<li>解釋：管線改善的是 throughput，不是 latency。</li>
+<li>給各階段時間，算單週期與 pipeline 執行 n 條指令的總時間與加速比（<b>一定會考</b>）。</li>
+<li>解釋：pipeline 改善的是 throughput，不是 latency。</li>
 </ul></div>
 
 <h3 id="sum-perf">3.2 Summary</h3>
 <ul>
-<li>管線總時間 = (n + k − 1) × 最慢階段時間</li>
-<li>n 很大時加速比 ≈ 單週期週期 ÷ 管線週期（這裡是 4 倍）</li>
+<li>pipeline 總時間 = (n + k − 1) × 最慢階段時間</li>
+<li>n 很大時加速比 ≈ 單週期週期 ÷ pipeline 週期（這裡是 4 倍）</li>
 <li>單一指令延遲不會變短，甚至更長</li>
 </ul>
 </section>
 
 <section class="topic" id="g-why">
-<h2>4. 為什麼需要管線暫存器 <small>投影片 133–139</small></h2>
+<h2>4. 為什麼需要 Pipeline Register <small>投影片 133–139</small></h2>
 <p><b>要解決的核心問題</b></p>
 <ul>
 <li>單週期的 datapath 直接切成五段，為什麼不行？</li>
-<li>管線暫存器在哪裡、什麼時候動作？</li>
+<li>Pipeline Register 在哪裡、什麼時候動作？</li>
 </ul>
 
-<h3 id="without">4.1 沒有管線暫存器會怎樣 <small>投影片 137–138</small></h3>
+<h3 id="without">4.1 沒有 Pipeline Register 會怎樣 <small>投影片 137–138</small></h3>
 <blockquote><b>導線不會「記住」東西；前一階段一換指令，後一階段的輸入就跟著變。</b></blockquote>
 <ul>
-<li>管線的每個 clock 都會讓 IF 去抓<b>新的指令</b></li>
-<li>如果階段之間只有導線，指令記憶體的輸出一變，後面所有階段看到的都是新指令的內容</li>
-<li>舊指令在 ID、EX、MEM 需要的資料（暫存器值、立即值、目的暫存器…）都消失了</li>
+<li>pipeline 的每個 clock 都會讓 IF 去抓<b>新的指令</b></li>
+<li>如果階段之間只有導線，Instruction memory 的輸出一變，後面所有階段看到的都是新指令的內容</li>
+<li>舊指令在 ID、EX、MEM 需要的資料（暫存器值、immediate value、目的暫存器…）都消失了</li>
 </ul>
 <p>切換上方「階段之間」，用「下一步」看 5 個 clock：</p>
 <div class="sim" data-sim="reg-why"></div>
 
-<h3 id="role">4.2 管線暫存器的角色 <small>投影片 137–139</small></h3>
+<h3 id="role">4.2 Pipeline Register 的角色 <small>投影片 137–139</small></h3>
 <ul>
 <li><b>位置</b>：每兩個相鄰階段之間（IF/ID、ID/EX、EX/MEM、MEM/WB），共 4 組</li>
-<li><b>動作</b>：每個 clock 的<b>上升緣</b>，所有管線暫存器<b>同時</b>把左邊階段的輸出存起來；整個週期內右邊階段看到的是<b>穩定的、屬於自己那條指令</b>的資料</li>
+<li><b>動作</b>：每個 clock 的<b>上升緣</b>，所有 Pipeline Register<b>同時</b>把左邊階段的輸出存起來；整個週期內右邊階段看到的是<b>穩定的、屬於自己那條指令</b>的資料</li>
 <li><b>為什麼 CPI 理想是 1</b>：每個 clock 都有一條指令離開 WB</li>
 <li><b>為什麼週期 = 最慢階段</b>：每個階段必須在下一個上升緣前把結果算好、存進暫存器</li>
 </ul>
 <div class="exam"><ul>
-<li>說明沒有管線暫存器時，為什麼多條指令無法同時在管線中。</li>
-<li>管線暫存器何時更新？（clock 上升緣，全部同時。）</li>
+<li>說明沒有 Pipeline Register 時，為什麼多條指令無法同時在 pipeline 中。</li>
+<li>Pipeline Register 何時更新？（clock 上升緣，全部同時。）</li>
 </ul></div>
 
 <h3 id="sum-why">4.3 Summary</h3>
 <ul>
-<li>管線暫存器 = 階段之間的「閘門 + 行李」，保存每條指令的中間結果</li>
+<li>Pipeline Register = 階段之間的「閘門 + 行李」，保存每條指令的中間結果</li>
 <li>讓不同階段同時處理不同指令而不互相干擾</li>
 </ul>
 </section>
@@ -189,27 +234,28 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 
 <h3 id="walk">5.1 一個一個暫存器看 <small>投影片 138–148</small></h3>
 <blockquote><b>原則：之後的階段「還需要」的資料，現在就要存起來。</b></blockquote>
+<p>範例指令：<code>lw $t0, 8($t1)</code>（$t1 = 20，Mem[28] = 99）。下面的動畫跟著這一條 lw 走過四個 Pipeline Register；每個欄位的完整清單在 5.2 表格。</p>
 <div class="sim" data-sim="reg-contents"></div>
 
 <h3 id="table">5.2 表格：每個階段暫存器存的東西 <small>投影片 138</small></h3>
 <div class="scroll"><table>
-<tr><th>暫存器</th><th>存的欄位</th><th>位元數</th><th>為什麼要存</th></tr>
-<tr><td rowspan="2"><b>IF/ID</b></td><td>Instruction</td><td class="c">32</td><td>ID 階段解碼、讀暫存器、取立即值</td></tr>
-<tr><td>PC+4</td><td class="c">32</td><td>往後送給 EX 算分支目標</td></tr>
-<tr><td rowspan="6"><b>ID/EX</b></td><td>PC+4</td><td class="c">32</td><td>分支加法器的一個輸入</td></tr>
-<tr><td>Read data 1</td><td class="c">32</td><td>ALU 第一運算元</td></tr>
-<tr><td>Read data 2</td><td class="c">32</td><td>ALU 第二運算元／sw 要存的值</td></tr>
-<tr><td>Sign-extended immediate</td><td class="c">32</td><td>offset、分支位移、ALU control 的 funct</td></tr>
-<tr><td>rt 編號</td><td class="c">5</td><td>RegDst 的選項 0（lw 的目的暫存器）</td></tr>
-<tr><td>rd 編號</td><td class="c">5</td><td>RegDst 的選項 1（R-type 的目的暫存器）</td></tr>
-<tr><td rowspan="5"><b>EX/MEM</b></td><td>分支目標位址</td><td class="c">32</td><td>MEM 階段送回 PC 的 MUX</td></tr>
-<tr><td>Zero</td><td class="c">1</td><td>與 Branch 做 AND 決定是否分支</td></tr>
-<tr><td>ALU 結果</td><td class="c">32</td><td>資料記憶體位址；其他指令繼續往後傳</td></tr>
-<tr><td>Read data 2</td><td class="c">32</td><td>sw 的 Write data</td></tr>
-<tr><td>目的暫存器編號</td><td class="c">5</td><td>一路帶到 WB</td></tr>
-<tr><td rowspan="3"><b>MEM/WB</b></td><td>記憶體讀出的資料</td><td class="c">32</td><td>lw 要寫回的值</td></tr>
-<tr><td>ALU 結果</td><td class="c">32</td><td>R-type 要寫回的值</td></tr>
-<tr><td>目的暫存器編號</td><td class="c">5</td><td>Write register 的編號</td></tr>
+<tr><th>暫存器</th><th>存的欄位</th><th>位元數</th><th>為什麼要存</th><th>lw 範例的值</th></tr>
+<tr><td rowspan="2"><b>IF/ID</b></td><td>Instruction</td><td class="c">32</td><td>ID 階段解碼、讀暫存器、取immediate value</td><td>0x8D280008</td></tr>
+<tr><td>PC+4</td><td class="c">32</td><td>往後送給 EX 算分支目標</td><td>0x1004</td></tr>
+<tr><td rowspan="6"><b>ID/EX</b></td><td>PC+4</td><td class="c">32</td><td>分支加法器的一個輸入</td><td>0x1004</td></tr>
+<tr><td>Read data 1</td><td class="c">32</td><td>ALU 第一運算元</td><td>20（$t1）</td></tr>
+<tr><td>Read data 2</td><td class="c">32</td><td>ALU 第二運算元／sw 要存的值</td><td>0（lw 用不到）</td></tr>
+<tr><td>Sign-extended immediate</td><td class="c">32</td><td>offset、分支位移、ALU control 的 funct</td><td>8</td></tr>
+<tr><td>rt 編號</td><td class="c">5</td><td>RegDst 的選項 0（lw 的目的暫存器）</td><td>$t0</td></tr>
+<tr><td>rd 編號</td><td class="c">5</td><td>RegDst 的選項 1（R-type 的目的暫存器）</td><td>0（lw 用不到）</td></tr>
+<tr><td rowspan="5"><b>EX/MEM</b></td><td>分支目標位址</td><td class="c">32</td><td>MEM 階段送回 PC 的 MUX</td><td>0x1024（lw 用不到）</td></tr>
+<tr><td>Zero</td><td class="c">1</td><td>與 Branch 做 AND 決定是否分支</td><td>0</td></tr>
+<tr><td>ALU 結果</td><td class="c">32</td><td>Data memory 位址；其他指令繼續往後傳</td><td>28</td></tr>
+<tr><td>Read data 2</td><td class="c">32</td><td>sw 的 Write data</td><td>0（lw 用不到）</td></tr>
+<tr><td>目的暫存器編號</td><td class="c">5</td><td>一路帶到 WB</td><td>$t0</td></tr>
+<tr><td rowspan="3"><b>MEM/WB</b></td><td>記憶體讀出的資料</td><td class="c">32</td><td>lw 要寫回的值</td><td>99</td></tr>
+<tr><td>ALU 結果</td><td class="c">32</td><td>R-type 要寫回的值</td><td>28（lw 用不到）</td></tr>
+<tr><td>目的暫存器編號</td><td class="c">5</td><td>Write register 的編號</td><td>$t0</td></tr>
 </table></div>
 <ul>
 <li>講義 138 頁只標資料位元：IF/ID 64、ID/EX 128、EX/MEM 97、MEM/WB 64；上表多列了「編號」欄位（各 5 bit）</li>
@@ -228,7 +274,7 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 
 <h3 id="sum-content">5.3 Summary</h3>
 <ul>
-<li>管線暫存器存「之後還需要的東西」；越往右，資料欄位越少</li>
+<li>Pipeline Register 存「之後還需要的東西」；越往右，資料欄位越少</li>
 <li>目的暫存器編號必須隨著指令一路往右</li>
 </ul>
 </section>
@@ -237,8 +283,8 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 <h2>6. Pipeline Control：控制訊號怎麼跟著指令走</h2>
 <p><b>要解決的核心問題</b></p>
 <ul>
-<li>管線裡同一個 clock 有五條指令，控制訊號該由誰、在哪個階段產生？</li>
-<li>為什麼控制訊號也要放進管線暫存器？</li>
+<li>pipeline 每個階段都會需要控制訊號，這些控制訊號從哪裡來？</li>
+<li>pipeline 如何傳遞這些控制訊號，讓每個階段執行的指令都可以得到正確的訊號</li>
 </ul>
 
 <h3 id="pc-group">6.1 控制訊號依階段分組</h3>
@@ -247,12 +293,14 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 <li>IF 與 ID 階段每條指令做的事都一樣，<b>不需要控制訊號</b></li>
 <li>所有訊號在 <b>ID 階段</b>由 Control Unit 根據 opcode 一次產生</li>
 </ul>
+<p>選一條指令，按「下一步」看控制訊號怎麼從 ID 產生、一級一級往後傳：</p>
+<div class="sim" data-sim="reg-ctrl"></div>
 
-<h3 id="pc-carry">6.2 訊號放進管線暫存器一起往後傳</h3>
+<h3 id="pc-carry">6.2 訊號放進 Pipeline Register 一起往後傳</h3>
 <ul>
 <li>ID 產生的訊號存入 <b>ID/EX</b>；EX 用掉自己那組，其餘<b>傳進 EX/MEM</b></li>
 <li>MEM 用掉自己那組，剩下的 WB 訊號<b>傳進 MEM/WB</b></li>
-<li>因此每往右一級，暫存器裡的控制訊號就少一組：<b>ID/EX（9 個）→ EX/MEM（5 個）→ MEM/WB（2 個）</b></li>
+<li>因此每往右一級，暫存器裡的控制訊號就少一組：<b>ID/EX（9 bit）→ EX/MEM（5 bit）→ MEM/WB（2 bit）</b>（ALUOp 佔 2 bit）</li>
 <li>原因與資料相同：控制訊號屬於「那一條指令」，不能被後面進來的指令覆蓋</li>
 </ul>
 <div class="scroll"><table>
@@ -271,26 +319,26 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 </ul>
 <div class="exam"><ul>
 <li>Pipeline 的控制訊號分成哪三組？各自在哪個階段使用？</li>
-<li>ID/EX、EX/MEM、MEM/WB 各自還剩幾個控制訊號？</li>
+<li>ID/EX、EX/MEM、MEM/WB 各自還剩幾 bit 的控制訊號？</li>
 <li>為什麼寫回暫存器的編號要存進 MEM/WB？</li>
 </ul></div>
 
 <h3 id="sum-pctrl">6.4 Summary</h3>
 <ul>
-<li>控制訊號在 ID 一次產生，依階段分組，隨指令存進管線暫存器往後傳</li>
+<li>控制訊號在 ID 一次產生，依階段分組，隨指令存進 Pipeline Register 往後傳</li>
 <li>用掉的那組就不再往後傳，所以越往右訊號越少</li>
 </ul>
 </section>
 
 <section class="topic" id="g-hz">
-<h2>7. 預告：管線的三大危障 <small>投影片 103–114</small></h2>
+<h2>7. 預告：pipeline 的三大 hazard <small>投影片 103–114</small></h2>
 <ul>
 <li><b>Structural hazard</b>：兩條指令同時要用同一個硬體資源（例如 IF 與 MEM 同時讀記憶體）</li>
 <li><b>Data hazard</b>：後面的指令需要前面指令還沒算好的結果</li>
 <li><b>Control hazard</b>：分支結果出來前，不知道下一條該取哪一行</li>
 <li>詳細動畫在 <a href="/notes/computer-organization/datahazard">第三階段：Data Hazard</a> 與 <a href="/notes/computer-organization/controlhazard">第四階段：控制流程與例外</a></li>
 </ul>
-<blockquote><b>The BIG Picture：</b>管線以「同時執行多條指令」提升吞吐量；每條指令的延遲不變；但會遇到 structure、data、control 三種危障。</blockquote>
+<blockquote><b>The BIG Picture：</b>pipeline 以「同時執行多條指令」提升吞吐量；每條指令的延遲不變；但會遇到 structure、data、control 三種 hazard。</blockquote>
 </section>
 
 <script>

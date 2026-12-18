@@ -11,21 +11,21 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 <ul>
 <li>CPU 執行「一條」指令，資料要走過哪些元件？</li>
 <li>MIPS 的指令長什麼樣子，每個欄位代表什麼？</li>
+<li>了解 CPU 內每個元件的作用</li>
 </ul>
 
 <h3 id="split">1.1 處理器 = Datapath + Control <small>投影片 3–5</small></h3>
 <blockquote><b>Datapath 是「路」和「機器」，Control 是「紅綠燈」。</b></blockquote>
 <ul>
 <li><b>Datapath</b>：真正處理資料、搬運資料的元件（ALU、暫存器、記憶體、加法器、MUX…）</li>
-<li><b>Control</b>：依照指令的內容，告訴 datapath、記憶體要做什麼（本章 4.4 才詳細講）</li>
-<li>CPU 效能 = 指令數 × CPI × 週期時間：指令數由 ISA 與編譯器決定，CPI 與週期時間則由<b>硬體實作</b>決定</li>
+<li><b>Control</b>：依照指令的內容決定 datapath、記憶體行為（本章 4.4 才詳細講）</li>
 </ul>
-<p>本章比較兩種實作：<b>單週期</b>（每條指令一個 clock，4.3–4.4）與<b>管線化</b>（4.5 以後）。這一頁先看單週期的資料路徑。</p>
-<div class="exam"><ul><li>Datapath 與 Control 各自負責什麼。</li><li>CPU 效能三個因素分別由誰決定。</li></ul></div>
+<p>本章比較兩種實作：<b>單週期</b>（每條指令一個 clock，4.3–4.4）與<b>pipelined</b>（4.5 以後）。這一頁先看單週期的資料路徑。</p>
+<div class="exam"><ul><li>Datapath 與 Control 各自負責什麼。</li></ul></div>
 
-<h3 id="isa">1.2 MIPS 子集合與三種指令格式 <small>投影片 14–15</small></h3>
-<blockquote><b>所有 MIPS 指令都是 32 bits，只有三種格式。</b></blockquote>
-<p>這一章只實作一小部分指令，足以代表所有類型：</p>
+<h3 id="isa">1.2 回顧：MIPS 子集合與三種指令格式 <small>投影片 14–15</small></h3>
+<blockquote><b>所有 MIPS 指令都是 32 bits，並分成三種格式。</b></blockquote>
+<p>這一章只實作一小部分指令，但相同類型的指令行為相近：</p>
 <div class="scroll"><table>
 <tr><th>類型</th><th>指令</th><th>格式</th></tr>
 <tr><td>記憶體存取</td><td><code>lw</code>、<code>sw</code></td><td>I-type</td></tr>
@@ -53,23 +53,23 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 </ul>
 <div class="exam"><ul><li>會把 <code>add $t0,$t1,$t2</code> 與 <code>lw $t0,1200($t1)</code> 手算成欄位值與 32-bit 機器碼。</li></ul></div>
 
-<h3 id="rtl">1.3 每個指令要做的事（暫存器轉移）<small>投影片 16</small></h3>
-<blockquote><b>先寫出每條指令「到底要改變什麼」，再來決定需要哪些元件。</b></blockquote>
+<h3 id="rtl">1.3 每個指令要做的事（暫存器存的資料如何互相運算）<small>投影片 16</small></h3>
+<blockquote><b>先思考每條指令實際的「運算目的」，並思考硬體要怎麼配合</b></blockquote>
 <div class="scroll"><table>
-<tr><th>指令</th><th>暫存器轉移 (Register Transfer)</th></tr>
+<tr><th>指令</th><th>暫存器存的資料如何互相運算</th></tr>
 <tr><td><code>add rd, rs, rt</code></td><td><code>R[rd] ← R[rs] + R[rt]；PC ← PC + 4</code></td></tr>
 <tr><td><code>lw rt, imm(rs)</code></td><td><code>R[rt] ← Mem[R[rs] + SignExt(imm)]；PC ← PC + 4</code></td></tr>
 <tr><td><code>sw rt, imm(rs)</code></td><td><code>Mem[R[rs] + SignExt(imm)] ← R[rt]；PC ← PC + 4</code></td></tr>
 <tr><td><code>beq rs, rt, imm</code></td><td><code>if (R[rs] == R[rt]) PC ← PC + 4 + (SignExt(imm) × 4)；else PC ← PC + 4</code></td></tr>
 </table></div>
-<p>每一個指令第一件事都一樣：<b>用 PC 當位址取出指令，並算好 PC+4</b>。差別在之後讀哪些暫存器、ALU 做什麼、要不要碰記憶體。</p>
+<p>每一個指令第一件事都一樣：<b>用 PC 當位址取出指令，並算好 PC+4</b>。差別在之後讀哪些暫存器、ALU 做什麼、要不要讀寫記憶體。</p>
 <div class="exam"><ul><li>beq 的目標位址是 <b>PC+4</b> 加上偏移量 ×4（不是 PC 本身）。</li></ul></div>
 
 <h3 id="sum-basic">1.4 Summary</h3>
 <ul>
 <li>Datapath 負責資料處理與搬運；Control 負責指揮</li>
 <li>MIPS 指令固定 32 bits，三種格式；lw 寫 rt、R-type 寫 rd</li>
-<li>先用暫存器轉移描述需求，再決定元件</li>
+<li>先描述暫存器存的資料如何互相運算，再決定元件</li>
 </ul>
 </section>
 
@@ -77,54 +77,64 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 <h2>2. 需要哪些元件 <small>投影片 17–20</small></h2>
 <p><b>要解決的核心問題</b></p>
 <ul>
-<li>從暫存器轉移反推：至少要有哪些「積木」？</li>
-<li>哪些元件會「記住」東西？哪些只是計算？</li>
+<li>從「資料如何互相運算」反推：至少要有哪些元件？</li>
+<li>哪些元件只負責運算（邏輯元件）？哪些會保存狀態（狀態元件）？</li>
 </ul>
 
-<h3 id="parts">2.1 兩大類積木 <small>投影片 17–18</small></h3>
-<blockquote><b>組合邏輯元件：輸出只由「目前的輸入」決定；狀態元件：會記住值，需要 clock。</b></blockquote>
+<h3 id="parts">2.1 邏輯元件與狀態元件 <small>投影片 17–18</small></h3>
+<blockquote><b>邏輯元件：</b>對輸入進行運算，並<b>立刻給出結果</b>（輸出只由目前的輸入決定）。<br><b>狀態元件：</b><b>保存現在的狀態</b>（會記住值），寫入需要 clock。</blockquote>
 <div class="scroll"><table>
 <tr><th class="c">類別</th><th>元件</th><th>用途</th></tr>
-<tr><td rowspan="5" class="c"><b>組合邏輯</b><br>（算完就有答案）</td><td>ALU</td><td>對兩個運算元做加減、AND、OR、比較</td></tr>
+<tr><td rowspan="5" class="c"><b>邏輯元件</b><br>（對輸入運算，立刻給結果）</td><td>ALU</td><td>對兩個運算元做加減、AND、OR、比較</td></tr>
 <tr><td>Adder（加法器）</td><td>算 PC+4、算分支目標位址</td></tr>
 <tr><td>MUX（多工器）</td><td>在兩個來源中選一個</td></tr>
-<tr><td>Sign extend</td><td>16-bit 立即值 → 32-bit（複製符號位元）</td></tr>
+<tr><td>Sign extend</td><td>16-bit immediate value → 32-bit（複製符號位元）</td></tr>
 <tr><td>Shift left 2</td><td>字組偏移 → 位元組偏移（×4）</td></tr>
-<tr><td rowspan="3" class="c"><b>狀態元件</b><br>（會記住）</td><td>PC</td><td>存目前指令位址</td></tr>
-<tr><td>Register file</td><td>32 個 × 32-bit 暫存器</td></tr>
+<tr><td rowspan="3" class="c"><b>狀態元件</b><br>（保存現在的狀態）</td><td>PC</td><td>存目前指令位址</td></tr>
+<tr><td>Register File</td><td>32 個 × 32-bit 暫存器</td></tr>
 <tr><td>Memory（指令 / 資料）</td><td>存程式與資料</td></tr>
 </table></div>
 <h4 id="parts-1">2.1.1 Sign extend 與 Zero extend</h4>
 <ul>
-<li><b>符號擴充</b>：高位補符號位元，保留正負（lw、sw、beq 用）</li>
-<li><b>零擴充</b>：高位補 0（andi 之類的邏輯運算用）</li>
+<li><b>Sign extend</b>：高位補符號位元，保留正負（lw、sw、beq 用）</li>
+<li><b>Zero extend</b>：高位補 0（andi 之類的邏輯運算用）</li>
+<li>差別只在<b>輸入為負數</b>時：Sign extend 保留正負，Zero extend 會把它變成大正數</li>
 </ul>
+<div class="extfig">
+<p><b>例 ①：負數</b> 輸入 <code>1111 1111 1111 1100</code>（最高位元 bit 15 = 1，補數代表 <b>−4</b>）</p>
+<div class="extrow"><b>Sign extend</b><div><div class="bits"><span class="sx" style="--w:1"><b>1111 1111 1111 1111</b><i>高 16 bits</i></span><span class="im" style="--w:1"><b>1111 1111 1111 1100</b><i>低 16 bits（原值）</i></span></div><small>高位<b>複製 bit 15</b> → <code>0xFFFFFFFC</code> = <b>−4</b>　✔ 正負保留</small></div></div><div class="extrow"><b>Zero extend</b><div><div class="bits"><span class="zx" style="--w:1"><b>0000 0000 0000 0000</b><i>高 16 bits</i></span><span class="im" style="--w:1"><b>1111 1111 1111 1100</b><i>低 16 bits（原值）</i></span></div><small>高位<b>全補 0</b> → <code>0x0000FFFC</code> = <b>65532</b>　✘ 變成很大的正數</small></div></div>
+<p><b>例 ②：正數</b> 輸入 <code>0000 0000 0000 0100</code>（bit 15 = 0，代表 <b>+4</b>）</p>
+<div class="extrow"><b>Sign extend</b><div><div class="bits"><span class="sx" style="--w:1"><b>0000 0000 0000 0000</b><i>高 16 bits</i></span><span class="im" style="--w:1"><b>0000 0000 0000 0100</b><i>低 16 bits（原值）</i></span></div><small>複製的 bit 15 是 0 → <code>0x00000004</code> = +4</small></div></div><div class="extrow"><b>Zero extend</b><div><div class="bits"><span class="zx" style="--w:1"><b>0000 0000 0000 0000</b><i>高 16 bits</i></span><span class="im" style="--w:1"><b>0000 0000 0000 0100</b><i>低 16 bits（原值）</i></span></div><small>補 0 → <code>0x00000004</code> = +4　（<b>正數時兩者結果相同</b>）</small></div></div></div>
 
-<h3 id="state">2.2 暫存器檔與記憶體怎麼讀寫 <small>投影片 19–20</small></h3>
-<blockquote><b>「讀」像組合邏輯（位址一給就有值）；「寫」要等 clock。</b></blockquote>
+<h3 id="state">2.2 Register File 的讀寫 <small>投影片 19</small></h3>
+<blockquote><b>「讀」像邏輯元件（編號一給就有值）；「寫」要等 clock。</b></blockquote>
 <ul>
-<li><b>Register file</b>：兩個讀埠（Read reg 1、Read reg 2）＋一個寫埠（Write reg、Write data）＋ <b>RegWrite</b> 控制
-<ul>
+<li>兩個讀埠（Read register 1、2 → Read data 1、2）＋一個寫埠（Write register、Write data）＋ <b>RegWrite</b> 控制</li>
 <li>讀：給編號，值立刻出現在 Read data</li>
-<li>寫：RegWrite=1 時，在 clock 邊緣才把 Write data 存進 Write reg</li>
-</ul></li>
-<li><b>Memory</b>：Address、Write data、Read data，加上 <b>MemRead / MemWrite</b>
-<ul>
-<li>讀：位址有效後經過存取時間，Read data 有效</li>
-<li>寫：MemWrite=1 時，clock 邊緣寫入</li>
-</ul></li>
+<li>寫：RegWrite=1 時，在 clock 邊緣才把 Write data 存進 Write register</li>
 </ul>
-<div class="exam"><ul><li>為什麼讀暫存器不需要 clock、寫才需要？（讀是組合邏輯，寫是改變狀態。）</li></ul></div>
+<div class="hsfig"><svg viewBox="0 0 640 330" role="img" aria-label="Register File 接口圖"><rect x="230" y="50" width="180" height="212" rx="10" fill="var(--node)" stroke="var(--line)" stroke-width="2"/><text class="nm" x="320" y="154" text-anchor="middle">Register File</text><text class="sb" x="320" y="176" text-anchor="middle">32 個 × 32-bit</text><path d="M311 262 l9 -12 l9 12" fill="none" stroke="var(--ink2)" stroke-width="2"/><g class="hs" tabindex="0" style="--c:var(--data)" data-t="Read register 1 (5)" data-k="輸入" data-tip="要讀的第一個暫存器<b>編號</b>（指令的 <code>rs</code> 欄位）。5 bits 剛好能表示 $0–$31。給了編號，Read data 1 立刻輸出該暫存器的值，<b>不需要 clock</b>。"><rect class="hit" x="0" y="76" width="236" height="32"/><line x1="160" y1="92" x2="230" y2="92"/><circle cx="230" cy="92" r="7"/><text x="154" y="96" text-anchor="end">Read register 1 (5)</text></g><g class="hs" tabindex="0" style="--c:var(--data)" data-t="Read register 2 (5)" data-k="輸入" data-tip="要讀的第二個暫存器<b>編號</b>（指令的 <code>rt</code> 欄位）。同樣不需要 clock。"><rect class="hit" x="0" y="116" width="236" height="32"/><line x1="160" y1="132" x2="230" y2="132"/><circle cx="230" cy="132" r="7"/><text x="154" y="136" text-anchor="end">Read register 2 (5)</text></g><g class="hs" tabindex="0" style="--c:var(--data)" data-t="Write register (5)" data-k="輸入" data-tip="要<b>寫入</b>的暫存器編號：R-type 來自 <code>rd</code>、lw 來自 <code>rt</code>（所以前面需要 RegDst MUX）。"><rect class="hit" x="0" y="166" width="236" height="32"/><line x1="160" y1="182" x2="230" y2="182"/><circle cx="230" cy="182" r="7"/><text x="154" y="186" text-anchor="end">Write register (5)</text></g><g class="hs" tabindex="0" style="--c:var(--data)" data-t="Write data (32)" data-k="輸入" data-tip="要寫進去的<b>值</b>：R-type 是 ALU 結果、lw 是記憶體讀出的資料（由 MemtoReg MUX 選擇）。"><rect class="hit" x="0" y="206" width="236" height="32"/><line x1="160" y1="222" x2="230" y2="222"/><circle cx="230" cy="222" r="7"/><text x="154" y="226" text-anchor="end">Write data (32)</text></g><g class="hs" tabindex="0" style="--c:var(--data)" data-t="Read data 1 (32)" data-k="輸出" data-tip="Read register 1 所指暫存器的值，送到 <b>ALU 的第一個運算元</b>。"><rect class="hit" x="404" y="86" width="236" height="32"/><line x1="410" y1="102" x2="480" y2="102"/><circle cx="410" cy="102" r="7"/><text x="486" y="106">Read data 1 (32)</text></g><g class="hs" tabindex="0" style="--c:var(--data)" data-t="Read data 2 (32)" data-k="輸出" data-tip="Read register 2 所指暫存器的值。送到 ALU 的 ALUSrc MUX；<code>sw</code> 時則作為<b>要存進記憶體的資料</b>。"><rect class="hit" x="404" y="136" width="236" height="32"/><line x1="410" y1="152" x2="480" y2="152"/><circle cx="410" cy="152" r="7"/><text x="486" y="156">Read data 2 (32)</text></g><g class="hs" tabindex="0" style="--c:var(--ctrl)" data-t="RegWrite (1)" data-k="控制訊號" data-tip="<b>寫入開關</b>。=1 時才會在 clock 邊緣把 Write data 存進 Write register；=0（如 sw、beq）時寫入被忽略。"><rect class="hit" x="260" y="-16" width="120" height="72"/><line x1="320" y1="6" x2="320" y2="50"/><circle cx="320" cy="50" r="7"/><text x="320" y="-2" text-anchor="middle">RegWrite (1)</text></g><g class="hs" tabindex="0" style="--c:var(--ink2)" data-t="Clock" data-k="clock" data-tip="只有<b>寫入</b>受 clock 控制，且在<b>邊緣</b>才發生；讀取不需要 clock（像邏輯元件，編號一給值就出現）。"><rect class="hit" x="270" y="256" width="100" height="72"/><line x1="320" y1="262" x2="320" y2="302"/><circle cx="320" cy="262" r="7"/><text x="320" y="320" text-anchor="middle">Clock</text></g></svg><div class="tip" role="tooltip"></div></div>
+<p class="hint">把滑鼠移到圓點上（手機請點一下），會顯示該接口的作用。<span class="lg"><i style="--c:var(--data)"></i>資料</span><span class="lg"><i style="--c:var(--ctrl)"></i>控制訊號</span><span class="lg"><i style="--c:var(--ink2)"></i>clock</span></p>
+<div class="exam"><ul><li>為什麼讀 Register File 不需要 clock、寫才需要？（讀是邏輯運算，寫是改變狀態。）</li></ul></div>
 
-<h3 id="sum-parts">2.3 Summary</h3>
+<h3 id="mem">2.3 Memory 的讀寫 <small>投影片 20</small></h3>
+<blockquote><b>讀：位址有效、經過存取時間後 Read data 就有效；寫：要等 clock 邊緣。</b></blockquote>
 <ul>
-<li>組合邏輯算結果、狀態元件存結果</li>
-<li>讀不需 clock，寫要等 clock 邊緣</li>
+<li>Address、Write data、Read data，加上 <b>MemRead / MemWrite</b> 兩個控制訊號</li>
+<li>讀：MemRead=1，位址有效後 Read data 有效</li>
+<li>寫：MemWrite=1 時，在 clock 邊緣寫入</li>
+</ul>
+<div class="hsfig"><svg viewBox="0 0 640 330" role="img" aria-label="Memory 接口圖"><rect x="230" y="50" width="180" height="212" rx="10" fill="var(--node)" stroke="var(--line)" stroke-width="2"/><text class="nm" x="320" y="154" text-anchor="middle">Memory</text><text class="sb" x="320" y="176" text-anchor="middle">指令 / Data memory</text><path d="M311 262 l9 -12 l9 12" fill="none" stroke="var(--ink2)" stroke-width="2"/><g class="hs" tabindex="0" style="--c:var(--data)" data-t="Address (32)" data-k="輸入" data-tip="要存取的<b>位元組位址</b>：lw / sw 來自 ALU 的結果（基底暫存器 + 偏移量）；若是 Instruction memory，則直接接 PC。"><rect class="hit" x="0" y="86" width="236" height="32"/><line x1="160" y1="102" x2="230" y2="102"/><circle cx="230" cy="102" r="7"/><text x="154" y="106" text-anchor="end">Address (32)</text></g><g class="hs" tabindex="0" style="--c:var(--data)" data-t="Write data (32)" data-k="輸入" data-tip="<code>sw</code> 要寫進記憶體的<b>值</b>，來自 Register File 的 Read data 2。"><rect class="hit" x="0" y="186" width="236" height="32"/><line x1="160" y1="202" x2="230" y2="202"/><circle cx="230" cy="202" r="7"/><text x="154" y="206" text-anchor="end">Write data (32)</text></g><g class="hs" tabindex="0" style="--c:var(--data)" data-t="Read data (32)" data-k="輸出" data-tip="讀出的 32-bit 資料，送到 <b>MemtoReg MUX</b>，由它決定要不要寫回 Register File。"><rect class="hit" x="404" y="136" width="236" height="32"/><line x1="410" y1="152" x2="480" y2="152"/><circle cx="410" cy="152" r="7"/><text x="486" y="156">Read data (32)</text></g><g class="hs" tabindex="0" style="--c:var(--ctrl)" data-t="MemRead (1)" data-k="控制訊號" data-tip="=1（<code>lw</code>）時，Read data 輸出 Address 所指的資料。"><rect class="hit" x="200" y="-16" width="110" height="72"/><line x1="255" y1="6" x2="255" y2="50"/><circle cx="255" cy="50" r="7"/><text x="255" y="-2" text-anchor="middle">MemRead (1)</text></g><g class="hs" tabindex="0" style="--c:var(--ctrl)" data-t="MemWrite (1)" data-k="控制訊號" data-tip="=1（<code>sw</code>）時，在 clock 邊緣把 Write data 存到 Address。MemRead 與 MemWrite <b>不會同時為 1</b>。"><rect class="hit" x="330" y="-16" width="110" height="72"/><line x1="385" y1="6" x2="385" y2="50"/><circle cx="385" cy="50" r="7"/><text x="385" y="-2" text-anchor="middle">MemWrite (1)</text></g><g class="hs" tabindex="0" style="--c:var(--ink2)" data-t="Clock" data-k="clock" data-tip="只有<b>寫入</b>要等 clock 邊緣；讀取在位址有效、經過存取時間後 Read data 就有效。"><rect class="hit" x="270" y="256" width="100" height="72"/><line x1="320" y1="262" x2="320" y2="302"/><circle cx="320" cy="262" r="7"/><text x="320" y="320" text-anchor="middle">Clock</text></g></svg><div class="tip" role="tooltip"></div></div>
+<p class="hint">把滑鼠移到圓點上（手機請點一下），會顯示該接口的作用。<span class="lg"><i style="--c:var(--data)"></i>資料</span><span class="lg"><i style="--c:var(--ctrl)"></i>控制訊號</span><span class="lg"><i style="--c:var(--ink2)"></i>clock</span></p>
+<h3 id="sum-parts">2.4 Summary</h3>
+<ul>
+<li>邏輯元件算結果、狀態元件保存狀態</li>
+<li>讀不需 clock，寫要等 clock 邊緣（Register File 與 Memory 皆同）</li>
 </ul>
 </section>
 
 <section class="topic" id="g-build">
-<h2>3. 一步一步組出 Datapath <small>投影片 21–38</small></h2>
+<h2>3. 設計 Datapath <small>投影片 21–38</small></h2>
 <p><b>要解決的核心問題</b></p>
 <ul>
 <li>能不能把「取指、R-format、lw/sw、beq」四種流程接成同一張圖？</li>
@@ -138,7 +148,7 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 <div class="scroll"><table>
 <tr><th>MUX</th><th>二選一</th><th>原因</th></tr>
 <tr><td><b>RegDst</b></td><td>rt ／ rd</td><td>lw 的目的暫存器是 rt，R-type 是 rd</td></tr>
-<tr><td><b>ALUSrc</b></td><td>R[rt] ／ 立即值</td><td>R-type 與 beq 用兩個暫存器相減／相加；lw、sw 的第二個運算元是 offset</td></tr>
+<tr><td><b>ALUSrc</b></td><td>R[rt] ／ immediate value</td><td>R-type 與 beq 用兩個暫存器相減／相加；lw、sw 的第二個運算元是 offset</td></tr>
 <tr><td><b>MemtoReg</b></td><td>ALU 結果 ／ 記憶體資料</td><td>R-type 寫回運算結果，lw 寫回記憶體讀到的值</td></tr>
 <tr><td><b>PCSrc</b></td><td>PC+4 ／ 分支目標</td><td>平常往下一行，beq 成立才跳</td></tr>
 </table></div>
@@ -147,13 +157,13 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 <h3 id="why">3.2 常考的設計問題 <small>投影片 33–38</small></h3>
 <ul>
 <li><b>為什麼要三個運算單元（ALU + 兩個加法器）？</b><br>同一個週期裡 ALU 在算 rs−rt（或位址），PC+4 的加法器、分支目標的加法器也同時在算，所以需要三個。</li>
-<li><b>為什麼指令記憶體與資料記憶體是分開的？</b><br>取指與 lw/sw 的資料存取發生在<b>同一個 clock</b>，共用一個記憶體會衝突（結構危障，4.6 還會再碰到）。</li>
+<li><b>為什麼 Instruction memory 與 Data memory 是分開的？</b><br>取指與 lw/sw 的資料存取發生在<b>同一個 clock</b>，共用一個記憶體會衝突（結構 hazard，4.6 還會再碰到）。</li>
 <li><b>為什麼 beq 的目標是 PC+4 開始算？</b><br>此時 PC 已經在 IF 階段被加了 4，偏移量是相對於「下一行」。</li>
 </ul>
 
 <h3 id="sum-build">3.3 Summary</h3>
 <ul>
-<li>最終 Datapath 由 PC、兩個記憶體、暫存器檔、ALU、兩個加法器、符號擴充、位移與四個 MUX 組成</li>
+<li>最終 Datapath 由 PC、兩個記憶體、Register File、ALU、兩個加法器、Sign extend、位移與四個 MUX 組成</li>
 <li>所有指令共用同一張圖，只靠 MUX 與開關決定走哪條路</li>
 </ul>
 </section>
@@ -162,8 +172,8 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 <h2>4. 用 add / lw / sw / beq 實際跑一遍 <small>投影片 39–42</small></h2>
 <p><b>要解決的核心問題</b></p>
 <ul>
-<li>一條指令走完 datapath，資料經過每個元件後「值」是多少？</li>
-<li>每個元件在這條指令裡實際做了什麼？</li>
+<li>執行一條指令後，會使用到哪些元件？</li>
+<li>經過每個元件後的值是多少？</li>
 </ul>
 
 <h3 id="animate">4.1 資料流動畫 <small>投影片 39–42</small></h3>
@@ -175,11 +185,11 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 </ul>
 <div class="sim" data-sim="dp-run"></div>
 
-<h3 id="table">4.2 一張表看完：每個元件在四個指令裡做什麼</h3>
+<h3 id="table">4.2 每個元件在四個指令裡做什麼</h3>
 <p>指令範例：<code>add $t0,$t1,$t2</code>、<code>lw $t0,8($t1)</code>、<code>sw $t2,12($t1)</code>、<code>beq $t1,$t2,3</code></p>
 <div class="scroll"><table>
 <tr><th>元件</th><th>add</th><th>lw</th><th>sw</th><th>beq</th></tr>
-<tr><td><b>PC / 指令記憶體</b></td><td colspan="4" class="c">四個指令都一樣：用 PC 取指令</td></tr>
+<tr><td><b>PC / Instruction memory</b></td><td colspan="4" class="c">四個指令都一樣：用 PC 取指令</td></tr>
 <tr><td><b>PC+4 加法器</b></td><td colspan="4" class="c">四個指令都一樣：算 PC+4</td></tr>
 <tr><td><b>RegDst MUX</b></td><td>選 <b>rd</b>（$t0）</td><td>選 <b>rt</b>（$t0）</td><td>不重要</td><td>不重要</td></tr>
 <tr><td><b>Registers 讀</b></td><td>讀 $t1=20、$t2=5</td><td>讀 $t1=20（基底）、rt 也被讀出但沒用</td><td>讀 $t1=20（基底）、$t2=5（要存的值）</td><td>讀 $t1、$t2 來比較</td></tr>
@@ -187,14 +197,14 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 <tr><td><b>ALUSrc MUX</b></td><td>選 R[rt]=5</td><td>選 offset=8</td><td>選 offset=12</td><td>選 R[rt]</td></tr>
 <tr><td><b>ALU</b></td><td>20 + 5 = <b>25</b></td><td>20 + 8 = <b>28</b>（位址）</td><td>20 + 12 = <b>32</b>（位址）</td><td>20 − 20 = 0 → <b>Zero = 1</b></td></tr>
 <tr><td><b>Shift left 2 + 分支加法器</b></td><td>算了但不用</td><td>算了但不用</td><td>算了但不用</td><td>3×4=12，目標 = 0x1004+12 = <b>0x1010</b></td></tr>
-<tr><td><b>資料記憶體</b></td><td>不使用</td><td><b>讀</b> Mem[28]=99</td><td><b>寫</b> Mem[32]←5</td><td>不使用</td></tr>
+<tr><td><b>Data memory</b></td><td>不使用</td><td><b>讀</b> Mem[28]=99</td><td><b>寫</b> Mem[32]←5</td><td>不使用</td></tr>
 <tr><td><b>MemtoReg MUX</b></td><td>選 ALU 結果 25</td><td>選記憶體資料 99</td><td>不重要</td><td>不重要</td></tr>
 <tr><td><b>Registers 寫</b></td><td>$t0 ← 25</td><td>$t0 ← 99</td><td>不寫（RegWrite=0）</td><td>不寫（RegWrite=0）</td></tr>
 <tr><td><b>PCSrc MUX</b></td><td colspan="3" class="c">Branch=0 → 選 PC+4 = 0x1004</td><td>Branch=1 且 Zero=1 → 選目標 <b>0x1010</b></td></tr>
 </table></div>
 <div class="exam"><ul>
 <li>給一條指令與暫存器／記憶體內容，要能說出每個元件的輸入輸出值。</li>
-<li>lw 是五個階段都會用到的指令（因此單週期的時脈週期由 lw 決定，見 4.4）。</li>
+<li>lw 是五個運算階段都會用到的指令（因此單週期的 clock cycle 由 lw 決定，見 4.4）。</li>
 </ul></div>
 
 <h3 id="sum-run">4.3 Summary</h3>
@@ -207,7 +217,7 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 </section>
 
 <section class="topic" id="g-why">
-<h2>5. 為什麼需要控制單元 <small>投影片 50–55</small></h2>
+<h2>5. 控制單元以及其功能 <small>投影片 50–55</small></h2>
 <p><b>要解決的核心問題</b></p>
 <ul>
 <li>同一張 Datapath 要執行 add、lw、sw、beq —— 誰告訴 MUX 該選哪一邊？</li>
@@ -216,25 +226,27 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 
 <h3 id="mux">5.1 Datapath 上的「控制點」 <small>投影片 51、54</small></h3>
 <blockquote><b>Datapath 上每個「要做選擇」或「要允許動作」的地方，都有一條控制線。</b></blockquote>
+<div class="hsfig ctlfig"><svg id="ctl-pts" viewBox="0 0 1000 556" role="img" aria-label="Datapath 上的控制點"></svg><div class="tip" role="tooltip"></div></div>
+<p class="hint">紫色虛線是控制線，圓圈標出它控制的位置。把滑鼠移到圓圈或控制線上（手機請點一下），會顯示該控制訊號的作用。</p>
 <div class="scroll"><table>
 <tr><th>類型</th><th>控制訊號</th><th>控制誰</th></tr>
 <tr><td rowspan="4" class="c"><b>MUX 的選擇線</b></td><td><span class="tag c">RegDst</span></td><td>寫入暫存器編號：rt ／ rd</td></tr>
-<tr><td><span class="tag c">ALUSrc</span></td><td>ALU 第二運算元：R[rt] ／ 立即值</td></tr>
+<tr><td><span class="tag c">ALUSrc</span></td><td>ALU 第二運算元：R[rt] ／ immediate value</td></tr>
 <tr><td><span class="tag c">MemtoReg</span></td><td>寫回的資料：ALU 結果 ／ 記憶體資料</td></tr>
 <tr><td><span class="tag c">PCSrc</span></td><td>下一個 PC：PC+4 ／ 分支目標（= Branch AND Zero）</td></tr>
-<tr><td rowspan="3" class="c"><b>元件的開關</b></td><td><span class="tag c">RegWrite</span></td><td>Register file 的寫入</td></tr>
-<tr><td><span class="tag c">MemRead</span></td><td>資料記憶體的讀取</td></tr>
-<tr><td><span class="tag c">MemWrite</span></td><td>資料記憶體的寫入</td></tr>
+<tr><td rowspan="3" class="c"><b>元件的開關</b></td><td><span class="tag c">RegWrite</span></td><td>Register File 的寫入</td></tr>
+<tr><td><span class="tag c">MemRead</span></td><td>Data memory 的讀取</td></tr>
+<tr><td><span class="tag c">MemWrite</span></td><td>Data memory 的寫入</td></tr>
 <tr><td class="c"><b>給 ALU 的</b></td><td><span class="tag c">ALUOp</span>（2 bits）</td><td>交給 ALU control 決定 ALU 做什麼運算</td></tr>
 </table></div>
 <div class="exam"><ul><li>能說出每個控制訊號控制的位置、值為 0/1 時各代表什麼。</li></ul></div>
 
-<h3 id="clock">5.2 單週期的時脈 <small>投影片 53</small></h3>
+<h3 id="clock">5.2 單週期的 clock <small>投影片 53</small></h3>
 <blockquote><b>單週期：一條指令在「一個 clock」內從頭跑到尾，下一個 clock 才換下一條。</b></blockquote>
 <ul>
 <li>狀態元件（PC、暫存器、記憶體寫入）都用<b>邊緣觸發</b>：只在 clock 邊緣更新</li>
-<li>clock 與下個 clock 之間，訊號從 PC 一路傳過組合邏輯，要在<b>邊緣到來前穩定</b></li>
-<li>所以<b>時脈週期 ≥ 最慢那條指令走完整條路徑的時間</b></li>
+<li>clock 與下個 clock 之間，訊號從 PC 一路傳過邏輯元件，要在<b>邊緣到來前穩定</b></li>
+<li>所以<b>clock cycle ≥ 最慢那條指令走完整條路徑的時間</b></li>
 </ul>
 
 <h3 id="sum-why">5.3 Summary</h3>
@@ -279,7 +291,7 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 <div class="scroll"><table>
 <tr><th>MUX</th><th>訊號 = 0</th><th>訊號 = 1</th><th>add</th><th>lw</th><th>sw</th><th>beq</th></tr>
 <tr><td><b>RegDst</b></td><td>rt</td><td>rd</td><td class="c">1</td><td class="c">0</td><td class="c">X</td><td class="c">X</td></tr>
-<tr><td><b>ALUSrc</b></td><td>R[rt]</td><td>立即值</td><td class="c">0</td><td class="c">1</td><td class="c">1</td><td class="c">0</td></tr>
+<tr><td><b>ALUSrc</b></td><td>R[rt]</td><td>immediate value</td><td class="c">0</td><td class="c">1</td><td class="c">1</td><td class="c">0</td></tr>
 <tr><td><b>MemtoReg</b></td><td>ALU 結果</td><td>記憶體資料</td><td class="c">0</td><td class="c">1</td><td class="c">X</td><td class="c">X</td></tr>
 <tr><td><b>PCSrc</b></td><td>PC+4</td><td>分支目標</td><td class="c">0</td><td class="c">0</td><td class="c">0</td><td class="c">Branch∧Zero</td></tr>
 </table></div>
@@ -298,7 +310,7 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 
 <h3 id="sum-main">6.3 Summary</h3>
 <ul>
-<li>Control Unit 輸入 opcode、輸出 8 個訊號；它本身是組合邏輯</li>
+<li>Control Unit 輸入 opcode、輸出 8 個訊號；它本身是邏輯元件</li>
 <li>四個 MUX：RegDst、ALUSrc、MemtoReg、PCSrc</li>
 <li>三個開關：RegWrite、MemRead、MemWrite</li>
 </ul>
@@ -331,7 +343,10 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 <tr><td><code>01</code></td><td>beq</td><td>減法（比較兩暫存器）</td></tr>
 <tr><td><code>10</code></td><td>R-type</td><td>看 funct 欄位</td></tr>
 </table></div>
-<h4 id="aluctl-2">7.1.2 ALU control 真值表</h4>
+<h4 id="aluctl-circuit">7.1.2 ALU 電路：為什麼控制訊號要這樣設計</h4>
+<p>用一個 <b>1-bit ALU 切片</b>的電路圖，一步一步看 <b>Ainvert、Bnegate、Operation</b> 這 4 個 bit 各自做了什麼。可以切換運算與輸入 a、b。</p>
+<div class="sim" data-sim="alu-circuit"></div>
+<h4 id="aluctl-2">7.1.3 ALU control 真值表</h4>
 <div class="scroll"><table>
 <tr><th>opcode</th><th>ALUOp</th><th>funct</th><th>ALU 運算</th><th>ALU control</th></tr>
 <tr><td>lw</td><td class="c">00</td><td class="c">XXXXXX</td><td>add</td><td class="c">0010</td></tr>
@@ -366,10 +381,10 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 </ul>
 
 <h3 id="critical">8.1 Critical path：被 lw 拖慢 <small>投影片 8、88</small></h3>
-<blockquote><b>時脈週期必須長到足夠最慢的指令（lw）跑完，所以所有指令都得一樣慢。</b></blockquote>
-<p>lw 的路徑：PC → 指令記憶體 → 暫存器讀取 → ALU → 資料記憶體 → 暫存器寫入。若各階段時間如下：</p>
+<blockquote><b>clock cycle 必須長到足夠最慢的指令（lw）跑完，所以所有指令都得一樣慢。</b></blockquote>
+<p>lw 的路徑：PC → Instruction memory → 暫存器讀取 → ALU → Data memory → 暫存器寫入。若各階段時間如下：</p>
 <div class="scroll"><table>
-<tr><th>指令</th><th>指令記憶體</th><th>暫存器讀</th><th>ALU</th><th>資料記憶體</th><th>暫存器寫</th><th>總時間</th></tr>
+<tr><th>指令</th><th>Instruction memory</th><th>暫存器讀</th><th>ALU</th><th>Data memory</th><th>暫存器寫</th><th>總時間</th></tr>
 <tr class="on"><td><b>lw</b></td><td class="c">200 ps</td><td class="c">100 ps</td><td class="c">200 ps</td><td class="c">200 ps</td><td class="c">100 ps</td><td class="c"><b>800 ps</b></td></tr>
 <tr><td>sw</td><td class="c">200 ps</td><td class="c">100 ps</td><td class="c">200 ps</td><td class="c">200 ps</td><td class="c">—</td><td class="c">700 ps</td></tr>
 <tr><td>R-format</td><td class="c">200 ps</td><td class="c">100 ps</td><td class="c">200 ps</td><td class="c">—</td><td class="c">100 ps</td><td class="c">600 ps</td></tr>
@@ -378,14 +393,14 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 <ul>
 <li>單週期的 clock 週期 = <b>800 ps</b>（以 lw 為準），即使 beq 只需要 500 ps</li>
 <li>違反「<b>讓常見的情況跑得快</b>」的設計原則；每個週期還有硬體在閒置</li>
-<li>解法：<b>管線化 (Pipelining)</b>，見 4.5</li>
+<li>解法：<b>Pipelining</b>，見 4.5</li>
 </ul>
 <div class="exam"><ul><li>會算：單週期 CPU 的週期 = 最慢指令的總延遲，並比較各指令浪費多少時間。</li></ul></div>
 
 <h3 id="sum-cycle">8.2 Summary</h3>
 <ul>
 <li>單週期 CPI = 1，但週期很長（由 lw 決定）</li>
-<li>管線化能讓週期縮短到最慢<b>階段</b>的時間</li>
+<li>pipelined 能讓週期縮短到最慢<b>階段</b>的時間</li>
 </ul>
 </section>
 
@@ -416,8 +431,58 @@ import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
 	import { mountAll } from '../../../notes/computer-organization/scripts/engine.js';
 	import dp from '../../../notes/computer-organization/scripts/sims/datapath.js';
 	import ctl from '../../../notes/computer-organization/scripts/sims/control.js';
+	import { SC } from '../../../notes/computer-organization/scripts/sims/cpu.js';
+	import { draw } from '../../../notes/computer-organization/scripts/sims/draw.js';
 	import { mountLab } from '../../../notes/computer-organization/scripts/sims/lab.js';
 	mountAll({ ...dp, ...ctl });
+	/* Datapath 上的控制點：控制線 + 圓圈，懸停顯示說明 */
+	/* [名稱, 控制線, 圈選位置, 說明, 控制線標籤位置]；圈選位置：[cx, cy] 為圓、[x, y, w, h] 為方框 */
+	const POINTS: [string, string, number[], string, number[]][] = [
+		['RegDst', 'c_regdst', [282, 286, 30, 64], '選擇<b>寫入的暫存器編號</b>：0 → rt（lw 用）、1 → rd（R-type 用）。', [262, 392]],
+		['RegWrite', 'c_regwrite', [335, 357], 'Register File 的<b>寫入開關</b>：1 才會在 clock 邊緣寫入。R-type、lw 為 1；sw、beq 為 0。', [372, 392]],
+		['ALUSrc', 'c_alusrc', [496, 296, 30, 64], '選擇 <b>ALU 的第二個運算元</b>：0 → Read data 2（R[rt]）、1 → Sign extend 後的 immediate value（lw、sw）。', [511, 404]],
+		['ALUOp', 'c_aluop', [544, 406, 108, 44], '2 bits，送給 <b>ALU control</b>，再搭配 funct 決定 ALU 做什麼：00 加法（lw/sw）、01 減法（beq）、10 看 funct（R-type）。', [598, 476]],
+		['MemRead', 'c_memread', [730, 380], 'Data memory 的<b>讀取開關</b>：lw 為 1。', [730, 404]],
+		['MemWrite', 'c_memwrite', [775, 380], 'Data memory 的<b>寫入開關</b>：sw 為 1，在 clock 邊緣寫入。', [775, 456]],
+		['MemtoReg', 'c_memtoreg', [846, 281, 30, 64], '選擇<b>寫回的資料</b>：0 → ALU 結果、1 → 記憶體讀出的資料（lw）。', [861, 404]],
+		['Branch', 'c_branch', [696, 134, 48, 38], '分支指令（beq）為 1。與 ALU 的 <b>Zero</b> 做 AND，得到 <b>PCSrc</b>。', [690, 432]],
+	];
+	const cs = document.getElementById('ctl-pts');
+	if (cs) {
+		const lay = { ...SC, wires: { ...SC.wires } };
+		const cw: Record<string, string> = {};
+		const cv: Record<string, string> = {};
+		POINTS.forEach(([n, w, , , at]) => { lay.wires[w] = { ...SC.wires[w], at }; cw[w] = 'lit'; cv[w] = n; });
+		const ring = (g: number[]) => (g.length === 2 ? `<circle class="ring" cx="${g[0]}" cy="${g[1]}" r="13"/>` : `<rect class="ring" x="${g[0]}" y="${g[1]}" width="${g[2]}" height="${g[3]}" rx="10"/>`);
+		const spot = (n: string, tip: string, g: number[], line = '') => `<g class="hs hp" tabindex="0" style="--c:var(--ctrl)" data-t="${n}" data-k="控制訊號" data-tip="${tip}">${line}${ring(g)}</g>`;
+		const spots = POINTS.map(([n, w, g, tip]) => spot(n, tip, g, `<path class="hitl" d="M${SC.wires[w].pts.map((p: number[]) => p.join(' ')).join(' L')}"/>`)).join('');
+		const ps = SC.comps.pcsrc;
+		const pcs = spot('PCSrc', '選擇<b>下一個 PC</b>：0 → PC+4、1 → 分支目標。PCSrc = <b>Branch AND Zero</b>。', [ps.x - 4, ps.y - 4, ps.w + 8, ps.h + 8]);
+		cs.innerHTML = draw(lay, { ctl: true, wires: cw, vals: cv }) + spots + pcs;
+	}
+	document.querySelectorAll<HTMLElement>('.hsfig').forEach((fig) => {
+		const tip = fig.querySelector<HTMLElement>('.tip')!;
+		let cur: Element | null = null;
+		const show = (el: Element) => {
+			cur = el;
+			const d = (el as HTMLElement).dataset;
+			tip.innerHTML = `<b style="--c:${(el as HTMLElement).style.getPropertyValue('--c')}">${d.t}　<small>${d.k}</small></b>${d.tip}`;
+			const f = fig.getBoundingClientRect();
+			const r = el.querySelector('circle, .ring')!.getBoundingClientRect();
+			tip.classList.add('show');
+			const w = tip.offsetWidth;
+			tip.style.left = Math.max(0, Math.min(f.width - w, r.left - f.left + r.width / 2 - w / 2)) + 'px';
+			tip.style.top = r.bottom - f.top + 10 + 'px';
+		};
+		const hide = () => { cur = null; tip.classList.remove('show'); };
+		fig.querySelectorAll('.hs').forEach((el) => {
+			el.addEventListener('pointerenter', () => show(el));
+			el.addEventListener('pointerleave', hide);
+			el.addEventListener('focus', () => show(el));
+			el.addEventListener('blur', hide);
+			el.addEventListener('click', () => (cur === el ? hide() : show(el)));
+		});
+	});
 	mountLab(document.getElementById('lab-root'));
 </script>
 </Layout>

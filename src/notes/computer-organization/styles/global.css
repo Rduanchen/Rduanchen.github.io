@@ -222,3 +222,35 @@ svg .click { cursor:pointer; }
 .lab .mem label.chg input { border-color:var(--good); background:color-mix(in srgb, var(--good) 14%, var(--node)); }
 .lab .hint { font-size:12.5px; color:var(--ink2); margin:6px 0 0; line-height:1.55; }
 @media (max-width: 960px) { .lab { grid-template-columns:minmax(0,1fr); } }
+
+/* ---------- 接口圖（滑鼠懸停顯示說明）與擴充示意 ---------- */
+.hsfig { position:relative; margin:14px 0 4px; }
+.hsfig svg { display:block; width:100%; max-width:640px; height:auto; margin:0 auto; overflow:visible; }
+.hsfig .nm { font:700 20px var(--display); fill:var(--ink); }
+.hsfig .sb { font:500 13px var(--mono); fill:var(--ink2); }
+.hs { cursor:help; outline:none; }
+.hs .hit { fill:transparent; }
+.hs line { stroke:var(--c); stroke-width:2; }
+.hs circle { fill:var(--c); stroke:var(--card); stroke-width:2; transform-box:fill-box; transform-origin:center; transition:transform .12s; }
+.hs text { fill:var(--ink); font:600 13px var(--mono); }
+.hs:hover circle, .hs:focus-visible circle { transform:scale(1.6); }
+.hs:hover text, .hs:focus-visible text { fill:var(--c); }
+.hsfig .tip { position:absolute; z-index:5; width:max-content; max-width:min(300px, 92%); padding:8px 12px; background:var(--card); border:1px solid var(--c, var(--accent)); border-radius:8px; box-shadow:var(--shadow); font-size:14px; line-height:1.65; pointer-events:none; opacity:0; transition:opacity .12s; }
+.hsfig .tip.show { opacity:1; }
+.hsfig .tip b { color:var(--c); }
+.hsfig .tip small { font-weight:500; color:var(--ink2); }
+.hint { font-size:13px; color:var(--ink2); margin:0 0 10px; }
+.hint .lg { margin-left:12px; white-space:nowrap; }
+.hint .lg i { display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--c); margin-right:4px; }
+.extfig { margin:10px 0; }
+.extfig p { margin:12px 0 4px; }
+.extrow { display:grid; grid-template-columns:5.5rem 1fr; gap:8px; align-items:center; margin:4px 0; }
+.extrow small { color:var(--ink2); font-size:13px; }
+.extfig .bits { margin:2px 0; }
+.extfig .bits span b { font-size:13px; }
+.bits .sx { background:color-mix(in srgb, var(--orange) 24%, var(--card)); }
+.bits .zx { background:color-mix(in srgb, var(--teal) 20%, var(--card)); }
+.ctlfig svg { max-width:100%; }
+.hp .hitl { fill:none; stroke:transparent; stroke-width:18; }
+.hp .ring { fill:color-mix(in srgb, var(--ctrl) 16%, transparent); stroke:var(--ctrl); stroke-width:2.2; transition:fill .12s; }
+.hp:hover .ring, .hp:focus-visible .ring { fill:color-mix(in srgb, var(--ctrl) 38%, transparent); stroke-width:3.4; }
