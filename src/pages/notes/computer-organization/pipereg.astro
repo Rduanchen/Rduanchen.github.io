@@ -1,0 +1,105 @@
+---
+import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
+---
+
+<Layout title="4.5 管線暫存器 Pipeline Register">
+<h1>4.5　Pipeline Register：讓管線真的能運作的「隨身行李」</h1>
+<p>對應講義 CA04：Pipelined Datapath and Control（投影片 132–181，本頁只談資料欄位）。<b>先不討論</b> Hazard、控制訊號與 Forwarding。</p>
+
+<section class="topic" id="g-why">
+<h2>1. 為什麼需要管線暫存器 <small>投影片 133–139</small></h2>
+<p><b>要解決的核心問題</b></p>
+<ul>
+<li>單週期的 datapath 直接切成五段，為什麼不行？</li>
+<li>管線暫存器在哪裡、什麼時候動作？</li>
+</ul>
+
+<h3 id="without">1.1 沒有管線暫存器會怎樣 <small>投影片 137–138</small></h3>
+<blockquote><b>導線不會「記住」東西；前一階段一換指令，後一階段的輸入就跟著變。</b></blockquote>
+<ul>
+<li>管線的每個 clock 都會讓 IF 去抓<b>新的指令</b></li>
+<li>如果階段之間只有導線，指令記憶體的輸出一變，後面所有階段看到的都是新指令的內容</li>
+<li>舊指令在 ID、EX、MEM 需要的資料（暫存器值、立即值、目的暫存器…）都消失了</li>
+</ul>
+<p>切換上方「階段之間」，用「下一步」看 5 個 clock：</p>
+<div class="sim" data-sim="reg-why"></div>
+
+<h3 id="role">1.2 管線暫存器的角色 <small>投影片 137–139</small></h3>
+<ul>
+<li><b>位置</b>：每兩個相鄰階段之間（IF/ID、ID/EX、EX/MEM、MEM/WB），共 4 組</li>
+<li><b>動作</b>：每個 clock 的<b>上升緣</b>，所有管線暫存器<b>同時</b>把左邊階段的輸出存起來；整個週期內右邊階段看到的是<b>穩定的、屬於自己那條指令</b>的資料</li>
+<li><b>為什麼 CPI 理想是 1</b>：每個 clock 都有一條指令離開 WB</li>
+<li><b>為什麼週期 = 最慢階段</b>：每個階段必須在下一個上升緣前把結果算好、存進暫存器</li>
+</ul>
+<div class="exam"><ul>
+<li>說明沒有管線暫存器時，為什麼多條指令無法同時在管線中。</li>
+<li>管線暫存器何時更新？（clock 上升緣，全部同時。）</li>
+</ul></div>
+
+<h3 id="sum-why">1.3 Summary</h3>
+<ul>
+<li>管線暫存器 = 階段之間的「閘門 + 行李」，保存每條指令的中間結果</li>
+<li>讓不同階段同時處理不同指令而不互相干擾</li>
+</ul>
+</section>
+
+<section class="topic" id="g-content">
+<h2>2. 每個暫存器存什麼 <small>投影片 138–148</small></h2>
+<p><b>要解決的核心問題</b></p>
+<ul>
+<li>四個暫存器各自存哪些欄位？為什麼是這些？</li>
+<li>這些資料怎麼隨 clock 傳到下一個階段？</li>
+</ul>
+
+<h3 id="walk">2.1 一個一個暫存器看 <small>投影片 138–148</small></h3>
+<blockquote><b>原則：之後的階段「還需要」的資料，現在就要存起來。</b></blockquote>
+<div class="sim" data-sim="reg-contents"></div>
+
+<h3 id="table">2.2 表格：每個階段暫存器存的東西 <small>投影片 138</small></h3>
+<div class="scroll"><table>
+<tr><th>暫存器</th><th>存的欄位</th><th>位元數</th><th>為什麼要存</th></tr>
+<tr><td rowspan="2"><b>IF/ID</b></td><td>Instruction</td><td class="c">32</td><td>ID 階段解碼、讀暫存器、取立即值</td></tr>
+<tr><td>PC+4</td><td class="c">32</td><td>往後送給 EX 算分支目標</td></tr>
+<tr><td rowspan="6"><b>ID/EX</b></td><td>PC+4</td><td class="c">32</td><td>分支加法器的一個輸入</td></tr>
+<tr><td>Read data 1</td><td class="c">32</td><td>ALU 第一運算元</td></tr>
+<tr><td>Read data 2</td><td class="c">32</td><td>ALU 第二運算元／sw 要存的值</td></tr>
+<tr><td>Sign-extended immediate</td><td class="c">32</td><td>offset、分支位移、ALU control 的 funct</td></tr>
+<tr><td>rt 編號</td><td class="c">5</td><td>RegDst 的選項 0（lw 的目的暫存器）</td></tr>
+<tr><td>rd 編號</td><td class="c">5</td><td>RegDst 的選項 1（R-type 的目的暫存器）</td></tr>
+<tr><td rowspan="5"><b>EX/MEM</b></td><td>分支目標位址</td><td class="c">32</td><td>MEM 階段送回 PC 的 MUX</td></tr>
+<tr><td>Zero</td><td class="c">1</td><td>與 Branch 做 AND 決定是否分支</td></tr>
+<tr><td>ALU 結果</td><td class="c">32</td><td>資料記憶體位址；其他指令繼續往後傳</td></tr>
+<tr><td>Read data 2</td><td class="c">32</td><td>sw 的 Write data</td></tr>
+<tr><td>目的暫存器編號</td><td class="c">5</td><td>一路帶到 WB</td></tr>
+<tr><td rowspan="3"><b>MEM/WB</b></td><td>記憶體讀出的資料</td><td class="c">32</td><td>lw 要寫回的值</td></tr>
+<tr><td>ALU 結果</td><td class="c">32</td><td>R-type 要寫回的值</td></tr>
+<tr><td>目的暫存器編號</td><td class="c">5</td><td>Write register 的編號</td></tr>
+</table></div>
+<ul>
+<li>講義 138 頁只標資料位元：IF/ID 64、ID/EX 128、EX/MEM 97、MEM/WB 64；上表多列了「編號」欄位（各 5 bit）</li>
+<li>之後 4.6 會再加入控制訊號、forwarding 比對用的 rs 編號等</li>
+</ul>
+<h4 id="table-1">2.2.1 資料怎麼隨 clock 往右傳？</h4>
+<ul>
+<li>CC<sub>n</sub> 的上升緣：IF/ID 存下 IF 階段的輸出；ID/EX 存下 ID 階段的輸出；EX/MEM、MEM/WB 同理 —— <b>同時發生</b></li>
+<li>下一個週期，每個階段用「自己左邊那個暫存器」裡的值運算</li>
+<li>一條指令從進入 IF 到離開 WB，總共經過 5 個 clock、4 次「存進暫存器」</li>
+</ul>
+<div class="exam"><ul>
+<li>目的暫存器編號為什麼要一路帶到 MEM/WB？（寫入時 ID 階段早就在處理別條指令了。）</li>
+<li>sw 的「要存的值」為什麼要穿過 EX/MEM？（MEM 階段才會用到。）</li>
+</ul></div>
+
+<h3 id="sum-content">2.3 Summary</h3>
+<ul>
+<li>管線暫存器存「之後還需要的東西」；越往右，資料欄位越少</li>
+<li>目的暫存器編號必須隨著指令一路往右</li>
+</ul>
+</section>
+
+<script>
+	import { mountAll } from '../../../notes/computer-organization/scripts/engine.js';
+	import sims from '../../../notes/computer-organization/scripts/sims/pipereg.js';
+	mountAll(sims);
+</script>
+</Layout>

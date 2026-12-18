@@ -1,0 +1,42 @@
+---
+import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
+
+const pages = [
+	{ slug: 'datapath', no: '4.3', color: 'var(--data)', title: 'DataPath', ask: '一條指令在 CPU 裡到底怎麼走？', slides: '12–49', items: ['單一張圖串起 add / lw / sw / beq', '每個元件之後的值與作用', '逐步組裝 datapath'] },
+	{ slug: 'control', no: '4.4', color: 'var(--ctrl)', title: 'Control 與 ALU Control', ask: '誰決定每個 MUX 與元件怎麼動？', slides: '50–91', items: ['控制訊號逐一動畫', 'ALUOp 與 ALU control', 'MIPS 模擬實驗室（$1~$10 可編輯）'] },
+	{ slug: 'pipeline', no: '4.5', color: 'var(--good)', title: 'Pipeline 概論', ask: '為什麼管線更快？單一指令卻可能更慢？', slides: '92–114', items: ['單週期 / 多週期 / 管線時間軸', '五個階段與四種指令', '效能計算動畫'] },
+	{ slug: 'pipereg', no: '4.5', color: 'var(--data)', title: 'Pipeline Register', ask: '管線暫存器存什麼、為什麼需要？', slides: '132–181', items: ['沒有暫存器會怎樣', '隨 clock 傳遞的動畫', '每個暫存器的欄位表'] },
+	{ slug: 'hazard', no: '4.6', color: 'var(--warn)', title: 'Hazard 與偵測', ask: '管線什麼時候會出錯、怎麼解？', slides: '103–113、185–251', items: ['Structure / RAW·WAR·WAW', 'Stall、Forwarding、Detection', 'Control hazard 與分支預測'] },
+];
+---
+
+<Layout title="首頁">
+<main class="home">
+	<h1>計算機組織</h1>
+	<p class="lead">以 MIPS 為例，把 CPU 資料路徑、控制、管線與危障全部做成可以一步一步播放的動畫。每個段落都標了對應的講義投影片頁碼（CA04 The Processor）。</p>
+	<div class="grid">
+		{pages.map((p) => (
+			<a class="card" href={`/notes/computer-organization/${p.slug}`} style={`--c:${p.color}`}>
+				<span class="no">{p.no}</span>
+				<strong>{p.title}</strong>
+				<em>{p.ask}</em>
+				<ul>{p.items.map((i) => <li>{i}</li>)}</ul>
+				<small>投影片 {p.slides}</small>
+			</a>
+		))}
+	</div>
+</main>
+<style>
+	.home { max-width: 980px; margin: 0 auto; padding: 2rem 1rem 4rem; }
+	h1 { font-size: 2.4rem; margin: 0 0 .5rem; }
+	.lead { color: var(--ink2); max-width: 46rem; line-height: 1.8; }
+	.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; margin-top: 2rem; }
+	.card { display: flex; flex-direction: column; gap: .4rem; padding: 1.1rem 1.2rem; border-radius: 14px; border: 1px solid var(--line); border-top: 4px solid var(--c); background: var(--card); color: inherit; text-decoration: none; transition: transform .15s, box-shadow .15s; }
+	.card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgb(0 0 0 / .18); }
+	.no { color: var(--c); font-weight: 800; font-size: .9rem; }
+	.card strong { font-size: 1.2rem; }
+	.card em { font-style: normal; color: var(--ink2); }
+	.card ul { margin: .3rem 0; padding-left: 1.1rem; font-size: .92rem; }
+	.card small { margin-top: auto; color: var(--ink2); }
+</style>
+</Layout>

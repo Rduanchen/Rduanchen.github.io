@@ -1,0 +1,215 @@
+---
+import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
+---
+
+<Layout title="4.3 Datapath 資料路徑">
+<h1>4.3　Datapath：把一條指令的路畫出來</h1>
+<p>對應講義 CA04：Building a Datapath（投影片 12–49）。每個小節旁標有對應投影片頁碼。</p>
+
+<section class="topic" id="g-basic">
+<h2>1. 先搞清楚：我們要設計什麼 <small>投影片 2–17</small></h2>
+<p><b>要解決的核心問題</b></p>
+<ul>
+<li>CPU 執行「一條」指令，資料要走過哪些元件？</li>
+<li>MIPS 的指令長什麼樣子，每個欄位代表什麼？</li>
+</ul>
+
+<h3 id="split">1.1 處理器 = Datapath + Control <small>投影片 3–5</small></h3>
+<blockquote><b>Datapath 是「路」和「機器」，Control 是「紅綠燈」。</b></blockquote>
+<ul>
+<li><b>Datapath</b>：真正處理資料、搬運資料的元件（ALU、暫存器、記憶體、加法器、MUX…）</li>
+<li><b>Control</b>：依照指令的內容，告訴 datapath、記憶體要做什麼（本章 4.4 才詳細講）</li>
+<li>CPU 效能 = 指令數 × CPI × 週期時間：指令數由 ISA 與編譯器決定，CPI 與週期時間則由<b>硬體實作</b>決定</li>
+</ul>
+<p>本章比較兩種實作：<b>單週期</b>（每條指令一個 clock，4.3–4.4）與<b>管線化</b>（4.5 以後）。這一頁先看單週期的資料路徑。</p>
+<div class="exam"><ul><li>Datapath 與 Control 各自負責什麼。</li><li>CPU 效能三個因素分別由誰決定。</li></ul></div>
+
+<h3 id="isa">1.2 MIPS 子集合與三種指令格式 <small>投影片 14–15</small></h3>
+<blockquote><b>所有 MIPS 指令都是 32 bits，只有三種格式。</b></blockquote>
+<p>這一章只實作一小部分指令，足以代表所有類型：</p>
+<div class="scroll"><table>
+<tr><th>類型</th><th>指令</th><th>格式</th></tr>
+<tr><td>記憶體存取</td><td><code>lw</code>、<code>sw</code></td><td>I-type</td></tr>
+<tr><td>算術 / 邏輯</td><td><code>add</code>、<code>sub</code>、<code>and</code>、<code>or</code>、<code>slt</code></td><td>R-type</td></tr>
+<tr><td>控制轉移</td><td><code>beq</code>、<code>j</code></td><td>I-type、J-type</td></tr>
+</table></div>
+<p><b>R-type</b>：<code>add $t0, $t1, $t2</code>（欄位值：op=0、rs=9、rt=10、rd=8、shamt=0、funct=32）</p>
+<div class="bits">
+<span class="op" style="--w:6"><b>op</b><i>31–26 · 6 bits</i></span><span class="rg" style="--w:5"><b>rs</b><i>25–21</i></span><span class="rg" style="--w:5"><b>rt</b><i>20–16</i></span><span class="rg" style="--w:5"><b>rd</b><i>15–11</i></span><span style="--w:5"><b>shamt</b><i>10–6</i></span><span class="op" style="--w:6"><b>funct</b><i>5–0 · 6 bits</i></span>
+</div>
+<p><b>I-type</b>：<code>lw $t0, 1200($t1)</code>（op=35、rs=9、rt=8、immediate=1200）</p>
+<div class="bits">
+<span class="op" style="--w:6"><b>op</b><i>31–26</i></span><span class="rg" style="--w:5"><b>rs</b><i>25–21</i></span><span class="rg" style="--w:5"><b>rt</b><i>20–16</i></span><span class="im" style="--w:16"><b>immediate / offset</b><i>15–0 · 16 bits</i></span>
+</div>
+<p><b>J-type</b>：<code>j target</code></p>
+<div class="bits">
+<span class="op" style="--w:6"><b>op</b><i>31–26</i></span><span class="im" style="--w:26"><b>target address</b><i>25–0 · 26 bits</i></span>
+</div>
+<h4 id="isa-1">1.2.1 欄位的意義</h4>
+<ul>
+<li><b>op</b>：指令種類（R-type 全部是 0，再靠 <b>funct</b> 分辨 add / sub / and…）</li>
+<li><b>rs、rt</b>：兩個來源暫存器編號；<b>rd</b>：目的暫存器（R-type）</li>
+<li><b>immediate</b>：lw/sw 的位址偏移量、beq 的分支偏移量（以「指令數」計）</li>
+<li><b>lw 的目的暫存器是 rt</b>，R-type 的目的暫存器是 rd —— 這就是之後要有 <b>RegDst MUX</b> 的原因</li>
+</ul>
+<div class="exam"><ul><li>會把 <code>add $t0,$t1,$t2</code> 與 <code>lw $t0,1200($t1)</code> 手算成欄位值與 32-bit 機器碼。</li></ul></div>
+
+<h3 id="rtl">1.3 每個指令要做的事（暫存器轉移）<small>投影片 16</small></h3>
+<blockquote><b>先寫出每條指令「到底要改變什麼」，再來決定需要哪些元件。</b></blockquote>
+<div class="scroll"><table>
+<tr><th>指令</th><th>暫存器轉移 (Register Transfer)</th></tr>
+<tr><td><code>add rd, rs, rt</code></td><td><code>R[rd] ← R[rs] + R[rt]；PC ← PC + 4</code></td></tr>
+<tr><td><code>lw rt, imm(rs)</code></td><td><code>R[rt] ← Mem[R[rs] + SignExt(imm)]；PC ← PC + 4</code></td></tr>
+<tr><td><code>sw rt, imm(rs)</code></td><td><code>Mem[R[rs] + SignExt(imm)] ← R[rt]；PC ← PC + 4</code></td></tr>
+<tr><td><code>beq rs, rt, imm</code></td><td><code>if (R[rs] == R[rt]) PC ← PC + 4 + (SignExt(imm) × 4)；else PC ← PC + 4</code></td></tr>
+</table></div>
+<p>每一個指令第一件事都一樣：<b>用 PC 當位址取出指令，並算好 PC+4</b>。差別在之後讀哪些暫存器、ALU 做什麼、要不要碰記憶體。</p>
+<div class="exam"><ul><li>beq 的目標位址是 <b>PC+4</b> 加上偏移量 ×4（不是 PC 本身）。</li></ul></div>
+
+<h3 id="sum-basic">1.4 Summary</h3>
+<ul>
+<li>Datapath 負責資料處理與搬運；Control 負責指揮</li>
+<li>MIPS 指令固定 32 bits，三種格式；lw 寫 rt、R-type 寫 rd</li>
+<li>先用暫存器轉移描述需求，再決定元件</li>
+</ul>
+</section>
+
+<section class="topic" id="g-parts">
+<h2>2. 需要哪些元件 <small>投影片 17–20</small></h2>
+<p><b>要解決的核心問題</b></p>
+<ul>
+<li>從暫存器轉移反推：至少要有哪些「積木」？</li>
+<li>哪些元件會「記住」東西？哪些只是計算？</li>
+</ul>
+
+<h3 id="parts">2.1 兩大類積木 <small>投影片 17–18</small></h3>
+<blockquote><b>組合邏輯元件：輸出只由「目前的輸入」決定；狀態元件：會記住值，需要 clock。</b></blockquote>
+<div class="scroll"><table>
+<tr><th class="c">類別</th><th>元件</th><th>用途</th></tr>
+<tr><td rowspan="5" class="c"><b>組合邏輯</b><br>（算完就有答案）</td><td>ALU</td><td>對兩個運算元做加減、AND、OR、比較</td></tr>
+<tr><td>Adder（加法器）</td><td>算 PC+4、算分支目標位址</td></tr>
+<tr><td>MUX（多工器）</td><td>在兩個來源中選一個</td></tr>
+<tr><td>Sign extend</td><td>16-bit 立即值 → 32-bit（複製符號位元）</td></tr>
+<tr><td>Shift left 2</td><td>字組偏移 → 位元組偏移（×4）</td></tr>
+<tr><td rowspan="3" class="c"><b>狀態元件</b><br>（會記住）</td><td>PC</td><td>存目前指令位址</td></tr>
+<tr><td>Register file</td><td>32 個 × 32-bit 暫存器</td></tr>
+<tr><td>Memory（指令 / 資料）</td><td>存程式與資料</td></tr>
+</table></div>
+<h4 id="parts-1">2.1.1 Sign extend 與 Zero extend</h4>
+<ul>
+<li><b>符號擴充</b>：高位補符號位元，保留正負（lw、sw、beq 用）</li>
+<li><b>零擴充</b>：高位補 0（andi 之類的邏輯運算用）</li>
+</ul>
+
+<h3 id="state">2.2 暫存器檔與記憶體怎麼讀寫 <small>投影片 19–20</small></h3>
+<blockquote><b>「讀」像組合邏輯（位址一給就有值）；「寫」要等 clock。</b></blockquote>
+<ul>
+<li><b>Register file</b>：兩個讀埠（Read reg 1、Read reg 2）＋一個寫埠（Write reg、Write data）＋ <b>RegWrite</b> 控制
+<ul>
+<li>讀：給編號，值立刻出現在 Read data</li>
+<li>寫：RegWrite=1 時，在 clock 邊緣才把 Write data 存進 Write reg</li>
+</ul></li>
+<li><b>Memory</b>：Address、Write data、Read data，加上 <b>MemRead / MemWrite</b>
+<ul>
+<li>讀：位址有效後經過存取時間，Read data 有效</li>
+<li>寫：MemWrite=1 時，clock 邊緣寫入</li>
+</ul></li>
+</ul>
+<div class="exam"><ul><li>為什麼讀暫存器不需要 clock、寫才需要？（讀是組合邏輯，寫是改變狀態。）</li></ul></div>
+
+<h3 id="sum-parts">2.3 Summary</h3>
+<ul>
+<li>組合邏輯算結果、狀態元件存結果</li>
+<li>讀不需 clock，寫要等 clock 邊緣</li>
+</ul>
+</section>
+
+<section class="topic" id="g-build">
+<h2>3. 一步一步組出 Datapath <small>投影片 21–38</small></h2>
+<p><b>要解決的核心問題</b></p>
+<ul>
+<li>能不能把「取指、R-format、lw/sw、beq」四種流程接成同一張圖？</li>
+<li>哪些地方需要 MUX 來「二選一」？</li>
+</ul>
+
+<h3 id="assemble">3.1 組裝動畫 <small>投影片 21–37</small></h3>
+<blockquote><b>先畫每一類指令各自需要的路，再把重複的元件合併，衝突的地方放一個 MUX。</b></blockquote>
+<div class="sim" data-sim="dp-build"></div>
+<h4 id="assemble-1">3.1.1 為什麼需要這些 MUX？</h4>
+<div class="scroll"><table>
+<tr><th>MUX</th><th>二選一</th><th>原因</th></tr>
+<tr><td><b>RegDst</b></td><td>rt ／ rd</td><td>lw 的目的暫存器是 rt，R-type 是 rd</td></tr>
+<tr><td><b>ALUSrc</b></td><td>R[rt] ／ 立即值</td><td>R-type 與 beq 用兩個暫存器相減／相加；lw、sw 的第二個運算元是 offset</td></tr>
+<tr><td><b>MemtoReg</b></td><td>ALU 結果 ／ 記憶體資料</td><td>R-type 寫回運算結果，lw 寫回記憶體讀到的值</td></tr>
+<tr><td><b>PCSrc</b></td><td>PC+4 ／ 分支目標</td><td>平常往下一行，beq 成立才跳</td></tr>
+</table></div>
+<div class="exam"><ul><li>能說出四個 MUX 各自在選什麼、為什麼需要。</li></ul></div>
+
+<h3 id="why">3.2 常考的設計問題 <small>投影片 33–38</small></h3>
+<ul>
+<li><b>為什麼要三個運算單元（ALU + 兩個加法器）？</b><br>同一個週期裡 ALU 在算 rs−rt（或位址），PC+4 的加法器、分支目標的加法器也同時在算，所以需要三個。</li>
+<li><b>為什麼指令記憶體與資料記憶體是分開的？</b><br>取指與 lw/sw 的資料存取發生在<b>同一個 clock</b>，共用一個記憶體會衝突（結構危障，4.6 還會再碰到）。</li>
+<li><b>為什麼 beq 的目標是 PC+4 開始算？</b><br>此時 PC 已經在 IF 階段被加了 4，偏移量是相對於「下一行」。</li>
+</ul>
+
+<h3 id="sum-build">3.3 Summary</h3>
+<ul>
+<li>最終 Datapath 由 PC、兩個記憶體、暫存器檔、ALU、兩個加法器、符號擴充、位移與四個 MUX 組成</li>
+<li>所有指令共用同一張圖，只靠 MUX 與開關決定走哪條路</li>
+</ul>
+</section>
+
+<section class="topic" id="g-run">
+<h2>4. 用 add / lw / sw / beq 實際跑一遍 <small>投影片 39–42</small></h2>
+<p><b>要解決的核心問題</b></p>
+<ul>
+<li>一條指令走完 datapath，資料經過每個元件後「值」是多少？</li>
+<li>每個元件在這條指令裡實際做了什麼？</li>
+</ul>
+
+<h3 id="animate">4.1 資料流動畫 <small>投影片 39–42</small></h3>
+<blockquote><b>選一個指令，按「下一步」：金色的路徑是這一步正在流動的資料，藍色是這個指令已經走過的路，圖上的標籤是經過元件後的值。</b></blockquote>
+<ul>
+<li>範例初始值：<code>PC = 0x1000</code>、<code>$t1 = 20</code>、<code>$t2 = 5</code>、<code>$t0 = 0</code>、<code>Mem[28] = 99</code>、<code>Mem[32] = 7</code></li>
+<li>每一步下方的表格列出：<b>元件 ／ 輸入 ／ 做了什麼 ／ 輸出</b></li>
+<li>圖上元件下方的灰色小字（RegDst、ALUSrc…）是控制訊號的名字，它們的值在 4.4 說明；現在圖上的黃點代表「這條指令時 MUX 選了哪個輸入」</li>
+</ul>
+<div class="sim" data-sim="dp-run"></div>
+
+<h3 id="table">4.2 一張表看完：每個元件在四個指令裡做什麼</h3>
+<p>指令範例：<code>add $t0,$t1,$t2</code>、<code>lw $t0,8($t1)</code>、<code>sw $t2,12($t1)</code>、<code>beq $t1,$t2,3</code></p>
+<div class="scroll"><table>
+<tr><th>元件</th><th>add</th><th>lw</th><th>sw</th><th>beq</th></tr>
+<tr><td><b>PC / 指令記憶體</b></td><td colspan="4" class="c">四個指令都一樣：用 PC 取指令</td></tr>
+<tr><td><b>PC+4 加法器</b></td><td colspan="4" class="c">四個指令都一樣：算 PC+4</td></tr>
+<tr><td><b>RegDst MUX</b></td><td>選 <b>rd</b>（$t0）</td><td>選 <b>rt</b>（$t0）</td><td>不重要</td><td>不重要</td></tr>
+<tr><td><b>Registers 讀</b></td><td>讀 $t1=20、$t2=5</td><td>讀 $t1=20（基底）、rt 也被讀出但沒用</td><td>讀 $t1=20（基底）、$t2=5（要存的值）</td><td>讀 $t1、$t2 來比較</td></tr>
+<tr><td><b>Sign extend</b></td><td>用不到</td><td>8 → 32-bit 的 8</td><td>12 → 32-bit 的 12</td><td>3 → 32-bit 的 3</td></tr>
+<tr><td><b>ALUSrc MUX</b></td><td>選 R[rt]=5</td><td>選 offset=8</td><td>選 offset=12</td><td>選 R[rt]</td></tr>
+<tr><td><b>ALU</b></td><td>20 + 5 = <b>25</b></td><td>20 + 8 = <b>28</b>（位址）</td><td>20 + 12 = <b>32</b>（位址）</td><td>20 − 20 = 0 → <b>Zero = 1</b></td></tr>
+<tr><td><b>Shift left 2 + 分支加法器</b></td><td>算了但不用</td><td>算了但不用</td><td>算了但不用</td><td>3×4=12，目標 = 0x1004+12 = <b>0x1010</b></td></tr>
+<tr><td><b>資料記憶體</b></td><td>不使用</td><td><b>讀</b> Mem[28]=99</td><td><b>寫</b> Mem[32]←5</td><td>不使用</td></tr>
+<tr><td><b>MemtoReg MUX</b></td><td>選 ALU 結果 25</td><td>選記憶體資料 99</td><td>不重要</td><td>不重要</td></tr>
+<tr><td><b>Registers 寫</b></td><td>$t0 ← 25</td><td>$t0 ← 99</td><td>不寫（RegWrite=0）</td><td>不寫（RegWrite=0）</td></tr>
+<tr><td><b>PCSrc MUX</b></td><td colspan="3" class="c">Branch=0 → 選 PC+4 = 0x1004</td><td>Branch=1 且 Zero=1 → 選目標 <b>0x1010</b></td></tr>
+</table></div>
+<div class="exam"><ul>
+<li>給一條指令與暫存器／記憶體內容，要能說出每個元件的輸入輸出值。</li>
+<li>lw 是五個階段都會用到的指令（因此單週期的時脈週期由 lw 決定，見 4.4）。</li>
+</ul></div>
+
+<h3 id="sum-run">4.3 Summary</h3>
+<ul>
+<li>add：讀兩個暫存器 → ALU → 寫回 rd</li>
+<li>lw：ALU 算位址 → 讀記憶體 → 寫回 rt</li>
+<li>sw：ALU 算位址 → 把 R[rt] 寫進記憶體，不寫暫存器</li>
+<li>beq：ALU 減法看 Zero；分支加法器算目標；Branch∧Zero 選 PC</li>
+</ul>
+</section>
+
+<script>
+	import { mountAll } from '../../../notes/computer-organization/scripts/engine.js';
+	import sims from '../../../notes/computer-organization/scripts/sims/datapath.js';
+	mountAll(sims);
+</script>
+</Layout>

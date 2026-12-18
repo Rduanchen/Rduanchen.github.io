@@ -1,0 +1,162 @@
+---
+import Layout from '../../../notes/computer-organization/layouts/Layout.astro';
+---
+
+<Layout title="4.5 管線概論 Pipeline">
+<h1>4.5　Pipeline：讓指令像流水線一樣前進</h1>
+<p>對應講義 CA04：An Overview of Pipelining（投影片 92–114）。</p>
+
+<section class="topic" id="g-idea">
+<h2>1. 為什麼要用管線 <small>投影片 88、93–97</small></h2>
+<p><b>要解決的核心問題</b></p>
+<ul>
+<li>單週期的 clock 被最慢的指令拖慢，有什麼更好的做法？</li>
+<li>管線、單週期、多週期三種做法在時間軸上差在哪？</li>
+</ul>
+
+<h3 id="laundry">1.1 洗衣店比喻 <small>投影片 93–95</small></h3>
+<blockquote><b>不要等第一批衣服全部洗完才開始洗第二批：洗好的衣服進烘衣機，洗衣機馬上換下一批。</b></blockquote>
+<ul>
+<li>每個步驟（洗、烘、摺、收）使用<b>不同的設備</b>，所以可以同時進行</li>
+<li>管線<b>不會讓單一批衣服更快洗完</b>，但是整體處理量（throughput）變大</li>
+<li>速度受<b>最慢的那個步驟</b>限制；步驟時間不平均就有浪費</li>
+</ul>
+
+<h3 id="modes">1.2 單週期 vs 多週期 vs 管線 <small>投影片 100、134</small></h3>
+<blockquote><b>用同樣三條指令（lw、sw、add），看三種做法的時間軸。</b></blockquote>
+<ul>
+<li>階段時間：IF 200 ps、ID 100 ps、EX 200 ps、MEM 200 ps、WB 100 ps</li>
+<li>切換上方的「實作方式」，用「下一步」或「自動播放」比較</li>
+</ul>
+<div class="sim" data-sim="pl-modes"></div>
+<div class="scroll"><table>
+<tr><th></th><th>單週期</th><th>多週期</th><th>管線</th></tr>
+<tr><td><b>一個 clock 做什麼</b></td><td>一整條指令</td><td>一條指令的一個步驟</td><td>五條指令各一個階段</td></tr>
+<tr><td><b>時脈週期</b></td><td>最慢<b>指令</b></td><td>最慢<b>步驟</b></td><td>最慢<b>階段</b></td></tr>
+<tr><td><b>CPI</b></td><td>1</td><td>4～5</td><td>理想 1</td></tr>
+<tr><td><b>同時有幾條指令在執行</b></td><td>1</td><td>1</td><td>最多 5</td></tr>
+<tr><td><b>需要的額外硬體</b></td><td>—</td><td>暫存器保存中間結果</td><td>管線暫存器、分開的指令/資料記憶體</td></tr>
+</table></div>
+<div class="exam"><ul>
+<li>為什麼管線的 CPI 理想上是 1？（每個 clock 都有一條指令完成。）</li>
+<li>多週期與管線的差別：管線每個階段<b>同時</b>各處理一條指令。</li>
+</ul></div>
+
+<h3 id="sum-idea">1.3 Summary</h3>
+<ul>
+<li>管線把指令切段，各段同時處理不同指令</li>
+<li>clock 週期 = 最慢階段；提升吞吐量，不縮短單一指令的延遲</li>
+</ul>
+</section>
+
+<section class="topic" id="g-stages">
+<h2>2. 五個階段 <small>投影片 96、135</small></h2>
+<p><b>要解決的核心問題</b></p>
+<ul>
+<li>MIPS 管線的 5 個階段分別做什麼？</li>
+<li>add、lw、sw、beq 在每個階段各做什麼？有沒有「沒事做」的階段？</li>
+</ul>
+
+<h3 id="five">2.1 IF → ID → EX → MEM → WB</h3>
+<blockquote><b>切成五段是因為單週期 datapath 的元件本來就是依序出現的。</b></blockquote>
+<ol>
+<li><b>IF</b>：從指令記憶體取指令</li>
+<li><b>ID</b>：解碼並讀暫存器</li>
+<li><b>EX</b>：執行運算或計算位址（ALU）</li>
+<li><b>MEM</b>：讀寫資料記憶體</li>
+<li><b>WB</b>：把結果寫回暫存器</li>
+</ol>
+<p>選擇一條指令，按「下一步」，看它流過哪些元件：</p>
+<div class="sim" data-sim="pl-stages"></div>
+
+<h4 id="five-1">2.1.1 四個指令 × 五個階段</h4>
+<div class="scroll"><table>
+<tr><th>階段</th><th>add $t0,$t1,$t2</th><th>lw $t0,8($t1)</th><th>sw $t2,12($t1)</th><th>beq $t1,$t2,3</th></tr>
+<tr><td><b>IF</b></td><td colspan="4" class="c">取指令、PC+4（四個都一樣）</td></tr>
+<tr><td><b>ID</b></td><td>讀 $t1、$t2</td><td>讀 $t1；擴充 offset</td><td>讀 $t1、$t2；擴充 offset</td><td>讀 $t1、$t2；擴充 offset</td></tr>
+<tr><td><b>EX</b></td><td>ALU：$t1 + $t2</td><td>ALU：$t1 + 8（位址）</td><td>ALU：$t1 + 12（位址）</td><td>ALU：$t1 − $t2；算分支目標</td></tr>
+<tr><td><b>MEM</b></td><td>（不用，只傳遞）</td><td><b>讀</b>記憶體</td><td><b>寫</b>記憶體</td><td>用 Zero 決定是否分支</td></tr>
+<tr><td><b>WB</b></td><td>寫 $t0 ← ALU 結果</td><td>寫 $t0 ← 記憶體資料</td><td>（不用）</td><td>（不用）</td></tr>
+</table></div>
+<ul>
+<li>lw 是<b>唯一五個階段都有事做</b>的指令</li>
+<li>即使某階段沒事做（例如 add 的 MEM），這條指令仍然<b>要經過那個階段</b>，為了讓所有指令一樣長，避免兩條指令搶用同一個階段（結構危障）</li>
+<li>R-type 的 WB 是第 5 階段，但多週期實作是第 4 個步驟 —— 管線把所有指令的寫回統一在第 5 階段</li>
+</ul>
+<div class="exam"><ul>
+<li>每個階段使用到哪些元件；哪些指令在哪些階段「沒事做」。</li>
+<li>為什麼 R-type 也要經過 MEM 階段？</li>
+</ul></div>
+
+<h3 id="isa">2.2 ISA 對管線的幫助 <small>投影片 102</small></h3>
+<ul>
+<li>所有指令<b>長度相同</b>（32 bit）→ IF、ID 很容易做</li>
+<li>只有<b>少數指令格式</b>，rs、rt 位置固定 → 解碼的同時就可以讀暫存器</li>
+<li><b>只有 lw/sw 存取記憶體</b> → 可以用 EX 算位址、MEM 存取</li>
+<li>運算元在記憶體中是<b>對齊</b>的 → 一次存取就夠</li>
+</ul>
+
+<h3 id="sum-stages">2.3 Summary</h3>
+<ul>
+<li>IF ID EX MEM WB；lw 全部用到，其他指令有些階段只是路過</li>
+<li>管線友善的 ISA：固定長度、格式少、對齊</li>
+</ul>
+</section>
+
+<section class="topic" id="g-perf">
+<h2>3. 效能怎麼算 <small>投影片 98–101</small></h2>
+<p><b>要解決的核心問題</b></p>
+<ul>
+<li>管線到底快多少？怎麼算？</li>
+<li>為什麼只執行一條指令時，管線反而可能比較慢？</li>
+</ul>
+
+<h3 id="perf">3.1 效能動畫 <small>投影片 98–99</small></h3>
+<blockquote><b>管線的總時間 = (n + 階段數 − 1) × 週期；單週期的總時間 = n × 週期。</b></blockquote>
+<div class="sim" data-sim="pl-perf"></div>
+<h4 id="perf-1">3.1.1 公式整理</h4>
+<div class="scroll"><table>
+<tr><th>設計</th><th>n 條指令的總時間</th><th>本例（n=3）</th></tr>
+<tr><td>單週期</td><td>n × T<sub>c</sub>（T<sub>c</sub> = 800 ps）</td><td>3 × 800 = 2400 ps</td></tr>
+<tr><td>管線（5 階段）</td><td>(n + 4) × T<sub>stage</sub>（T<sub>stage</sub> = 200 ps）</td><td>7 × 200 = 1400 ps</td></tr>
+</table></div>
+<ul>
+<li>若所有階段<b>一樣長</b>：每條指令的間隔 = 單週期時間 ÷ 階段數，加速比 ≈ 階段數</li>
+<li>階段<b>不平衡</b>：管線速率被最長的階段限制</li>
+</ul>
+<h4 id="perf-2">3.1.2 為什麼單一指令更慢？</h4>
+<ul>
+<li>單週期一條 lw 只要 800 ps；管線一條 lw 要經過 5 個 200 ps 的階段 = <b>1000 ps</b></li>
+<li>管線<b>不減少單一指令的延遲 (latency)</b>，只增加吞吐量 (throughput)</li>
+<li>實務上還有管線暫存器的設定時間等額外延遲，單一指令只會更慢</li>
+</ul>
+<div class="exam"><ul>
+<li>給各階段時間，算單週期與管線執行 n 條指令的總時間與加速比（<b>一定會考</b>）。</li>
+<li>解釋：管線改善的是 throughput，不是 latency。</li>
+</ul></div>
+
+<h3 id="sum-perf">3.2 Summary</h3>
+<ul>
+<li>管線總時間 = (n + k − 1) × 最慢階段時間</li>
+<li>n 很大時加速比 ≈ 單週期週期 ÷ 管線週期（這裡是 4 倍）</li>
+<li>單一指令延遲不會變短，甚至更長</li>
+</ul>
+</section>
+
+<section class="topic" id="g-hz">
+<h2>4. 預告：管線的三大危障 <small>投影片 103–114</small></h2>
+<ul>
+<li><b>Structural hazard</b>：兩條指令同時要用同一個硬體資源（例如 IF 與 MEM 同時讀記憶體）</li>
+<li><b>Data hazard</b>：後面的指令需要前面指令還沒算好的結果</li>
+<li><b>Control hazard</b>：分支結果出來前，不知道下一條該取哪一行</li>
+<li>詳細動畫在 <a href="/notes/computer-organization/hazard">4.6 危障與偵測</a>；先看 <a href="/notes/computer-organization/pipereg">管線暫存器</a> 為什麼讓管線可行</li>
+</ul>
+<blockquote><b>The BIG Picture：</b>管線以「同時執行多條指令」提升吞吐量；每條指令的延遲不變；但會遇到 structure、data、control 三種危障。</blockquote>
+</section>
+
+<script>
+	import { mountAll } from '../../../notes/computer-organization/scripts/engine.js';
+	import sims from '../../../notes/computer-organization/scripts/sims/pipeline.js';
+	mountAll(sims);
+</script>
+</Layout>

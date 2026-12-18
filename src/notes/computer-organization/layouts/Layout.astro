@@ -1,0 +1,141 @@
+---
+import '../styles/global.css';
+const { title } = Astro.props;
+const pageTitle = `${title}｜計算機組織筆記`;
+/* 頁面對應講義 CA04 (Ch4 處理器) 的小節；對應投影片頁碼寫在各小節標題旁 */
+const pages = [['datapath', '4.3', '資料路徑'], ['control', '4.4', '控制單元'], ['pipeline', '4.5', '管線概論'], ['pipereg', '4.5', '管線暫存器'], ['hazard', '4.6', '危障與偵測']];
+const slug = Astro.url.pathname.match(/computer-organization\/([a-z]+)/)?.[1] ?? '';
+const ch = String(pages.findIndex(([s]) => s === slug) + 1).replace(/^0$/, '');
+---
+
+<html lang="zh-Hant" data-ch={ch}>
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/notes/computer-organization/favicon.svg" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{pageTitle}</title>
+		<meta name="description" content={`${pageTitle}：北科資工課堂筆記，附互動模擬。`} />
+		<link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+		<script is:inline defer src="/notes/site-bar.js"></script>
+		<script is:inline>
+			/* 畫面出現前就套用主題，避免閃爍 */
+			(() => {
+				const mq = matchMedia('(prefers-color-scheme: dark)');
+				const read = () => { try { return localStorage.getItem('theme') || 'system'; } catch { return 'system'; } };
+				let choice = read();
+				const apply = () => {
+					document.documentElement.dataset.theme = choice === 'system' ? (mq.matches ? 'dark' : 'light') : choice;
+					document.querySelectorAll('[data-set-theme]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.setTheme === choice));
+				};
+				apply();
+				mq.addEventListener('change', apply);
+				addEventListener('DOMContentLoaded', () => {
+					apply();
+					document.querySelectorAll('[data-set-theme]').forEach((b) => (b.onclick = () => {
+						choice = b.dataset.setTheme;
+						try { localStorage.setItem('theme', choice); } catch {}
+						apply();
+					}));
+				});
+			})();
+		</script>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500&family=Noto+Sans+TC:wght@400;700;900&display=swap" />
+	</head>
+	<body>
+		<header class="site-header">
+			<a class="brand" href="/notes/computer-organization/" aria-label="回首頁">
+				<img src="/notes/computer-organization/favicon.svg" alt="" width="28" height="28" />
+				<span>計組筆記</span>
+			</a>
+			<nav class="chapters" aria-label="章節">
+				{pages.map(([s, no, name], i) => (
+					<a href={`/notes/computer-organization/${s}`} data-c={String(i + 1)} aria-current={ch === String(i + 1) ? 'page' : undefined}><b>{no}</b><em>{name}</em></a>
+				))}
+			</nav>
+			<div class="theme" role="group" aria-label="佈景主題">
+				<button type="button" data-set-theme="light" title="亮色" aria-label="亮色模式"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+				<button type="button" data-set-theme="dark" title="暗色" aria-label="暗色模式"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+				<button type="button" data-set-theme="system" title="跟隨系統" aria-label="跟隨系統設定"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button>
+			</div>
+			{ch && <div class="progress" aria-hidden="true"></div>}
+		</header>
+
+		{ch ? (
+			<div class="wrap">
+				<aside class="side">
+					<details open>
+						<summary>本章主題<span id="toc-pos"></span></summary>
+						<nav id="toc" aria-label="本章主題"></nav>
+					</details>
+				</aside>
+				<main class="notes outline"><slot /></main>
+			</div>
+		) : (
+			<slot />
+		)}
+
+		<script>
+			const toc = document.getElementById('toc');
+if (toc) {
+				// 標題分層 (h2 > h3 > h4)，側邊欄顯示樹狀大綱
+				const heads = [...document.querySelectorAll<HTMLElement>('.topic > h2, .topic > h3, .topic > h4')];
+				let group: HTMLElement;
+				const links = heads.map((h) => {
+					const level = Number(h.tagName[1]);
+					const copy = h.cloneNode(true) as HTMLElement;
+					copy.querySelectorAll('small, .star').forEach((e) => e.remove());
+					const [, num, name] = copy.textContent!.trim().match(/^([\d.]+?)\.?\s+(.*)$/)!;
+					const a = document.createElement('a');
+					a.href = '#' + (level === 2 ? h.parentElement!.id : h.id);
+					a.className = 'lv' + level;
+					const no = document.createElement('i');
+					no.textContent = num;
+					const label = document.createElement('span');
+					label.textContent = name;
+					a.append(no, label);
+					if (level === 2) {
+						group = document.createElement('div');
+						toc.append(group);
+					}
+					group.append(a);
+					return a;
+				});
+				toc.classList.add('tree');
+
+				const box = toc.closest('details')!;
+				const narrow = matchMedia('(max-width: 960px)');
+				const fit = () => (box.open = !narrow.matches);
+				fit();
+				narrow.addEventListener('change', fit);
+				box.querySelector('summary')!.addEventListener('click', (e) => !narrow.matches && e.preventDefault());
+				toc.addEventListener('click', () => narrow.matches && (box.open = false));
+
+				const bar = document.querySelector<HTMLElement>('.progress')!;
+				const pos = document.getElementById('toc-pos')!;
+				const groups = [...toc.children];
+				let current = -1;
+				const spy = () => {
+					const max = document.documentElement.scrollHeight - innerHeight;
+					bar.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
+					let now = 0;
+					heads.forEach((h, i) => h.getBoundingClientRect().top < 140 && (now = i));
+					if (max > 0 && scrollY >= max - 2) now = heads.length - 1;
+					if (now === current) return;
+					current = now;
+					const a = links[now];
+					links.forEach((l) => l.removeAttribute('aria-current'));
+					a.setAttribute('aria-current', 'true');
+					/* 只展開目前所在大節的第三層 */
+					groups.forEach((g) => g.classList.toggle('open', g === a.parentElement));
+					pos.textContent = `${groups.indexOf(a.parentElement!) + 1} / ${groups.length}`;
+					if (!narrow.matches) toc.scrollTop += a.getBoundingClientRect().top - toc.getBoundingClientRect().top - toc.clientHeight / 2;
+				};
+				addEventListener('scroll', spy, { passive: true });
+				addEventListener('resize', spy);
+				spy();
+			}
+		</script>
+	</body>
+</html>
