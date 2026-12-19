@@ -3,13 +3,15 @@ interface Props {
   title: string;
   description?: string;
   canonical?: string;
+  keywords?: string[];
+  image?: string;
 }
 
 const zh = Astro.currentLocale === "zh-tw";
 const fallback = zh
   ? "陳宥端（Rduan），國立臺北科技大學資訊工程系學生。這裡有我的軟體開發作品、網誌與互動課堂筆記。"
   : "Rduan (陳宥端, Chen You-Duan), Computer Science student at National Taipei University of Technology: software projects, blog and interactive class notes.";
-const { title, description = fallback, canonical } = Astro.props;
+const { title, description = fallback, canonical, keywords, image: ogImage } = Astro.props;
 
 const path = Astro.url.pathname.replace(/\/?$/, "/");
 const url = new URL(canonical ?? path, Astro.site).href;
@@ -21,12 +23,13 @@ const alternates = canonical
       ["zh-TW", `/zh-tw${enPath}`],
       ["x-default", enPath],
     ];
-const image = new URL("/bio/me.jpg", Astro.site).href;
+const image = new URL(ogImage ?? "/bio/me.jpg", Astro.site).href;
 ---
 
 <title>{title}</title>
 <meta name="description" content={description} />
 <meta name="author" content="Rduan (陳宥端)" />
+{keywords && <meta name="keywords" content={keywords.join(", ")} />}
 <link rel="canonical" href={url} />
 {alternates.map(([lang, href]) => <link rel="alternate" hreflang={lang} href={new URL(href, Astro.site).href} />)}
 <meta property="og:type" content="website" />
@@ -36,4 +39,7 @@ const image = new URL("/bio/me.jpg", Astro.site).href;
 <meta property="og:url" content={url} />
 <meta property="og:image" content={image} />
 <meta property="og:locale" content={zh ? "zh_TW" : "en_US"} />
-<meta name="twitter:card" content="summary" />
+<meta name="twitter:card" content={ogImage ? "summary_large_image" : "summary"} />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={image} />

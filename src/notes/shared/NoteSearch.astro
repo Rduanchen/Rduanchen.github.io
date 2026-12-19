@@ -1,0 +1,199 @@
+---
+/* 知識節點搜尋：header 按鈕、⌘K／Ctrl+K／「/」開啟，Enter 跳到該節 */
+import { courses, type CourseId } from './courses';
+const { course } = Astro.props as { course: CourseId };
+---
+
+<button type="button" class="ns-open" data-note-search-open aria-label="搜尋知識節點" aria-haspopup="dialog">
+	<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+	<span>搜尋</span><kbd>/</kbd>
+</button>
+
+<dialog class="ns" data-index={`/notes/${course}/search.json`} aria-label="搜尋知識節點">
+	<div class="ns-box">
+		<input type="search" placeholder={`搜尋知識節點，例如 ${courses[course].tryWords.slice(0, 3).join('、')}`} aria-label="關鍵字" role="combobox" aria-expanded="true" aria-controls="ns-list" autocomplete="off" spellcheck="false" />
+		<button type="button" class="ns-close" aria-label="關閉">Esc</button>
+	</div>
+	<p class="ns-status" aria-live="polite"></p>
+	<ul id="ns-list" role="listbox"></ul>
+</dialog>
+
+<script>
+	type Node = { title: string; chapter: string; url: string; level: number; text: string };
+
+	const dialog = document.querySelector<HTMLDialogElement>('dialog.ns')!;
+	/* 移到 body 底下，避免被 header 的 backdrop-filter 限制定位範圍 */
+	document.body.append(dialog);
+	const input = dialog.querySelector('input')!;
+	const list = dialog.querySelector('ul')!;
+	const status = dialog.querySelector('.ns-status')!;
+	let nodes: Node[] | undefined;
+	let loading: Promise<void> | undefined;
+	let active = 0;
+
+	const load = () =>
+		(loading ??= fetch(dialog.dataset.index!)
+			.then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+			.then((data: Node[]) => {
+				nodes = data;
+				render();
+			})
+			.catch(() => {
+				loading = undefined;
+				status.textContent = '索引載入失敗，請稍後再試。';
+			}));
+
+	/* 依關鍵字位置標出 <mark>，全部用文字節點組合 */
+	function marked(tag: string, text: string, words: string[]) {
+		const el = document.createElement(tag);
+		const escaped = words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+		if (!escaped.length) el.textContent = text;
+		else
+			text.split(new RegExp(`(${escaped.join('|')})`, 'i')).forEach((part, i) => {
+				if (i % 2) {
+					const m = document.createElement('mark');
+					m.textContent = part;
+					el.append(m);
+				} else el.append(part);
+			});
+		return el;
+	}
+
+	function search(words: string[]) {
+		if (!words.length) return nodes!.filter((n) => n.level === 2);
+		return nodes!
+			.map((n) => {
+				const title = n.title.toLowerCase();
+				const all = `${title} ${n.chapter.toLowerCase()} ${n.text.toLowerCase()}`;
+				if (!words.every((w) => all.includes(w))) return { n, score: 0 };
+				const inTitle = words.filter((w) => title.includes(w)).length;
+				return { n, score: 1 + inTitle * 10 + (4 - n.level) };
+			})
+			.filter((r) => r.score)
+			.sort((a, b) => b.score - a.score)
+			.slice(0, 40)
+			.map((r) => r.n);
+	}
+
+	function select(i: number) {
+		const items = [...list.querySelectorAll('a')];
+		if (!items.length) return input.removeAttribute('aria-activedescendant');
+		active = (i + items.length) % items.length;
+		items.forEach((a, k) => a.setAttribute('aria-selected', String(k === active)));
+		input.setAttribute('aria-activedescendant', items[active].id);
+		items[active].scrollIntoView({ block: 'nearest' });
+	}
+
+	function render() {
+		if (!nodes) return;
+		const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+		const results = search(words);
+		status.textContent = !words.length ? '所有主題' : results.length ? `找到 ${results.length} 個知識節點` : '沒有符合的知識節點，換個關鍵字試試。';
+		list.replaceChildren(
+			...results.map((n, i) => {
+				const a = document.createElement('a');
+				a.href = n.url;
+				a.id = `ns-${i}`;
+				a.role = 'option';
+				const chapter = document.createElement('small');
+				chapter.textContent = n.chapter;
+				a.append(chapter, marked('strong', n.title, words));
+				const hit = words.map((w) => n.text.toLowerCase().indexOf(w)).find((p) => p >= 0);
+				const from = Math.max(0, (hit ?? 0) - 24);
+				a.append(marked('span', (from ? '…' : '') + n.text.slice(from, from + 80), words));
+				const li = document.createElement('li');
+				li.role = 'presentation';
+				li.append(a);
+				return li;
+			}),
+		);
+		list.scrollTop = 0;
+		select(0);
+	}
+
+	/* 上方的動畫是捲到附近才建立，高度會改變，所以跳轉後再對齊幾次 */
+	let timers: number[] = [];
+	const cancel = () => timers.forEach(clearTimeout);
+	['wheel', 'touchstart', 'keydown', 'mousedown'].forEach((e) => addEventListener(e, cancel, { passive: true }));
+	function settle() {
+		cancel();
+		const el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+		if (el) timers = [0, 250, 700, 1300].map((ms) => window.setTimeout(() => el.scrollIntoView({ behavior: 'instant', block: 'start' }), ms));
+	}
+	addEventListener('load', settle);
+	addEventListener('hashchange', settle);
+
+	function open(query?: string) {
+		if (query !== undefined) input.value = query;
+		if (!dialog.open) dialog.showModal();
+		input.select();
+		render();
+		load();
+	}
+
+	document.addEventListener('click', (e) => {
+		const t = (e.target as HTMLElement).closest<HTMLElement>('[data-note-search-open]');
+		if (t) open(t.dataset.query);
+	});
+	addEventListener('keydown', (e) => {
+		const typing = (e.target as HTMLElement).closest('input, textarea, select, [contenteditable]');
+		const combo = (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k';
+		if (combo || (e.key === '/' && !typing && !document.querySelector('dialog[open]'))) {
+			e.preventDefault();
+			open();
+		}
+	});
+	input.addEventListener('input', render);
+	input.addEventListener('keydown', (e) => {
+		if (e.isComposing) return;
+		if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+			e.preventDefault();
+			select(active + (e.key === 'ArrowDown' ? 1 : -1));
+		} else if (e.key === 'Enter') {
+			e.preventDefault();
+			list.querySelectorAll('a')[active]?.click();
+		}
+	});
+	list.addEventListener('click', (e) => {
+		const a = (e.target as HTMLElement).closest('a');
+		if (!a) return;
+		dialog.close();
+		/* 同一節再點一次時不會觸發 hashchange，手動對齊 */
+		if (a.href === location.href) {
+			e.preventDefault();
+			settle();
+		}
+	});
+	dialog.addEventListener('click', (e) => e.target === dialog && dialog.close());
+	dialog.querySelector('.ns-close')!.addEventListener('click', () => dialog.close());
+</script>
+
+<style is:global>
+	.ns-open { display:flex; flex:none; align-items:center; gap:6px; height:34px; padding:0 10px; border:1px solid var(--rule); border-radius:999px; background:var(--node); color:var(--ink2); font:700 13px var(--body); cursor:pointer; }
+	.ns-open:hover { color:var(--ink); border-color:var(--accent); }
+	.ns-open svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
+	.ns-open kbd { font:500 11px var(--mono); border:1px solid var(--rule); border-radius:5px; padding:0 5px; }
+	@media (max-width:960px) { .ns-open span, .ns-open kbd { display:none; } }
+	/* 章節列沒有撐滿時，仍靠右排 */
+	.site-header .chapters + .ns-open:first-child { margin-left:auto; }
+
+	dialog.ns { width:min(680px, calc(100vw - 24px)); max-height:min(640px, calc(100dvh - 120px)); margin:80px auto auto; padding:0; border:1px solid var(--rule); border-radius:14px; background:var(--card); color:var(--ink); box-shadow:0 20px 60px #0006; overflow:hidden; }
+	dialog.ns[open] { display:flex; flex-direction:column; }
+	dialog.ns::backdrop { background:#0008; backdrop-filter:blur(2px); }
+	.ns-box { display:flex; gap:8px; padding:12px; border-bottom:1px solid var(--rule); }
+	.ns-box input { flex:1; min-width:0; padding:10px 12px; border:1px solid var(--rule); border-radius:9px; background:var(--bg); color:var(--ink); font:16px var(--body); }
+	.ns-close { border:1px solid var(--rule); border-radius:8px; background:var(--node); color:var(--ink2); font:500 12px var(--mono); padding:0 10px; cursor:pointer; }
+	.ns-status { margin:0; padding:8px 16px 0; font-size:12px; color:var(--ink2); }
+	#ns-list { list-style:none; margin:0; padding:6px 8px 10px; overflow-y:auto; min-height:0; }
+	#ns-list li { margin:0; }
+	#ns-list a { display:block; padding:8px 10px; border-radius:9px; text-decoration:none; color:var(--ink); line-height:1.5; }
+	#ns-list a:hover, #ns-list a[aria-selected="true"] { background:color-mix(in srgb, var(--accent) 14%, transparent); }
+	#ns-list small { display:block; font:500 11px var(--mono); color:var(--ink2); }
+	#ns-list strong { display:block; font-size:15px; }
+	#ns-list span { display:block; font-size:12.5px; color:var(--ink2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+	#ns-list mark { background:color-mix(in srgb, #f5b301 40%, transparent); color:inherit; border-radius:3px; }
+
+	/* 跳轉到的節點閃一下 */
+	.topic:target > h2, .topic h3:target, .topic h4:target { animation:ns-flash 2.4s ease-out; }
+	@keyframes ns-flash { 0%, 40% { background:color-mix(in srgb, var(--accent) 28%, transparent); } 100% { background:transparent; } }
+</style>

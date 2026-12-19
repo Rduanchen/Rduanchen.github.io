@@ -3,12 +3,32 @@ import ScrewText from "../../components/inspira/ScrewText.vue";
 import ContentLayout from "../../layouts/ContentLayout.astro";
 import CardSpotlight from "../../components/inspira/CardSpotlight.vue";
 import LampEffect from "../../components/inspira/LampEffect.vue";
+import { courses, statsOf, type CourseId } from "../../notes/shared/courses";
 
 const zh = Astro.currentLocale === "zh-tw";
-const title = zh ? "課堂筆記" : "Class Notes";
+const title = zh ? "動畫圖解資工筆記：計算機網路、計算機組織、資料結構" : "Animated Computer Science Notes: Networking, Architecture, Data Structures";
 const description = zh
-  ? "陳宥端（Rduan）在北科資工的課堂筆記：計算機網路與資料結構的互動版、文字版。"
-  : "Rduan's class notes from NTUT Computer Science: computer networking and data structures, in interactive and text editions. Written in Traditional Chinese.";
+  ? "把困難難懂的資工概念畫出來、動起來：計算機網路、計算機組織、資料結構的互動筆記，附逐步播放動畫、知識節點搜尋與考試重點。"
+  : "Hard computer science concepts, visualised and animated: interactive notes on networking, computer organization and data structures, with node search and exam highlights. Written in Traditional Chinese.";
+const totalSims = (Object.keys(courses) as CourseId[]).reduce((sum, id) => sum + statsOf(id).sims, 0);
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  name: title,
+  description,
+  url: new URL(zh ? "/zh-tw/notes/" : "/notes/", Astro.site).href,
+  inLanguage: zh ? "zh-TW" : "en",
+  author: { "@type": "Person", name: "Rduan (陳宥端)", url: Astro.site?.href },
+  mainEntity: {
+    "@type": "ItemList",
+    itemListElement: (Object.keys(courses) as CourseId[]).map((id, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: courses[id].seoTitle,
+      url: new URL(`/notes/${id}/`, Astro.site).href,
+    })),
+  },
+};
 
 const notes = [
   {
@@ -59,14 +79,22 @@ const notes = [
 ];
 ---
 
-<ContentLayout title={`${title} | Rduan`} description={description}>
+<ContentLayout
+  title={`${title} | Rduan`}
+  description={description}
+  keywords={[...new Set(Object.values(courses).flatMap((c) => c.keywords))]}
+  image="/notes/og/notes.png"
+>
+  <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
   <LampEffect client:load class="min-h-screen">
     <div class="mx-auto w-full max-w-6xl px-4 pb-12 md:px-6 lg:pb-24">
       <div class="mb-16 flex w-full justify-center">
         <div class="space-y-4 text-center">
-          <ScrewText client:visible as="h1" label="Class Note (課堂筆記)" class="text-4xl font-bold tracking-tight text-zinc-900 dark:text-white md:text-5xl mx-auto justify-center" />
+          <ScrewText client:visible as="h1" label={zh ? "看動畫，搞懂資工" : "Learn CS by Watching"} class="text-4xl font-bold tracking-tight text-zinc-900 dark:text-white md:text-5xl mx-auto justify-center" />
           <p class="text-lg text-zinc-700 dark:text-zinc-300">
-            {zh ? "上課時整理的筆記" : "Notes taken in class"}
+            {zh
+              ? `把困難難懂的概念視覺化，搭配 ${totalSims} 個互動動畫學習的課堂筆記（Class Notes）`
+              : `Class notes that visualise hard concepts, with ${totalSims} interactive animations`}
           </p>
         </div>
       </div>

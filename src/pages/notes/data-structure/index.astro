@@ -1,5 +1,6 @@
 ---
 import Layout from '../../../notes/data-structure/layouts/Layout.astro';
+import NoteHighlights from '../../../notes/shared/NoteHighlights.astro';
 import '../../../notes/data-structure/styles/home.css';
 
 const chapters = [
@@ -19,6 +20,7 @@ const drills = [['遞迴追蹤', '/notes/data-structure/ch1#fib', 1], ['證明 B
 	<section class="hero">
 		<h1>資料結構，<br />動手做一遍就懂了</h1>
 		<p class="lead">依課堂投影片整理。每個結構和操作都能一步步播放、倒回、自己輸入資料，虛擬碼會跟著反白。</p>
+		<NoteHighlights course="data-structure" />
 		<div class="sim" data-sim="home"></div>
 	</section>
 

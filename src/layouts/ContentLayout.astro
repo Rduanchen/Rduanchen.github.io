@@ -12,9 +12,11 @@ interface Props {
   title?: string;
   description?: string;
   canonical?: string;
+  keywords?: string[];
+  image?: string;
 }
 
-const { title = "Rduan's portfolio", description, canonical } = Astro.props as Props;
+const { title = "Rduan's portfolio", description, canonical, keywords, image } = Astro.props as Props;
 const currentLang = Astro.currentLocale || defaultLang;
 ---
 
@@ -26,7 +28,8 @@ const currentLang = Astro.currentLocale || defaultLang;
     <link rel="sitemap" href="/sitemap-index.xml" />
     <SiteTheme />
     <meta name="generator" content={Astro.generator} />
-    <Seo title={title} description={description} canonical={canonical} />
+    <Seo title={title} description={description} canonical={canonical} keywords={keywords} image={image} />
+    <slot name="head" />
   </head>
   <body>
     <Navigation client:load currentLang={currentLang} />

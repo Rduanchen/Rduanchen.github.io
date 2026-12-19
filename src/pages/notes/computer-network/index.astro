@@ -1,5 +1,6 @@
 ---
 import Layout from '../../../notes/computer-network/layouts/Layout.astro';
+import NoteHighlights from '../../../notes/shared/NoteHighlights.astro';
 import '../../../notes/computer-network/styles/home.css';
 import ch1 from './ch1.astro?raw';
 import ch2 from './ch2.astro?raw';
@@ -38,8 +39,9 @@ const drills = [
 <Layout title="首頁">
 <main class="home">
 	<section class="hero">
-		<h1>計算機網路</h1>
+		<h1>計算機網路，看動畫就懂</h1>
 		<p class="lead">你在筆電上打開 google.com，網路替你做了五件事。點任一步，看封包穿了哪幾層外衣、走到哪裡，再跳到講那件事的筆記。</p>
+		<NoteHighlights course="computer-network" />
 
 		<div class="journey">
 			<div class="steps" role="tablist" aria-label="打開網頁的五個步驟"></div>

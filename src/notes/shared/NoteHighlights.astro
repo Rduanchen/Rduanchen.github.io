@@ -1,0 +1,47 @@
+---
+/* 筆記首頁的主打區：搜尋框、規模數字、三個學習優勢 */
+import { courses, statsOf, type CourseId } from './courses';
+const { course } = Astro.props as { course: CourseId };
+const { tryWords } = courses[course];
+const { chapters, sims, nodes } = statsOf(course);
+const unit = course === 'computer-organization' ? '個學習階段' : '章';
+---
+
+<section class="nh" aria-label="這份筆記的特色">
+	<button type="button" class="nh-search" data-note-search-open>
+		<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+		<span>搜尋知識節點，直接跳到那一節</span><kbd>/</kbd>
+	</button>
+	<p class="nh-try">
+		試試看：
+		{tryWords.map((w) => <button type="button" data-note-search-open data-query={w}>{w}</button>)}
+	</p>
+	<ul class="nh-stats">
+		<li><b>{sims}</b>個互動動畫</li>
+		<li><b>{nodes}</b>個知識節點</li>
+		<li><b>{chapters}</b>{unit}</li>
+	</ul>
+	<div class="nh-cards">
+		<div><h2>把抽象概念畫出來</h2><p>困難的機制用圖解呈現，看得到資料怎麼流動、狀態怎麼改變。</p></div>
+		<div><h2>用動畫一步一步學</h2><p>逐步播放動畫，照自己的速度看懂每一步發生什麼事。</p></div>
+		<div><h2>為複習與考試整理</h2><p>依講義整理重點，專有名詞附英文，搜尋就能回到要複習的那一節。</p></div>
+	</div>
+</section>
+
+<style>
+	.nh { margin:1.5rem 0 2rem; text-align:left; }
+	.nh-search { display:flex; align-items:center; gap:10px; width:100%; padding:14px 16px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink2); font:15px var(--body); text-align:left; cursor:text; box-shadow:var(--shadow); }
+	.nh-search:hover { border-color:var(--accent); }
+	.nh-search svg { flex:none; width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
+	.nh-search span { flex:1; }
+	.nh-search kbd { font:500 12px var(--mono); border:1px solid var(--rule); border-radius:5px; padding:0 7px; }
+	.nh-try { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:10px 0 0; font-size:13px; color:var(--ink2); }
+	.nh-try button { border:1px solid var(--rule); border-radius:999px; background:var(--node); color:var(--ink); font:500 12px var(--mono); padding:3px 12px; cursor:pointer; }
+	.nh-try button:hover { border-color:var(--accent); }
+	.nh-stats { display:flex; flex-wrap:wrap; gap:8px 28px; list-style:none; margin:18px 0 0; padding:0; color:var(--ink2); }
+	.nh-stats b { margin-right:6px; font:900 26px var(--display); color:var(--accent); }
+	.nh-cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-top:16px; }
+	.nh-cards div { padding:14px 16px; border:1px solid var(--rule); border-radius:12px; background:var(--card); }
+	.nh-cards h2 { margin:0 0 4px; font-size:16px; }
+	.nh-cards p { margin:0; font-size:13.5px; line-height:1.7; color:var(--ink2); }
+</style>

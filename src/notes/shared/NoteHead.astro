@@ -1,0 +1,77 @@
+---
+/* 三份互動筆記共用的 meta：title、description、canonical、Open Graph、Twitter、JSON-LD */
+import { AUTHOR, SCHOOL, courses, nodesOf, type CourseId } from './courses';
+
+interface Props {
+	course: CourseId;
+	title: string;
+}
+const { course, title } = Astro.props;
+const c = courses[course];
+const page = Astro.url.pathname.split('/').filter(Boolean)[2] ?? '';
+const index = c.pages.indexOf(page);
+const home = new URL(`/notes/${course}/`, Astro.site).href;
+const url = new URL(Astro.url.pathname.replace(/\/?$/, '/'), Astro.site).href;
+const image = new URL(`/notes/og/${course}.png`, Astro.site).href;
+
+const topics = index < 0 ? [] : nodesOf(course).filter((n) => n.level === 2 && n.url.includes(`/${page}/`)).map((n) => n.title.replace(/^[\d.]+\s*/, ''));
+const fullTitle = index < 0 ? `${c.seoTitle}｜Rduan` : `${title}｜${c.name}動畫筆記｜Rduan`;
+const description = index < 0 ? c.description : `${c.name}動畫圖解 ${c.labels[index]}：${topics.filter((t) => !/summary/i.test(t)).join('、')}。可逐步播放的互動筆記，附考試重點。`;
+
+const crumbs = [
+	['課堂筆記', new URL('/notes/', Astro.site).href],
+	[`${c.name}互動筆記`, home],
+	...(index < 0 ? [] : [[title, url]]),
+];
+const jsonLd = {
+	'@context': 'https://schema.org',
+	'@graph': [
+		{
+			'@type': ['LearningResource', 'WebPage'],
+			'@id': url,
+			url,
+			name: fullTitle,
+			description,
+			image,
+			inLanguage: 'zh-Hant',
+			learningResourceType: ['互動筆記', '動畫模擬'],
+			interactivityType: 'active',
+			educationalLevel: 'University',
+			isAccessibleForFree: true,
+			about: [c.name, c.en],
+			keywords: c.keywords.join(', '),
+			author: { '@type': 'Person', name: AUTHOR.name, url: AUTHOR.url, affiliation: SCHOOL },
+			...(index < 0
+				? { hasPart: c.pages.map((p, i) => ({ '@type': 'LearningResource', name: c.labels[i], url: `${home}${p}/` })) }
+				: { isPartOf: { '@type': 'LearningResource', name: `${c.name}互動筆記`, url: home } }),
+		},
+		{
+			'@type': 'BreadcrumbList',
+			itemListElement: crumbs.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })),
+		},
+	],
+};
+---
+
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<meta name="keywords" content={c.keywords.join(', ')} />
+<meta name="author" content={AUTHOR.name} />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<link rel="canonical" href={url} />
+<link rel="sitemap" href="/sitemap-index.xml" />
+<meta property="og:type" content={index < 0 ? 'website' : 'article'} />
+<meta property="og:site_name" content={`${c.name}互動筆記`} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={url} />
+<meta property="og:locale" content="zh_TW" />
+<meta property="og:image" content={image} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={`${c.name}互動筆記：用動畫看懂困難概念`} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={image} />
+<script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />
