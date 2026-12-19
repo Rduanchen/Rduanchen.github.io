@@ -10,41 +10,36 @@ import Layout from '../../../notes/computer-network/layouts/Layout.astro';
 <h2>1. 網路層概觀 <span class="star">★</span></h2>
 <p><b>要解決的核心問題</b></p>
 <ul>
-<li>封包怎麼從來源主機一路送到目的主機？</li>
-<li>網路層到底保證什麼？</li>
+<li>封包 (packet) 怎麼從來源主機 (source host) 一路送到目的主機 (destination host)？</li>
+<li>網路層提供什麼服務 (Service)？</li>
 </ul>
 
-<h3 id="planes">1.1 網路層兩大功能與兩個平面 <span class="star">★</span><small>投影片 4–8</small></h3>
-<blockquote><b>網路層的核心就是把 datagram 從來源主機送到目的主機。</b></blockquote>
+<h3 id="planes">1.1 網路層的兩個平面 (Plane) <span class="star">★</span><small>投影片 4–8</small></h3>
+<blockquote><b>網路層的功能可概略分成兩個平面 (Plane)：資料平面 (Data Plane) 與控制平面 (Control Plane)。</b></blockquote>
 <ul>
-<li>網路層把傳輸層的 segment 從送端主機帶到收端主機</li>
-<li>送端：封裝成 <b>datagram</b></li>
-<li>收端：拆出 segment 交給傳輸層</li>
-<li><b>每一台</b>主機和路由器都有網路層</li>
+<li><b>資料平面 (Data Plane)</b>：負責<b>轉送 (Forwarding)</b>，把封包從路由器的輸入埠 (input port) 移到正確的輸出埠 (output port)</li>
+<li><b>控制平面 (Control Plane)</b>：負責<b>路由 (Routing)</b>，決定封包從來源到目的<b>走哪條路徑</b>，並產生資料平面所用的轉送表 (forwarding table)</li>
 </ul>
-<div class="scroll"><table><tr><th></th><th>Forwarding 轉送</th><th>Routing 路由</th></tr><tr><td>做什麼</td><td>把封包從路由器<b>輸入埠</b>移到正確的<b>輸出埠</b></td><td>決定封包從來源到目的<b>走哪條路</b></td></tr><tr><td>平面</td><td>資料平面（單一路由器、區域）</td><td>控制平面（全網邏輯）</td></tr><tr><td>旅行比喻</td><td>通過一個交流道</td><td>出發前規劃整趟路線</td></tr></table></div>
-<p>控制平面有兩種做法：</p>
-<ul>
-<li><b>傳統</b>：路由演算法跑在每台路由器上</li>
-<li><b>SDN</b>：遠端控制器計算後安裝到路由器</li>
-</ul>
+<div class="scroll"><table><tr><th></th><th>資料平面 (Data Plane)</th><th>控制平面 (Control Plane)</th></tr><tr><td>功能</td><td>轉送 (Forwarding)：輸入埠 → 輸出埠</td><td>路由 (Routing)：決定來源到目的的路徑</td></tr><tr><td>範圍</td><td>單一路由器、區域</td><td>全網邏輯</td></tr><tr><td>實作與時間尺度</td><td>硬體，奈秒 (ns)</td><td>軟體，毫秒 (ms)</td></tr><tr><td>旅行比喻</td><td>通過一個交流道</td><td>出發前規劃整趟路線</td></tr></table></div>
+<p><b>本章 (Ch4) 介紹資料平面 (Data Plane)；控制平面 (Control Plane) 留待後面章節 (Ch5) 介紹。</b></p>
 <div class="sim" data-sim="ch4-planes"></div>
-<h4 id="planes-1">1.1.1 兩個平面的差別</h4>
-<ul>
-<li><b>資料平面</b>：每台路由器各自做，硬體、奈秒等級</li>
-<li><b>控制平面</b>：決定整體路徑，軟體、毫秒等級</li>
-</ul>
-<div class="exam"><ul><li>forwarding 與 routing 的差別、各屬哪個平面。</li><li>per-router control 與 SDN 的差異。</li></ul></div>
+<div class="exam"><ul><li>Forwarding 與 Routing 的差別、各屬哪個平面 (Plane)。</li></ul></div>
 
 <h3 id="service">1.2 網路服務模型：Best Effort <span class="star">★</span><small>投影片 9–12</small></h3>
 <blockquote><b>Best effort：盡力送，但不保證送到、順序、時間、頻寬。</b></blockquote>
-<p>網路層「可以」提供的保證有：</p>
+<p>網路層「可以」提供的服務保證，例如：</p>
 <ul>
-<li>保證送達</li>
-<li>40 ms 內送達</li>
-<li>依序送達</li>
-<li>最低頻寬</li>
-<li>限制封包間距</li>
+<li>針對單一 datagram
+<ul>
+<li>保證送達 (guaranteed delivery)</li>
+<li>保證送達，且延遲 (delay) 小於 40 ms</li>
+</ul></li>
+<li>針對一個 datagram flow
+<ul>
+<li>依序送達 (in-order delivery)</li>
+<li>保證最低頻寬 (minimum bandwidth)</li>
+<li>限制封包間隔時間 (inter-packet spacing) 的變化</li>
+</ul></li>
 </ul>
 <p><b>Internet 一項都不保證</b>。</p>
 <div class="sim" data-sim="ch4-service"></div>
@@ -60,43 +55,43 @@ import Layout from '../../../notes/computer-network/layouts/Layout.astro';
 
 <h3 id="sum-overview">1.3 Summary</h3>
 <ul>
-<li><b>資料平面</b>：forwarding；<b>控制平面</b>：routing</li>
-<li>Internet 是 <b>best effort</b>，什麼都不保證</li>
+<li><b>資料平面 (Data Plane)</b>：Forwarding；<b>控制平面 (Control Plane)</b>：Routing（後面章節介紹）</li>
+<li>Internet 是 <b>best effort</b>，不提供任何服務保證</li>
 </ul>
 </section>
 
 <section class="topic" id="g-router">
-<h2>2. 路由器內部 <span class="star">★</span></h2>
+<h2>2. 路由器 (Router) 內部 <span class="star">★</span></h2>
 <p><b>要解決的核心問題</b></p>
 <ul>
-<li>路由器怎麼在極短時間內決定輸出埠、把封包搬過去？</li>
-<li>來不及送的封包要怎麼排、要丟誰？</li>
+<li>路由器怎麼在極短時間內決定輸出埠 (output port)、把封包轉送過去？</li>
+<li>來不及傳送的封包如何排程 (scheduling)、丟棄哪些？</li>
 </ul>
 
-<h3 id="router">2.1 路由器內部架構 <span class="star">★</span><small>投影片 14–16</small></h3>
-<blockquote><b>路由器的核心工作是：收進來、查表、搬過去、送出去。</b></blockquote>
+<h3 id="router">2.1 路由器內部架構 (Router Architecture) <span class="star">★</span><small>投影片 14–16</small></h3>
+<blockquote><b>路由器的核心工作是：接收封包、查表、轉送到輸出埠 (output port)、送出。</b></blockquote>
 <div class="sim" data-sim="ch4-router"></div>
 <p>轉送方式分兩種：</p>
 <ul>
 <li><b>destination-based</b>：只看目的 IP（傳統）</li>
-<li><b>generalized</b>：可看任意標頭欄位</li>
+<li><b>generalized</b>：可看任意標頭欄位 (header field)</li>
 </ul>
 <h4 id="router-1">2.1.1 四大元件</h4>
 <ul>
-<li><b>Input port</b>：收訊號、解鏈結層、查表</li>
-<li><b>Switching fabric</b>：把封包搬到輸出埠</li>
+<li><b>Input port</b>：接收 bit（實體層）、鏈結層處理、查表 (lookup)</li>
+<li><b>Switching fabric</b>：把封包轉送到輸出埠</li>
 <li><b>Output port</b>：排隊、送出</li>
 <li><b>Routing processor</b>：執行控制平面</li>
 </ul>
-<div class="exam"><ul><li>四大元件，以及輸入埠的三層功能。</li><li>資料平面是硬體 (ns)，控制平面是軟體 (ms)。</li></ul></div>
+<div class="exam"><ul><li>四大元件，以及輸入埠 (input port) 的三層功能。</li></ul></div>
 
 <h3 id="lpm">2.2 最長前綴匹配 Longest Prefix Match <span class="star">★</span><small>投影片 17–22</small></h3>
 <blockquote><b>多筆規則同時符合時，選前綴最長（最精確）的那一筆。</b></blockquote>
 <ul>
-<li>轉送表不會列出每個位址，而是列<b>位址範圍（前綴）</b></li>
-<li>範圍切得不整齊時（例如大區塊裡有一小段要走別的介面），會有多筆同時符合</li>
+<li>轉送表 (forwarding table) 不會列出每個位址 (address)，而是列<b>位址範圍（前綴 prefix）</b></li>
+<li>位址範圍無法整齊劃分時（例如大區塊裡有一小段要走別的介面），會有多筆同時符合</li>
 <li>規則：<b>取最長的相符前綴</b></li>
-<li>硬體常用 <b>TCAM</b>（內容定址記憶體）
+<li>硬體常用 <b>TCAM</b>（三態內容定址記憶體，Ternary Content Addressable Memory）
 <ul>
 <li>一個時脈週期查完，與表的大小無關</li>
 <li>Cisco Catalyst 約 100 萬筆</li>
@@ -104,40 +99,40 @@ import Layout from '../../../notes/computer-network/layouts/Layout.astro';
 </ul>
 <div class="sim" data-sim="ch4-lpm"></div>
 <details><summary>自我檢測：…00011000 10101010 走哪個介面？</summary>同時符合 24-bit 的 00011000（介面 1）與 21-bit 的 00011***（介面 2）→ 取長的 → 介面 1。</details>
-<div class="exam"><ul><li>給轉送表與位址，判斷輸出介面（一定要會算）。</li></ul></div>
+<div class="exam"><ul><li>給轉送表與位址，判斷輸出介面 (interface)（一定要會算）。</li></ul></div>
 
 <h3 id="fabric">2.3 交換結構 Switching Fabric <span class="star">★</span><small>投影片 23–28</small></h3>
-<blockquote><b>Switching fabric 就是路由器內部「搬封包」的通道。</b></blockquote>
+<blockquote><b>Switching fabric 就是路由器內部把封包從輸入埠送到輸出埠的通道。</b></blockquote>
 <ul>
 <li><b>Switching rate</b>：封包由輸入搬到輸出的速率</li>
-<li>N 個輸入埠、線速 R 時，理想值是 <b>NR</b></li>
+<li>N 個輸入埠、線速 (line rate) R 時，理想值是 <b>NR</b></li>
 </ul>
 <div class="sim" data-sim="ch4-fabric"></div>
 <h4 id="fabric-1">2.3.1 三種方式與缺點</h4>
-<div class="scroll"><table><tr><th>方式</th><th>做法</th><th>缺點</th></tr><tr><td>Memory</td><td>經 CPU / 記憶體複製</td><td>受記憶體頻寬限制</td></tr><tr><td>Bus</td><td>共用匯流排</td><td>一次只能傳一個</td></tr><tr><td>Crossbar / 互連網路</td><td>多條路徑</td><td>較複雜，同一輸出仍要排隊</td></tr></table></div>
+<div class="scroll"><table><tr><th>方式</th><th>做法</th><th>缺點</th></tr><tr><td>Memory</td><td>經 CPU / 記憶體複製</td><td>受記憶體頻寬 (memory bandwidth) 限制</td></tr><tr><td>Bus</td><td>共用匯流排 (shared bus)</td><td>一次只能傳一個</td></tr><tr><td>Interconnection network（如 Crossbar）</td><td>多條路徑</td><td>較複雜，同一輸出仍要排隊</td></tr></table></div>
 <div class="exam"><ul><li>三種交換方式與各自瓶頸：記憶體頻寬（過匯流排 2 次）、匯流排競爭、crossbar 可平行傳送。</li></ul></div>
 
-<h3 id="hol">2.4 輸入埠佇列與 HOL Blocking <span class="star">★</span><small>投影片 29</small></h3>
-<blockquote><b>HOL blocking：排第一的封包被卡住，後面能走的也走不了。</b></blockquote>
-<p>交換結構比所有輸入埠加起來慢時，輸入埠就會排隊。</p>
+<h3 id="hol">2.4 輸入埠佇列 (Input Queuing) 與 HOL Blocking <span class="star">★</span><small>投影片 29</small></h3>
+<blockquote><b>HOL (Head-of-the-Line) blocking：佇列最前面的封包被擋住，後面原本可傳送的封包也無法前進。</b></blockquote>
+<p>交換結構 (switching fabric) 比所有輸入埠加起來慢時，輸入埠就會排隊。</p>
 <div class="sim" data-sim="ch4-hol"></div>
 <div class="exam"><ul><li>解釋 HOL blocking：佇首封包擋住後面本來可以走的封包。</li></ul></div>
 
-<h3 id="buffer">2.5 輸出埠佇列與緩衝區管理 <span class="star">★</span><small>投影片 30–33（投影片 30 標示「really important」）</small></h3>
-<blockquote><b>緩衝區的核心取捨：太小會掉包，太大會增加延遲。</b></blockquote>
+<h3 id="buffer">2.5 輸出埠佇列 (Output Queuing) 與緩衝區管理 (Buffer Management) <span class="star">★</span><small>投影片 30–33（投影片 30 標示「really important」）</small></h3>
+<blockquote><b>緩衝區 (buffer) 的核心取捨：太小會掉包 (packet loss)，太大會增加延遲 (delay)。</b></blockquote>
 <ul>
-<li>封包從交換結構進來的速度比輸出鏈路送得快 → 需要緩衝 → 產生延遲</li>
+<li>封包從交換結構進來的速度比輸出鏈路 (output link) 送得快 → 需要緩衝 → 產生延遲</li>
 <li>緩衝滿了 → 掉包</li>
 <li>要決定兩件事
 <ul>
-<li><b>丟誰</b>（drop policy：tail drop、priority）</li>
-<li><b>先送誰</b>（scheduling）</li>
+<li><b>丟棄哪個封包</b>（drop policy：tail drop、priority）</li>
+<li><b>傳送順序</b>（scheduling）</li>
 </ul></li>
 <li>另外還有 <b>marking</b>（ECN、RED）：用標記通知壅塞</li>
 </ul>
 <div class="sim" data-sim="ch4-outq"></div>
 <h4 id="buffer-1">2.5.1 緩衝區要多大？</h4>
-<ul><li>RFC 3439 經驗法則：B = RTT × C。例：RTT 250 ms、C = 10 Gbps → <b>2.5 Gbit</b>。</li><li>有 N 條流時建議：B = RTT × C / √N。</li><li>太大也不好：延遲變長，即時應用與 TCP 反應變差（尤其家用路由器）。</li></ul>
+<ul><li>RFC 3439 經驗法則：B = RTT × C。例：RTT 250 ms、C = 10 Gbps → <b>2.5 Gbit</b>。</li><li>有 N 條流時建議：B = RTT × C / √N。</li><li>緩衝太大也不好（尤其家用路由器）：RTT 變長，即時應用表現變差、TCP 反應遲緩。</li></ul>
 <h4 id="buffer-2">2.5.2 Drop policy 的差別</h4>
 <ul>
 <li><b>Tail drop</b>：丟掉新到的封包</li>
@@ -145,15 +140,15 @@ import Layout from '../../../notes/computer-network/layouts/Layout.astro';
 </ul>
 <div class="exam"><ul><li>兩條緩衝區大小公式的計算。</li><li>掉包與排隊延遲發生在哪裡、為什麼。</li></ul></div>
 
-<h3 id="sched">2.6 封包排程 <span class="star">★</span><small>投影片 34–39</small></h3>
-<blockquote><b>排程就是決定下一個送誰。</b></blockquote>
+<h3 id="sched">2.6 封包排程 (Packet Scheduling) <span class="star">★</span><small>投影片 34–39</small></h3>
+<blockquote><b>排程 (Scheduling) 就是決定下一個傳送的封包。</b></blockquote>
 <h4 id="sched-1">2.6.1 排程策略</h4>
 <div class="sim" data-sim="ch4-sched"></div>
 <h4 id="sched-2">2.6.2 網路中立性 Network Neutrality</h4>
 <ul>
-<li>ISP 該如何分配資源的問題（排程與緩衝管理就是手段）</li>
+<li>ISP 該如何分享、分配網路資源的問題（排程與緩衝管理是實現的機制）</li>
 <li>同時涉及言論自由、創新競爭與法律</li>
-<li>2015 年美國 FCC 三條規則：<b>不封鎖、不限速、不得付費優先</b></li>
+<li>2015 年美國 FCC 三條規則：<b>不封鎖 (no blocking)、不限速 (no throttling)、不得付費優先 (no paid prioritization)</b></li>
 </ul>
 <h4 id="sched-3">2.6.3 四種排程的差別與缺點</h4>
 <div class="scroll"><table><tr><th>排程</th><th>做法</th><th>缺點</th></tr><tr><td>FCFS</td><td>先到先送</td><td>無法照顧急件</td></tr><tr><td>Priority</td><td>高優先先送</td><td>低優先可能餓死</td></tr><tr><td>Round Robin</td><td>各類輪流</td><td>無法給不同比例</td></tr><tr><td>WFQ</td><td>依權重分配</td><td>較複雜</td></tr></table></div>
@@ -162,8 +157,8 @@ import Layout from '../../../notes/computer-network/layouts/Layout.astro';
 <h3 id="sum-router">2.7 Summary</h3>
 <ul>
 <li><b>查表</b>：Longest Prefix Match</li>
-<li><b>搬移</b>：記憶體、匯流排、crossbar</li>
-<li><b>佇列</b>：輸入埠 HOL blocking、輸出埠緩衝</li>
+<li><b>交換 (Switching)</b>：記憶體 (memory)、匯流排 (bus)、crossbar</li>
+<li><b>佇列 (Queue)</b>：輸入埠 HOL blocking、輸出埠緩衝 (buffering)</li>
 <li><b>排程</b>：FCFS、Priority、RR、WFQ</li>
 </ul>
 </section>
@@ -172,31 +167,37 @@ import Layout from '../../../notes/computer-network/layouts/Layout.astro';
 <h2>3. IP：Internet Protocol <span class="star">★</span></h2>
 <p><b>要解決的核心問題</b></p>
 <ul>
-<li>每台裝置怎麼編號？</li>
-<li>位址怎麼分配、怎麼讓轉送表不要爆炸？</li>
+<li>每台裝置怎麼編號 (addressing)？</li>
+<li>位址怎麼分配、怎麼減少轉送表的項目？</li>
 <li>IPv4 位址不夠用怎麼辦？</li>
 </ul>
 
 <h3 id="header">3.1 IPv4 Datagram 格式 <span class="star">★</span><small>投影片 41–42</small></h3>
-<blockquote><b>IP 標頭記錄了轉送一個封包需要的所有資訊。</b></blockquote>
+<blockquote><b>IP 標頭 (header) 記錄了轉送一個封包需要的所有資訊。</b></blockquote>
 <p>網路層包含：</p>
 <ul>
-<li>路由協定（產生轉送表）</li>
+<li>路由協定 (routing protocol，例如 OSPF、BGP)：產生轉送表</li>
 <li><b>IP 協定</b>（封包格式、定址、處理慣例）</li>
-<li><b>ICMP</b>（錯誤回報）</li>
+<li><b>ICMP</b>（錯誤回報 error reporting、路由器訊號 signaling）</li>
 </ul>
 <div class="sim" data-sim="ch4-header"></div>
+<h4 id="header-1">3.1.1 TTL 如何防止死循環</h4>
+<ul>
+<li><b>TTL (Time To Live)</b>：封包還能經過幾台路由器</li>
+<li>每台路由器轉送前把 TTL 減 1，減到 0 就丟棄</li>
+</ul>
+<div class="sim" data-sim="ch4-ttl"></div>
 <div class="exam"><ul><li>TTL、上層協定、checksum、位址欄位的用途。</li><li>IP 標頭 20 bytes；TCP+IP 開銷 40 bytes。</li></ul></div>
 
-<h3 id="subnet">3.2 IP 定址、子網路、CIDR <span class="star">★</span><small>投影片 43–49</small></h3>
-<blockquote><b>IP 位址是網路層用來識別「介面」的 32-bit 編號。</b></blockquote>
+<h3 id="subnet">3.2 IP 定址 (Addressing)、子網路 (Subnet)、CIDR <span class="star">★</span><small>投影片 43–49</small></h3>
+<blockquote><b>IP 位址是網路層用來識別「介面 (interface)」的 32-bit 編號。</b></blockquote>
 <h4 id="subnet-1">3.2.1 IP 位址與子網路</h4>
 <ul>
 <li>IPv4 位址 32 bits，寫成<b>點分十進位</b>（223.1.1.1 = 11011111 00000001 00000001 00000001）</li>
 <li>位址分成兩部分
 <ul>
-<li><b>子網路部分</b>（高位）</li>
-<li><b>主機部分</b>（低位）</li>
+<li><b>子網路部分 (subnet part)</b>（高位）</li>
+<li><b>主機部分 (host part)</b>（低位）</li>
 </ul></li>
 </ul>
 <div class="sim" data-sim="ch4-subnet"></div>
@@ -205,7 +206,7 @@ import Layout from '../../../notes/computer-network/layouts/Layout.astro';
 <li>3 個主機網段 + 3 條路由器間鏈路（223.1.7/24、223.1.8/24、223.1.9/24）</li>
 </ul>
 <h4 id="subnet-2">3.2.2 CIDR（讀作 cider）：a.b.c.d/x</h4>
-<p>子網路部分長度可以任意，x 是它的位元數。拖拉看看：</p>
+<p>CIDR (Classless InterDomain Routing) 的子網路部分長度可以任意，x 是它的位元數。拖動滑桿觀察網路位址與範圍：</p>
 <div class="sim" data-sim="ch4-cidr"></div>
 <h4 id="subnet-3">3.2.3 子網路是什麼？</h4>
 <ul>
@@ -216,10 +217,10 @@ import Layout from '../../../notes/computer-network/layouts/Layout.astro';
 <div class="exam"><ul><li>數子網路個數（路由器之間的鏈路也算一個）。</li><li>/x 的位址範圍、遮罩、位址數量。</li></ul></div>
 
 <h3 id="dhcp">3.3 DHCP：主機如何拿到 IP <span class="star">★</span><small>投影片 50–56</small></h3>
-<blockquote><b>DHCP 的核心就是自動發給主機一個 IP 位址。</b></blockquote>
+<blockquote><b>DHCP (Dynamic Host Configuration Protocol)：主機加入網路時，向伺服器動態取得 IP 位址。</b></blockquote>
 <p>主機取得位址的方式：</p>
 <ul>
-<li>管理員寫死在設定檔</li>
+<li>系統管理員固定寫在設定檔 (hard-coded)</li>
 <li>用 <b>DHCP</b> 動態取得
 <ul>
 <li>可續租、可重複利用</li>
@@ -230,29 +231,29 @@ import Layout from '../../../notes/computer-network/layouts/Layout.astro';
 <div class="sim" data-sim="ch4-dhcp"></div>
 <div class="exam"><ul><li>Discover → Offer → Request → ACK 的順序與廣播位址。</li><li>除了 IP 還會給：第一跳路由器、DNS 伺服器、網路遮罩。</li></ul></div>
 
-<h3 id="aggregate">3.4 階層式定址與路由聚合 <span class="star">★</span><small>投影片 57–61</small></h3>
+<h3 id="aggregate">3.4 階層式定址 (Hierarchical Addressing) 與路由聚合 (Route Aggregation) <span class="star">★</span><small>投影片 57–61</small></h3>
 <blockquote><b>路由聚合：用一筆較短的前綴，代表一整群位址。</b></blockquote>
 <ul>
 <li><b>網路</b>如何拿到子網路位址？向 ISP 分一塊</li>
 <li>例：ISP 有 200.23.16.0/20，切成 8 個 /23 給 8 個組織</li>
 <li>ISP 的區塊則向 <b>ICANN</b>（經 5 個區域註冊機構 RR）申請</li>
-<li>IPv4 最後一批區塊已於 2011 年發完
-<ul>
-<li>靠 NAT 緩解</li>
-<li>靠 IPv6（128 bits）解決</li>
-</ul></li>
+<li>ICANN 已於 2011 年把最後一批 IPv4 區塊分配給區域註冊機構（位址不足的因應見 3.5 NAT、3.6 IPv6）</li>
 </ul>
 <div class="sim" data-sim="ch4-aggregate"></div>
-<div class="exam"><ul><li>把一個區塊平均切成多個子網路。</li><li>為什麼更特定的路由會勝出（LPM）。</li></ul></div>
+<div class="exam"><ul><li>把一個區塊平均切成多個子網路。</li><li>為什麼會選更特定 (more specific) 的路由（LPM）。</li></ul></div>
 
 <h3 id="nat">3.5 NAT 網路位址轉換 <span class="star">★</span><small>投影片 63–67</small></h3>
 <blockquote><b>NAT 的核心就是把「私有 IP + port」轉換成「對外 IP + port」。</b></blockquote>
-<p>區域網路內用<b>私有位址</b>（10/8、172.16/12、192.168/16），對外共用<b>一個</b> IPv4 位址，靠 port 號區分。</p>
+<p><b>要解決的問題：IPv4 位址不夠用</b></p>
+<ul>
+<li>IPv4 位址只有 32 bits（約 43 億個），已經不夠每台裝置各分一個</li>
+<li>NAT 讓整個區域網路共用<b>一個</b>對外 IPv4 位址，藉此節省位址</li>
+</ul>
+<p>區域網路內用<b>私有位址</b>（10/8、172.16/12、192.168/16），對外靠 port 號區分。</p>
 <div class="sim" data-sim="ch4-nat"></div>
 <ul>
 <li>優點
 <ul>
-<li>只需 1 個 IP</li>
 <li>內部改位址不用通知外界</li>
 <li>換 ISP 時內部不用改</li>
 <li>外界無法直接定址內部裝置（安全）</li>
@@ -260,9 +261,9 @@ import Layout from '../../../notes/computer-network/layouts/Layout.astro';
 <li>爭議（但家用與 4G/5G 已大量使用）
 <ul>
 <li>路由器不該處理到第 4 層</li>
-<li>違反端對端原則</li>
+<li>違反端對端原則（網路層設備改寫 port 號）</li>
 <li>位址不足應靠 IPv6 解決</li>
-<li>有 NAT traversal 問題</li>
+<li>NAT traversal 問題：外部 client 如何連到 NAT 後面的 server</li>
 </ul></li>
 </ul>
 <div class="exam"><ul><li>填 NAT 轉換表，寫出每一段的來源/目的 IP:port。</li></ul></div>
@@ -276,11 +277,12 @@ import Layout from '../../../notes/computer-network/layouts/Layout.astro';
 <li><b>40 bytes 固定長度標頭</b>加快轉送</li>
 <li>支援以 flow 區分服務</li>
 </ul></li>
-<li>欄位：版本、priority、flow label、payload length、next header、hop limit、128-bit 來源與目的位址</li>
 </ul>
+<p><b>IPv6 datagram 的欄位</b>（固定 40 bytes 標頭）：</p>
+<div class="sim" data-sim="ch4-header6"></div>
 <div class="scroll"><table><tr><th>IPv6 拿掉了</th><th>原因 / 替代</th></tr><tr><td>checksum</td><td>加快路由器處理</td></tr><tr><td>分段與重組</td><td>路由器不做</td></tr><tr><td>options</td><td>改放在 next header 指向的上層標頭</td></tr></table></div>
 <ul>
-<li>過渡期沒有「全部同時升級日」</li>
+<li>所有路由器無法同時升級（沒有 flag day）</li>
 <li>IPv4 與 IPv6 路由器混用 → <b>tunneling</b></li>
 </ul>
 <div class="sim" data-sim="ch4-tunnel"></div>
@@ -290,7 +292,7 @@ import Layout from '../../../notes/computer-network/layouts/Layout.astro';
 <li>把整個 IPv6 datagram 當成 payload，裝進 IPv4 datagram</li>
 <li>讓它能穿過只懂 IPv4 的路由器</li>
 </ul>
-<div class="exam"><ul><li>IPv4 與 IPv6 標頭的差異。</li><li>隧道中內層與外層的來源/目的位址。</li></ul></div>
+<div class="exam"><ul><li>IPv4 與 IPv6 標頭的差異。</li><li>隧道 (tunnel) 中內層與外層的來源/目的位址。</li></ul></div>
 
 <h3 id="sum-ip">3.7 Summary</h3>
 <ul>
@@ -306,11 +308,12 @@ import Layout from '../../../notes/computer-network/layouts/Layout.astro';
 <p><b>要解決的核心問題</b></p>
 <ul>
 <li>除了看目的 IP，路由器還能做什麼？</li>
+<li>Middlebox 對 Internet 架構有什麼影響？</li>
 </ul>
 
 <h3 id="openflow">4.1 泛化轉送與 OpenFlow (match + action) <span class="star">★</span><small>投影片 77–86</small></h3>
 <blockquote><b>泛化轉送的核心：比對任意標頭欄位，再決定動作。</b></blockquote>
-<p>流量表每一筆包含：</p>
+<p>流量表 (flow table) 每一筆包含：</p>
 <ul>
 <li><b>match</b>：鏈結/網路/傳輸層欄位，可用 * 萬用字元</li>
 <li><b>action</b>：轉送、丟棄、修改欄位、送控制器</li>
@@ -318,30 +321,31 @@ import Layout from '../../../notes/computer-network/layouts/Layout.astro';
 <li><b>counters</b>：封包數/位元組數</li>
 </ul>
 <div class="sim" data-sim="ch4-openflow"></div>
-<div class="scroll"><table><tr><th>裝置</th><th>match</th><th>action</th></tr><tr><td>路由器</td><td>最長目的 IP 前綴</td><td>從某條鏈路送出</td></tr><tr><td>交換器</td><td>目的 MAC 位址</td><td>轉送或 flood</td></tr><tr><td>防火牆</td><td>IP 位址與 TCP/UDP port</td><td>允許或拒絕</td></tr><tr><td>NAT</td><td>IP 位址與 port</td><td>改寫位址與 port</td></tr></table></div>
+<div class="scroll"><table><tr><th>裝置</th><th>match</th><th>action</th></tr><tr><td>路由器 (router)</td><td>最長目的 IP 前綴</td><td>從某條鏈路送出</td></tr><tr><td>交換器 (switch)</td><td>目的 MAC 位址</td><td>轉送或 flood</td></tr><tr><td>防火牆 (firewall)</td><td>IP 位址與 TCP/UDP port</td><td>允許或拒絕</td></tr><tr><td>NAT</td><td>IP 位址與 port</td><td>改寫位址與 port</td></tr></table></div>
 <h4 id="openflow-1">4.1.1 傳統轉送與泛化轉送的差別</h4>
 <ul>
 <li><b>傳統</b>：只看目的 IP，只能轉送</li>
-<li><b>泛化</b>：看多層欄位，可轉送、丟棄、改寫</li>
+<li><b>泛化</b>：看多層欄位，可轉送、丟棄、改寫，或送給控制器 (controller)</li>
 </ul>
 <div class="exam"><ul><li>依需求寫出 flow table（例：擋 TCP port 22、擋某台主機）。</li><li>用 match+action 描述四種裝置。</li></ul></div>
 
-<h3 id="middlebox">4.2 Middleboxes、IP 沙漏與端對端原則<small>投影片 88–95</small></h3>
+<h3 id="middlebox">4.2 Middleboxes、IP 沙漏與端對端原則 (End-to-End Principle)<small>投影片 88–95</small></h3>
 <blockquote><b>Middlebox 是在路徑中間做「轉送以外」工作的設備。</b></blockquote>
 <ul>
 <li><b>Middlebox</b> (RFC 3234)：資料路徑上做「一般 IP 路由器以外功能」的中間設備</li>
-<li>例如 NAT、防火牆、IDS、負載平衡器、快取</li>
+<li>例如 NAT、防火牆、IDS (入侵偵測系統)、負載平衡器 (load balancer)、快取 (cache)</li>
 <li>趨勢：封閉專屬硬體 → 白牌硬體 + 開放 API、SDN、<b>NFV</b>（網路功能虛擬化）</li>
 </ul>
 <ul>
-<li><b>IP 沙漏</b>：上下各層協定很多，中間只有 IP（thin waist）</li>
-<li>middlebox 讓細腰長出「贅肉」</li>
-<li><b>網際網路三大信念</b>
+<li><b>IP 沙漏</b>：上下各層協定很多，網路層只有 IP（thin waist），每台連網裝置都必須實作</li>
+<li>middlebox 在細腰上增加額外功能，使它不再單純</li>
+<li><b>網際網路三大信念</b> (RFC 1958)
 <ul>
-<li>簡單的連通性</li>
+<li>簡單的連通性 (simple connectivity)</li>
 <li>IP 細腰</li>
-<li>智慧與複雜度放在網路邊緣</li>
+<li>智慧與複雜度放在網路邊緣 (network edge)</li>
 </ul></li>
+<li><b>端對端原則 (End-to-End argument)</b>：可靠傳輸、壅塞控制等功能可做在網路內部或網路邊緣，Internet 的信念是把智慧放在邊緣</li>
 </ul>
 <div class="sim" data-sim="ch4-e2e"></div>
 <div class="exam"><ul><li>端對端原則與 thin waist 的意義。</li></ul></div>
