@@ -5,6 +5,7 @@ import Navigation from "../components/system/Navigation.vue";
 import AuroraBackground from "../components/inspira/AuroraBackground.vue";
 import { ClientRouter } from "astro:transitions";
 import Seo from "../components/system/Seo.astro";
+import SiteTheme from "../components/system/SiteTheme.astro";
 import { ui, defaultLang } from "../i18n/porfolio";
 
 const currentLang = Astro.currentLocale || defaultLang;
@@ -17,8 +18,7 @@ const t = ui[currentLang as keyof typeof ui] || ui[defaultLang];
     <meta name="viewport" content="width=device-width" />
     <ClientRouter />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <link rel="icon" type="image/png" href="/icon.png" />
-    <link rel="apple-touch-icon" href="/icon.png" />
+    <SiteTheme />
     <meta name="generator" content={Astro.generator} />
     <Seo title={currentLang === "zh-tw" ? "陳宥端 Rduan｜軟體開發作品集" : "Rduan (陳宥端) | Software Developer Portfolio"} />
     <script
@@ -39,18 +39,6 @@ const t = ui[currentLang as keyof typeof ui] || ui[defaultLang];
         sameAs: ["https://github.com/Rduanchen", "https://www.instagram.com/youduan4045/"],
       })}
     />
-    <script is:inline>
-      (function () {
-        const apply = () => {
-          const stored = localStorage.getItem("theme");
-          const system = window.matchMedia("(prefers-color-scheme: dark)").matches;
-          document.documentElement.classList.toggle("dark", stored === "dark" || (stored !== "light" && system));
-        };
-        apply();
-        // View transitions replace the <html> attributes, so re-apply after each swap.
-        document.addEventListener("astro:after-swap", apply);
-      })();
-    </script>
   </head>
   <body>
     <Navigation client:load currentLang={currentLang} />

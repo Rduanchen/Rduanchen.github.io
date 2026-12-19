@@ -5,6 +5,7 @@ import AuroraBackground from "../components/inspira/AuroraBackground.vue";
 import Navigation from "../components/system/Navigation.vue";
 import { ClientRouter } from "astro:transitions";
 import Seo from "../components/system/Seo.astro";
+import SiteTheme from "../components/system/SiteTheme.astro";
 import { defaultLang } from "../i18n/porfolio";
 
 interface Props {
@@ -23,22 +24,9 @@ const currentLang = Astro.currentLocale || defaultLang;
     <meta name="viewport" content="width=device-width" />
     <ClientRouter />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <link rel="icon" type="image/png" href="/icon.png" />
-    <link rel="apple-touch-icon" href="/icon.png" />
+    <SiteTheme />
     <meta name="generator" content={Astro.generator} />
     <Seo title={title} description={description} canonical={canonical} />
-    <script is:inline>
-      (function () {
-        const apply = () => {
-          const stored = localStorage.getItem("theme");
-          const system = window.matchMedia("(prefers-color-scheme: dark)").matches;
-          document.documentElement.classList.toggle("dark", stored === "dark" || (stored !== "light" && system));
-        };
-        apply();
-        // View transitions replace the <html> attributes, so re-apply after each swap.
-        document.addEventListener("astro:after-swap", apply);
-      })();
-    </script>
   </head>
   <body>
     <Navigation client:load currentLang={currentLang} />

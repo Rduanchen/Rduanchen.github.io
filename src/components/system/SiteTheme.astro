@@ -1,0 +1,31 @@
+<link rel="icon" type="image/png" href="/logo-light.png" data-site-icon />
+<link rel="apple-touch-icon" href="/logo-light.png" />
+
+<script is:inline>
+  (() => {
+    const root = document.documentElement;
+
+    function syncIcon() {
+      const icon = document.querySelector("[data-site-icon]");
+      const href = root.classList.contains("dark") ? "/logo-dark.png" : "/logo-light.png";
+
+      if (icon && icon.getAttribute("href") !== href) {
+        icon.setAttribute("href", href);
+      }
+    }
+
+    function applyTheme() {
+      const stored = localStorage.getItem("theme");
+      const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      root.classList.toggle("dark", stored === "dark" || (stored !== "light" && systemDark));
+      syncIcon();
+    }
+
+    applyTheme();
+    new MutationObserver(syncIcon).observe(root, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+    document.addEventListener("astro:after-swap", applyTheme);
+  })();
+</script>
