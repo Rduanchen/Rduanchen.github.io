@@ -19,14 +19,31 @@ import Layout from '../../../notes/data-structure/layouts/Layout.astro';
 
 <h3 id="repr">1.2 樹的表示法<small>Set 5</small></h3>
 <blockquote>表示法要解決的是：每個節點的孩子數不固定。</blockquote>
-<div class="sim" data-sim="ch5-repr"></div>
-<div class="exam"><ul><li>固定 k 欄位很浪費；left child–right sibling 只要兩個指標。</li></ul></div>
+<div class="scroll"><table><tr><th>表示法</th><th>每個節點存什麼</th><th>特點</th></tr><tr><td>Lists Representation</td><td>Data、Child 1 … Child k（固定大小）</td><td>非常浪費空間</td></tr><tr><td>Left Child-Right Sibling</td><td>data、left child、right sibling</td><td>固定兩個指標</td></tr><tr><td>Linked Structure</td><td>element、parent、children 序列</td><td>可往上找父節點</td></tr></table></div>
+
+<h4 id="repr-1">1.2.1 Lists Representation</h4>
+<ul><li>括號寫法：<code>(B(A, D(C, E), F))</code>，節點後面的括號列出它的子樹</li><li>可以用固定大小的節點表示：degree k 的樹，每個節點留 k 個 child 欄位</li></ul>
+<div class="sim" data-sim="ch5-rep-list"></div>
+
+<h4 id="repr-2">1.2.2 Left Child-Right Sibling Representation</h4>
+<div class="sim" data-sim="ch5-rep-lcrs"></div>
+
+<h4 id="repr-3">1.2.3 Linked Structure for General Trees</h4>
+<div class="sim" data-sim="ch5-rep-linked"></div>
+<div class="exam"><ul><li>固定 k 欄位很浪費；Left Child-Right Sibling 只要兩個指標。</li><li>（自行推導）n 個節點共 nk 個 child 欄位，只用到 n−1 個；上例 n = 6、k = 3：18 格只用 5 格。</li></ul></div>
 
 <h3 id="depth">1.3 深度與高度<small>Set 5</small></h3>
-<blockquote><b>depth</b> 從節點往上量到根，<b>height</b> 從節點往下量到最深的葉。</blockquote>
-<ul><li><b>depth(v)</b>：v 的祖先數（不含自己），根為 0</li><li><b>height(v)</b>：葉節點為 0，否則是 1 + 孩子高度的最大值</li><li>樹高 = 根的高度 = 葉節點的最大深度</li></ul>
+<blockquote><b>深度 (depth)</b> 是節點到 <b>root</b> 的距離；<b>高度 (height)</b> 是節點到其<b>最遠 leaf</b> 的距離。距離以 edge 數計算。</blockquote>
+
+<h4 id="depth-1">1.3.1 深度 (Depth)</h4>
+<ul><li><b>depth(v)</b> = v 到 root 的距離（也等於 v 的祖先數，不含自己）</li><li>root 的 depth = 0，其他節點 = 1 + 父節點的 depth</li></ul>
 <div class="sim" data-sim="ch5-depth"></div>
-<div class="exam"><ul><li>depth：O(d_v)，最壞 O(n)。</li><li>height1：最壞 O(n²)；height2：O(n)。</li></ul></div>
+<div class="exam"><ul><li>depth：O(d_v)，最壞 O(n)。</li></ul></div>
+
+<h4 id="depth-2">1.3.2 高度 (Height)</h4>
+<ul><li><b>height(v)</b> = v 到其最遠 leaf 的距離</li><li>leaf 的 height = 0，其他節點 = 1 + 孩子 height 的最大值</li><li>樹高 = root 的 height = 所有 leaf 的最大 depth</li></ul>
+<div class="sim" data-sim="ch5-height"></div>
+<div class="exam"><ul><li>height1：最壞 O(n²)；height2：O(n)。</li></ul></div>
 
 <h3 id="general">1.4 Preorder 與 Postorder<small>Set 5</small></h3>
 <blockquote><b>走訪</b>是依固定順序拜訪每個節點一次。</blockquote>
@@ -54,6 +71,9 @@ import Layout from '../../../notes/data-structure/layouts/Layout.astro';
 <h3 id="arrayrep">2.2 鏈結與陣列表示法<small>Set 5</small></h3>
 <blockquote>可以用指標把節點串起來，也可以用 level numbering 當陣列索引。</blockquote>
 <div class="scroll"><table><tr><th>表示法</th><th>存什麼</th><th>缺點</th></tr><tr><td>鏈結結構</td><td>element、parent、left、right</td><td>指標佔額外空間</td></tr><tr><td>陣列結構</td><td>依編號放進陣列</td><td>樹不完整時浪費很多格子</td></tr></table></div>
+<h4 id="arrayrep-1">2.2.1 Linked Structure for Binary Trees</h4>
+<div class="sim" data-sim="ch5-rep-binary"></div>
+<h4 id="arrayrep-2">2.2.2 Array-based Structure</h4>
 <div class="sim" data-sim="ch5-array"></div>
 <div class="exam"><ul><li>root = 1；左 = 2p；右 = 2p+1；父 = ⌊p/2⌋。</li></ul></div>
 

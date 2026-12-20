@@ -58,133 +58,216 @@ const terms = {
       ['類型', !p ? 'root（根）' : n.kids.length ? 'internal（內部節點）' : 'external / leaf（葉節點）'],
       ['父節點', p ? p.t : '無'], ['子節點', names(n.kids)], ['兄弟 siblings', names(p ? p.kids.filter((k) => k !== n) : [])],
       ['祖先（含自己）', names(anc)], ['後代（含自己）', names(subtree(n))],
-      ['分支度 degree（子樹數）', n.kids.length], ['深度 depth（離根幾條邊）', depthOf(f, n)], ['高度 height（到最深葉子幾條邊）', heightOf(n)],
+      ['分支度 degree（子樹數）', n.kids.length], ['深度 depth（到 root 的距離）', depthOf(f, n)], ['高度 height（到最遠 leaf 的距離）', heightOf(n)],
     ];
     const tip = { info: `黃 = 選取、紫 = 父、綠 = 子、藍 = 兄弟。整棵樹的 degree = 3（A 最多）、高度 = ${heightOf(demoTree())}。`, anc: '講義定義：節點<b>自己也算自己的祖先</b>。紫色路徑就是一條從根到它的 path。', desc: '節點 v 加上它所有後代 = 以 v 為根的<b>子樹 subtree</b>。' }[v.m];
     rec(tip, { tables: [{ title: `節點 ${n.t}`, rows }] });
   },
 };
 
-/* ── 樹的表示法 ── */
-const repr = {
-  options: [{ key: 'm', label: '表示法', choices: [['logic', '邏輯樹'], ['k', '固定 k 個子欄位'], ['lcrs', '左子右兄弟'], ['seq', 'parent + children 序列']] }],
-  size: [760, 340],
-  noReset: true,
-  intro: (v) => ({
-    logic: '同一棵樹，切換上面的表示法看節點實際存了哪些指標。',
-    k: '每個節點固定 <b>k = 3</b>（樹的 degree）個子欄位。10 個節點共 30 個欄位，只用到 9 個，<b>21 個是 null</b> → 很浪費。',
-    lcrs: '每個節點只要<b>兩個</b>指標：<span style="color:var(--green)">左邊第一個孩子</span>（往下）和<span style="color:var(--purple)">下一個兄弟</span>（往右）。任何 degree 的樹都能用固定大小的節點表示，形狀變成一棵二元樹。',
-    seq: '每個節點存元素、<span style="color:var(--purple)">父節點參考</span>，以及一個<b>子節點序列</b>（長度可變）。往上、往下都走得到。',
-  })[v.m],
-  init: () => ({}),
-  view(s, v) {
-    const root = demoTree(), f = flat(root), items = [];
-    if (v.m === 'lcrs') {
-      const conv = (n, sibs) => ({ id: n.id, t: n.t, left: n.kids[0] ? conv(n.kids[0], n.kids.slice(1)) : null, right: sibs[0] ? conv(sibs[0], sibs.slice(1)) : null });
-      const pos = {};
-      /* 兄弟排在同一列 */
-      let col = 0;
-      const place = (n, depth) => {
-        const x0 = col;
-        pos[n.id] = [70 + x0 * 100, 40 + depth * 84];
-        n.kids.forEach((k, i) => { if (i) col++; place(k, depth + 1); });
-      };
-      place(root, 0);
-      f.list.forEach((n) => {
-        items.push(circle(n.id, ...pos[n.id], n.t, { r: 19 }));
-        const p = f.parent[n.id];
-        if (!p) return;
-        const i = p.kids.indexOf(n);
-        items.push(i === 0 ? edge('e' + n.id, p.id, n.id, { arrow: true, c: 'ok' }) : edge('e' + n.id, p.kids[i - 1].id, n.id, { arrow: true, c: 'pur' }));
-      });
-      return items;
-    }
-    const pos = layoutTree(root, { width: 760, top: 34, gapY: 84 });
-    for (const [id, p] of pos) {
-      const n = p.node;
-      if (v.m === 'k') {
-        items.push(box(id, p.x, p.y, n.t, { w: 66, h: 24, rx: 2 }));
-        for (let i = 0; i < 3; i++) items.push(box(id + 's' + i, p.x - 22 + i * 22, p.y + 24, n.kids[i] ? '•' : '∅', { w: 22, h: 22, rx: 1, c: n.kids[i] ? 'ok' : 'bad' }));
-        n.kids.forEach((k, i) => items.push(edge('e' + k.id, id + 's' + i, k.id, { arrow: true })));
-      } else {
-        items.push(circle(id, p.x, p.y, n.t, { r: 19 }));
-        n.kids.forEach((k) => items.push(edge('e' + k.id, id, k.id, { arrow: true, c: v.m === 'seq' ? 'ok' : undefined })));
-        if (v.m === 'seq') {
-          if (n.kids.length) items.push(box(id + 'q', p.x, p.y + 32, `[${n.kids.map((k) => k.t).join(',')}]`, { w: 56, h: 18, size: 11 }));
-          if (p.parent) items.push(edge('p' + id, id, p.parent.id, { arrow: true, c: 'pur', dash: true, bend: 20 }));
-        }
-      }
+/* ── 樹的表示法（照 Set 5 的圖畫） ── */
+/* 範例樹：(B(A, D(C, E), F)) */
+const arrow = (id, a, b, o = {}) => edge(id, a, b, { arrow: true, ...o });
+
+const repList = {
+  size: [760, 455],
+  intro: '上：邏輯樹。中：用 <b>child list</b> 串起來；中間節點的第一格不是資料，而是指向 D 的子 list。下：固定大小的節點。',
+  view() {
+    const items = [];
+    const at = { B: [380, 30], A: [290, 90], D: [380, 90], F: [470, 90], C: [340, 150], E: [420, 150] };
+    for (const [k, p] of Object.entries(at)) items.push(circle('t' + k, ...p, k, { r: 17 }));
+    for (const e of ['BA', 'BD', 'BF', 'DC', 'DE']) items.push(edge('te' + e, 't' + e[0], 't' + e[1]));
+    /* 兩格的 list 節點：x 是左格中心 */
+    const cell = (id, x, y, data, next) => items.push(box(id, x, y, data, { w: 40, h: 30, rx: 1 }), box(id + 'n', x + 40, y, next, { w: 40, h: 30, rx: 1 }));
+    const xs = [150, 280, 410, 540];
+    cell('lB', xs[0], 225, 'B', '•');
+    cell('lA', xs[1], 225, 'A', '•');
+    cell('lS', xs[2], 225, '•', '•');
+    cell('lF', xs[3], 225, 'F', '∅');
+    cell('lD', xs[2], 305, 'D', '•');
+    cell('lC', xs[2] + 130, 305, 'C', '•');
+    cell('lE', xs[2] + 260, 305, 'E', '∅');
+    const next = (id, x, y) => items.push(arrow(id, [x + 40, y], [x + 109, y]));
+    [0, 1, 2].forEach((i) => next('a' + i, xs[i], 225));
+    next('a3', xs[2], 305);
+    next('a4', xs[2] + 130, 305);
+    items.push(arrow('down', [xs[2], 225], [xs[2], 289], { c: 'ok' }));
+    items.push(label('cl1', 300, 196, 'Child List', { sub: true }), label('cl2', 560, 340, 'Child List', { sub: true }));
+    /* 節點結構 */
+    items.push(label('st', 380, 380, 'degree k 的樹：固定大小的節點', { bold: true }));
+    ['Data', 'Child 1', 'Child 2', '…', 'Child k'].forEach((t, i) => items.push(box('f' + i, 200 + i * 90, 415, t, { w: 90, h: 32, rx: 1, c: i ? undefined : 'a' })));
+    return items;
+  },
+  run() {},
+};
+
+const repLcrs = {
+  size: [760, 375],
+  intro: '每個節點只有兩個指標：<span style="color:var(--green)"><b>left child</b></span>（最左邊的孩子）和<span style="color:var(--purple)"><b>right sibling</b></span>（右邊最近的兄弟）。',
+  view() {
+    const items = [
+      box('sd', 380, 28, 'data', { w: 220, h: 28, rx: 1, c: 'a' }),
+      box('sl', 325, 56, 'left child', { w: 110, h: 28, rx: 1, c: 'ok' }),
+      box('sr', 435, 56, 'right sibling', { w: 110, h: 28, rx: 1, c: 'pur' }),
+    ];
+    const at = { B: [180, 135], A: [180, 230], D: [360, 230], F: [540, 230], C: [360, 325], E: [540, 325] };
+    const child = { B: 'A', D: 'C' }, sib = { A: 'D', D: 'F', C: 'E' };
+    for (const [k, [x, y]] of Object.entries(at)) {
+      items.push(box(k, x, y, k, { w: 80, h: 26, rx: 1 }));
+      items.push(box(k + 'l', x - 20, y + 26, child[k] ? '•' : '∅', { w: 40, h: 26, rx: 1 }));
+      items.push(box(k + 'r', x + 20, y + 26, sib[k] ? '•' : '∅', { w: 40, h: 26, rx: 1 }));
+      if (child[k]) { const [cx, cy] = at[child[k]]; items.push(arrow('c' + k, [x - 20, y + 26], [cx - 10, cy - 14], { c: 'ok' })); }
+      if (sib[k]) { const [sx, sy] = at[sib[k]]; items.push(arrow('s' + k, [x + 20, y + 26], [sx - 41, sy])); }
     }
     return items;
   },
   run() {},
 };
 
-/* ── 深度與高度 ── */
-const HD_CODE = {
-  depth: ['depth(T, v)', '  if T.isRoot(v)', '    return 0', '  else', '    return 1 + depth(T, T.parent(v))'],
-  h2: ['height2(T, v)', '  if T.isExternal(v)', '    return 0', '  h = 0', '  for each w in T.children(v)', '    h = max{h, height2(T, w)}', '  return 1 + h'],
-  h1: ['height1(T)', '  h = 0', '  for each v in T', '    if T.isExternal(v)', '      h = max{h, depth(T, v)}', '  return h'],
+const repLinked = {
+  size: [760, 435],
+  intro: '節點物件存 <b>element</b>、<span style="color:var(--purple)"><b>parent</b></span> 參考、<b>children</b> 序列（sequence，長度依孩子數而定）。',
+  view() {
+    const items = ['element', 'parent', 'children'].map((t, i) => box('h' + i, 70 + i * 76, 30, t, { w: 76, h: 28, rx: 1, c: ['a', 'pur', 'ok'][i] }));
+    const at = { B: [380, 90], A: [150, 250], D: [380, 250], F: [610, 250], C: [270, 400], E: [490, 400] };
+    const kids = { B: ['A', 'D', 'F'], D: ['C', 'E'] };
+    for (const [k, [x, y]] of Object.entries(at)) {
+      items.push(box(k, x - 34, y, k, { w: 34, h: 30, rx: 1, c: 'a' }));
+      items.push(box(k + 'p', x, y, k === 'B' ? '∅' : '•', { w: 34, h: 30, rx: 1 }));
+      items.push(box(k + 'c', x + 34, y, kids[k] ? '•' : '∅', { w: 34, h: 30, rx: 1 }));
+      if (!kids[k]) continue;
+      const n = kids[k].length, sy = y + 70;
+      kids[k].forEach((c, i) => {
+        const cx = x + (i - (n - 1) / 2) * 34, id = k + 'q' + i;
+        items.push(box(id, cx, sy, '•', { w: 34, h: 26, rx: 1, c: 'ok' }));
+        items.push(arrow('k' + c, [cx, sy], [at[c][0], at[c][1] - 16], { c: 'ok' }));
+      });
+      items.push(arrow('seq' + k, [x + 34, y], [x + ((n - 1) / 2) * 34, sy - 14]));
+    }
+    /* parent 指標：[子節點, 起點, 終點, 彎曲] */
+    const up = [['A', [150, 235], [328, 90], -45], ['D', [372, 235], [346, 106], -130], ['F', [610, 235], [432, 90], 45], ['C', [270, 385], [328, 250], -35], ['E', [490, 385], [432, 250], 35]];
+    for (const [k, a, b, bend] of up) items.push(arrow('p' + k, a, b, { dash: true, bend }));
+    items.push(label('sq', 450, 165, 'sequence', { sub: true, anchor: 'start' }));
+    return items;
+  },
+  run() {},
 };
-const depthHeight = {
-  options: [{ key: 'a', label: '演算法', choices: [['depth', 'depth（往上走）'], ['h2', 'height2（往下遞迴）'], ['h1', 'height1（每個葉子各算深度）']] }],
-  actions: [{ id: 'run', label: '▶ 計算整棵樹高度', primary: true }],
-  code: (v) => HD_CODE[v.a],
-  size: [760, 300],
-  intro: (v) => (v.a === 'depth' ? '👆 點任一節點，看 depth 怎麼一路遞迴到根。' : '按「計算整棵樹高度」，比較兩種做法走訪節點的次數。也可以點節點當起點。'),
-  init: () => ({ colors: {}, badges: {} }),
+
+const repBinary = {
+  size: [760, 375],
+  intro: '節點物件存 <b>element</b>、<span style="color:var(--purple)"><b>parent</b></span>、<b>left</b>、<b>right</b>，並實作 <b>Position ADT</b>。沒有的指標為 ∅。',
+  view() {
+    const items = [];
+    const node = (k, x, y, [l, p, e, r], c = []) => items.push(
+      box(k + 'l', x - 36, y, l, { w: 28, h: 48, rx: 1, c: c[0] }),
+      box(k + 'p', x, y - 12, p, { w: 44, h: 24, rx: 1, c: c[1] }),
+      box(k, x, y + 12, e, { w: 44, h: 24, rx: 1, c: c[2] }),
+      box(k + 'r', x + 36, y, r, { w: 28, h: 48, rx: 1, c: c[3] }),
+    );
+    items.push(box('h0', 56, 40, 'left', { w: 52, h: 48, rx: 1, c: 'ok' }), box('h1', 118, 28, 'parent', { w: 72, h: 24, rx: 1, c: 'pur' }), box('h2', 118, 52, 'element', { w: 72, h: 24, rx: 1, c: 'a' }), box('h3', 180, 40, 'right', { w: 52, h: 48, rx: 1, c: 'ok' }));
+    const at = { B: [380, 100], A: [230, 215], D: [530, 215], C: [430, 325], E: [630, 325] };
+    const kids = { B: ['A', 'D'], D: ['C', 'E'] };
+    for (const [k, [x, y]] of Object.entries(at)) node(k, x, y, [kids[k] ? '•' : '∅', k === 'B' ? '∅' : '•', k, kids[k] ? '•' : '∅'], [undefined, undefined, 'a']);
+    for (const [k, ks] of Object.entries(kids)) {
+      const [x, y] = at[k];
+      ks.forEach((c, i) => items.push(arrow('k' + c, [x + (i ? 36 : -36), y], [at[c][0], at[c][1] - 25], { c: 'ok' })));
+    }
+    const up = [['A', [230, 203], [329, 88], -35], ['D', [530, 203], [431, 88], 35], ['C', [430, 313], [479, 215], -35], ['E', [630, 313], [581, 215], 35]];
+    for (const [k, a, b, bend] of up) items.push(arrow('p' + k, a, b, { dash: true, bend }));
+    return items;
+  },
+  run() {},
+};
+
+/* ── 深度 ── */
+const depthSim = {
+  actions: [{ id: 'run', label: '▶ 計算深度', primary: true }],
+  code: ['depth(T, v)', '  if T.isRoot(v)', '    return 0', '  else', '    return 1 + depth(T, T.parent(v))'],
+  size: [760, 270],
+  intro: '👆 <b>點任一節點</b>，從它往上走到 root，算它的 depth（按「計算深度」則從 J 開始）。',
+  init: () => ({ sel: 'J', colors: {}, badges: {} }),
   view(s) {
     return treeItems(demoTree(), { colors: s.colors, badges: s.badges, click: true });
   },
-  run(a, v, s, rec) { this.click('A', v, s, rec); },
+  run(a, v, s, rec) { this.click(s.sel, v, s, rec); },
   click(id, v, s, rec) {
-    s.colors = {}; s.badges = {};
+    Object.assign(s, { sel: id, colors: {}, badges: {} });
     const f = flat(demoTree());
-    let visits = 0;
+    const path = [];
     const up = (n) => {
-      visits++;
+      path.push(n);
       s.colors[n.id] = 'hl';
       const p = f.parent[n.id];
-      rec(p ? `${n.t} 不是根 → 1 + depth(${p.t})` : `${n.t} 是根 → 回傳 0`, { line: p ? 4 : [1, 2], vars: { 走訪次數: visits }, hold: 900 });
+      rec(p ? `${n.t} 不是 root → 1 + depth(${p.t})` : `${n.t} 是 root → 回傳 0`, { line: p ? [3, 4] : [1, 2], hold: 900 });
       s.colors[n.id] = 'a';
+      if (p) s.colors['e' + n.id] = 'hl';
       const d = p ? 1 + up(p) : 0;
-      s.badges[n.id] = d; s.colors[n.id] = 'ok';
-      if (p) rec(`depth(${n.t}) = ${d}`, { line: 4, vars: { 走訪次數: visits }, hold: 800 });
+      s.badges[n.id] = d; s.colors[n.id] = 'pur';
+      if (p) rec(`depth(${n.t}) = 1 + depth(${p.t}) = <b>${d}</b>`, { line: 4, hold: 800 });
       return d;
     };
-    if (v.a === 'depth') {
-      const d = up(f.by[id]);
-      return rec(`depth(${id}) = <b>${d}</b>。走的步數就是深度 → O(d_v)；最壞（樹像一條鏈）是 O(n)。`);
-    }
+    const d = up(f.by[id]);
+    s.colors[path.at(-1).id] = 'ok';
+    s.colors[id] = 'hl';
+    rec(`depth(${id}) = <b>${d}</b>：${id} 到 root 的距離是 ${d} 條邊（${path.map((n) => n.t).join(' → ')}）。時間 O(d_v)，最壞（樹像一條鏈）O(n)。`);
+  },
+};
+
+/* ── 高度 ── */
+const HEIGHT_CODE = {
+  h2: ['height2(T, v)', '  if T.isExternal(v)', '    return 0', '  h = 0', '  for each w in T.children(v)', '    h = max{h, height2(T, w)}', '  return 1 + h'],
+  h1: ['height1(T)', '  h = 0', '  for each v in T', '    if T.isExternal(v)', '      h = max{h, depth(T, v)}', '  return h'],
+};
+const heightSim = {
+  options: [{ key: 'a', label: '演算法', choices: [['h2', 'height2（往下遞迴）'], ['h1', 'height1（每個 leaf 各算深度）']] }],
+  actions: [{ id: 'run', label: '▶ 計算高度', primary: true }],
+  code: (v) => HEIGHT_CODE[v.a],
+  size: [760, 270],
+  intro: (v) => `👆 <b>點任一節點</b>，算它的 height（按「計算高度」則從 root A 開始）。${v.a === 'h1' ? '<br>這裡的 T 是以所選節點為根的子樹。' : ''}`,
+  init: () => ({ sel: 'A', colors: {}, badges: {} }),
+  view(s) {
+    return treeItems(demoTree(), { colors: s.colors, badges: s.badges, click: true });
+  },
+  run(a, v, s, rec) { this.click(s.sel, v, s, rec); },
+  click(id, v, s, rec) {
+    Object.assign(s, { sel: id, colors: {}, badges: {} });
+    const f = flat(demoTree()), start = f.by[id];
+    let visits = 0, h = 0;
+    /* 起點到最遠 leaf 的路徑 */
+    const deepest = (n) => (n.kids.length ? [n, ...deepest(n.kids.reduce((m, k) => (heightOf(k) > heightOf(m) ? k : m)))] : [n]);
+    const done = (tail) => {
+      const path = deepest(start);
+      s.colors = {};
+      path.forEach((n, k) => { s.colors[n.id] = k === 0 ? 'hl' : k === path.length - 1 ? 'ok' : 'pur'; if (k) s.colors['e' + n.id] = 'hl'; });
+      const far = path.length > 1 ? `${id} 到最遠 leaf ${path.at(-1).t} 的距離是 ${h} 條邊（${path.map((n) => n.t).join(' → ')}）` : `${id} 自己就是 leaf，距離是 0`;
+      rec(`height(${id}) = <b>${h}</b>：${far}。${tail}`, { line: v.a === 'h2' ? (start.kids.length ? 6 : 2) : 5, vars: { 走訪次數: visits } });
+    };
     if (v.a === 'h2') {
       const go = (n) => {
         visits++;
         s.colors[n.id] = 'hl';
-        rec(n.kids.length ? `height(${n.t})：要先問每個孩子。` : `${n.t} 是葉節點 → 高度 0。`, { line: n.kids.length ? [3, 4] : [1, 2], vars: { 走訪次數: visits }, hold: 800 });
+        rec(n.kids.length ? `height(${n.t})：要先問每個孩子。` : `${n.t} 是 leaf → height = 0。`, { line: n.kids.length ? [3, 4] : [1, 2], vars: { 走訪次數: visits }, hold: 800 });
         s.colors[n.id] = 'a';
-        const h = n.kids.length ? 1 + Math.max(...n.kids.map(go)) : 0;
-        s.badges[n.id] = h; s.colors[n.id] = 'ok';
-        rec(`height(${n.t}) = ${n.kids.length ? '1 + 孩子中最大的 = ' : ''}<b>${h}</b>`, { line: n.kids.length ? 6 : 2, vars: { 走訪次數: visits }, hold: 800 });
-        return h;
+        const r = n.kids.length ? 1 + Math.max(...n.kids.map(go)) : 0;
+        s.badges[n.id] = r; s.colors[n.id] = 'ok';
+        rec(`height(${n.t}) = ${n.kids.length ? '1 + 孩子中最大的 = ' : ''}<b>${r}</b>`, { line: n.kids.length ? 6 : 2, vars: { 走訪次數: visits }, hold: 800 });
+        return r;
       };
-      const h = go(f.by[id]);
-      return rec(`以 ${id} 為根的高度 = <b>${h}</b>。每個節點只走一次 → <b>O(n)</b>（本次 ${visits} 次）。`);
+      h = go(start);
+      return done(`每個節點只走一次 → O(n)（本次 ${visits} 次）。`);
     }
-    const root = f.by[id];
-    let h = 0;
-    for (const leaf of subtree(root).filter((n) => !n.kids.length)) {
-      s.colors = {}; s.badges = {};
-      let d = 0;
-      for (let n = leaf; n; n = n === root ? null : f.parent[n.id]) {
-        visits++;
-        s.colors[n.id] = n === leaf ? 'hl' : 'pur';
-        if (n !== root) d++;
-      }
+    for (const leaf of subtree(start).filter((n) => !n.kids.length)) {
+      s.colors = { [id]: 'a' };
+      const path = [leaf];
+      while (path.at(-1) !== start) path.push(f.parent[path.at(-1).id]);
+      path.forEach((n, k) => { s.colors[n.id] = k === 0 ? 'hl' : 'pur'; if (n !== start) s.colors['e' + n.id] = 'hl'; });
+      const d = path.length - 1;
+      visits += path.length;
       h = Math.max(h, d);
       s.badges[leaf.id] = d;
-      rec(`葉節點 ${leaf.t}：往上走回根算深度 = ${d}，目前 h = ${h}。`, { line: 4, vars: { 走訪次數: visits } });
+      rec(`leaf ${leaf.t}：往上走到 ${id} 的距離 = ${d}，目前 h = ${h}。`, { line: 4, vars: { 走訪次數: visits } });
     }
-    rec(`高度 = <b>${h}</b>，但走訪了 <b>${visits}</b> 次（共同的祖先被重複走）。樹很不平衡時最壞是 <b>O(n²)</b>。`, { line: 5, vars: { 走訪次數: visits } });
+    done(`共走訪 <b>${visits}</b> 次（共同的祖先會重複走），最壞 <b>O(n²)</b>。`);
   },
 };
 
@@ -651,8 +734,12 @@ const bstShape = {
 
 export default {
   'ch5-terms': terms,
-  'ch5-repr': repr,
-  'ch5-depth': depthHeight,
+  'ch5-rep-list': repList,
+  'ch5-rep-lcrs': repLcrs,
+  'ch5-rep-linked': repLinked,
+  'ch5-rep-binary': repBinary,
+  'ch5-depth': depthSim,
+  'ch5-height': heightSim,
   'ch5-general': general,
   'ch5-props': props,
   'ch5-array': arrayRep,
